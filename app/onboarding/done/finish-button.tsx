@@ -17,7 +17,7 @@ export function FinishButton() {
         onClick={async () => {
           setBusy(true);
           await fetch("/api/onboarding/complete", { method: "POST" });
-          router.push("/dashboard/create");
+          router.push("/dashboard");
         }}
       >
         {busy ? "One moment…" : "Go to Dashboard"} <Icon name="chevronRight" size={20} />

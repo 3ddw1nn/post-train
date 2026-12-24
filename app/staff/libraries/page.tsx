@@ -49,7 +49,7 @@ export default async function StaffLibrariesPage({
 
   return (
     <div className="fade-up">
-      <h1 className="text-2xl font-bold">Libraries</h1>
+      <h1 className="text-3xl font-bold">Libraries</h1>
 
       <form className="mt-4 flex gap-2" action="/staff/libraries">
         <input
@@ -66,7 +66,7 @@ export default async function StaffLibrariesPage({
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-page/50 text-left text-xs font-bold uppercase text-muted">
+          <thead className="bg-page/50 text-left text-xs font-bold text-muted">
             <tr>
               <th className="px-4 py-2">Email</th>
               <th className="px-4 py-2">Name</th>
@@ -111,7 +111,7 @@ export default async function StaffLibrariesPage({
                   key={w.id}
                   href={`/staff/libraries?q=${encodeURIComponent(q ?? "")}&userId=${selectedUser.id}&workspaceId=${w.id}`}
                   className={`pill flex items-center gap-1.5 ${
-                    w.id === selectedWorkspace?.id ? "bg-primary-soft text-primary-deep" : "bg-gray-100 text-gray-600"
+                    w.id === selectedWorkspace?.id ? "bg-primary-soft text-primary-deep" : "bg-raised text-muted"
                   }`}
                 >
                   <Icon name="home" size={12} /> {w.name}

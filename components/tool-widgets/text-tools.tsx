@@ -177,7 +177,7 @@ export function XTimelineBlocker() {
         <code className="rounded bg-page px-1">x.com</code>. Your timeline and trends disappear,
         but composing and notifications still work.
       </p>
-      <pre className="overflow-x-auto rounded-xl bg-ink p-4 text-xs leading-relaxed text-primary">
+      <pre className="overflow-x-auto rounded-xl bg-page p-4 text-xs leading-relaxed text-primary">
         {X_BLOCK_CSS}
       </pre>
       <CopyField value={X_BLOCK_CSS} />
@@ -216,7 +216,7 @@ export function HashtagCounter() {
           <li
             key={name}
             className={`flex justify-between rounded-lg px-2.5 py-1.5 ${
-              text.length > max ? "bg-red-50 text-red-700" : "bg-page text-muted"
+              text.length > max ? "bg-red-400/10 text-red-300" : "bg-page text-muted"
             }`}
           >
             <span>{name}</span>

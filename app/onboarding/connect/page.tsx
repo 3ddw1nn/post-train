@@ -26,7 +26,7 @@ export default async function OnboardingConnect({
       >
         <Icon name="chevronLeft" size={15} /> Back
       </Link>
-      <h1 className="text-2xl font-bold">Connect your accounts</h1>
+      <h1 className="text-3xl font-bold">Connect your accounts</h1>
       <p className="mt-1 text-sm text-muted">
         Link the social accounts you post to. You can always add more later.
       </p>
@@ -41,13 +41,13 @@ export default async function OnboardingConnect({
         </span>
       </div>
       {error && (
-        <p className="mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+        <p className="mt-3 rounded-xl bg-red-400/10 px-4 py-2.5 text-sm font-medium text-red-300">
           {CONNECT_ERRORS[error] ?? "Something went wrong connecting that account — try again."}
         </p>
       )}
       <Link
         href="/onboarding/connect/add"
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line bg-white/60 px-5 py-6 font-semibold text-muted transition-colors hover:border-primary hover:text-primary-deep"
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line bg-surface/60 px-5 py-6 font-semibold text-muted transition-colors hover:border-primary hover:text-primary-deep"
       >
         <Icon name="plus" size={18} /> Add connection
       </Link>

@@ -247,7 +247,7 @@ export function DemoPostsList({ filter }: { filter: "all" | "scheduled" | "poste
       {posts.map((post) => (
         <div key={post.caption} className="card p-4">
           <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-page text-muted">
+            <span className="flex h-20 w-[60px] shrink-0 items-center justify-center rounded-xl bg-page text-muted">
               <Icon name={post.icon} size={20} />
             </span>
             <div className="min-w-0 flex-1">
@@ -315,10 +315,10 @@ export function DemoCalendarGrid({
               isToday
                 ? "z-10 bg-primary-soft/70 ring-2 ring-inset ring-primary/60"
                 : isPastDay
-                  ? "bg-gray-100/90"
+                  ? "bg-page/70"
                   : muted
                     ? "bg-page/40"
-                    : "bg-white"
+                    : "bg-surface"
             }`}
           >
             <div className="flex items-center justify-between">
@@ -335,26 +335,26 @@ export function DemoCalendarGrid({
                   {day.d}
                 </span>
                 {isToday && (
-                  <span className="rounded-full border border-primary/25 bg-white/70 px-2 py-0.5 text-[10px] font-bold text-primary-deep">
+                  <span className="hidden rounded-full border border-primary/25 bg-surface/70 sm:inline px-2 py-0.5 text-[10px] font-bold text-primary-deep">
                     Today
                   </span>
                 )}
               </span>
             </div>
             {demoPosts.length === 0 ? (
-              <p className="mt-2 text-center text-[10px] text-muted/50">No posts</p>
+              <p className="mt-2 hidden text-center text-[10px] text-muted/50 sm:block">No posts</p>
             ) : (
               <div className="mt-1 flex flex-col gap-1">
                 {demoPosts.slice(0, view === "month" ? 3 : 20).map((post) => (
                   <Link
                     key={post.label}
                     href={PLANS_HREF}
-                    className="flex items-center gap-1.5 rounded-lg border border-line bg-white px-1.5 py-1 text-[11px] shadow-sm"
+                    className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-1.5 py-1 text-[11px] shadow-sm"
                   >
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-page text-muted">
                       <Icon name={post.icon} size={11} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-muted">{post.label}</span>
+                    <span className="hidden min-w-0 flex-1 truncate text-muted sm:block">{post.label}</span>
                     <span className="hidden shrink-0 items-center gap-1 sm:flex">
                       {post.accounts.slice(0, 2).map((id) => (
                         <PlatformIcon key={id} id={id} size={12} />
@@ -385,7 +385,7 @@ export function DemoConnectionsPanel({ error }: { error?: string | null }) {
     <div className="fade-up">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Connections</h1>
+          <h1 className="text-3xl font-bold">Connections</h1>
           <p className="mt-1 text-sm text-muted">
             Every account your posts can depart to.
           </p>
@@ -406,7 +406,7 @@ export function DemoConnectionsPanel({ error }: { error?: string | null }) {
       <PreviewBanner feature="connections" />
 
       {error && (
-        <p className="mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+        <p className="mt-3 rounded-xl bg-red-400/10 px-4 py-2.5 text-sm font-medium text-red-300">
           {CONNECT_ERRORS[error] ?? "Something went wrong connecting that account — try again."}
         </p>
       )}
@@ -464,8 +464,8 @@ export function DemoConnectionsPanel({ error }: { error?: string | null }) {
                       key={account.id}
                       className={`flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-1.5 text-xs font-semibold ${
                         account.status === "needs_reauth"
-                          ? "border-amber-300 bg-amber-50"
-                          : "border-line bg-white"
+                          ? "border-amber-400/30 bg-amber-400/10"
+                          : "border-line bg-surface"
                       }`}
                     >
                       <AccountAvatar
@@ -524,7 +524,7 @@ export function DemoTeamsPanel() {
     <div className="fade-up mx-auto max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Teams</h1>
+          <h1 className="text-3xl font-bold">Teams</h1>
           <p className="mt-1 text-sm text-muted">
             Share a workspace — everyone posts to the same connected accounts.
           </p>
@@ -554,7 +554,7 @@ export function DemoTeamsPanel() {
             <div className="flex flex-wrap items-center gap-2 border-b border-line bg-page/50 px-5 py-3">
               <Icon name="users" size={16} className="text-muted" />
               <p className="text-sm font-bold">{team.name}</p>
-              <span className="pill bg-gray-100 text-gray-600">{team.role}</span>
+              <span className="pill bg-raised text-muted">{team.role}</span>
               <span className="ml-auto text-xs font-semibold text-muted">
                 {team.members.length} members
               </span>

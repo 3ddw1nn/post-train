@@ -44,7 +44,7 @@ function MenuItem({
     </>
   );
   const cls =
-    "flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors hover:bg-page focus-visible:bg-page focus-visible:outline-none";
+    "flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors hover:bg-raised focus-visible:bg-page focus-visible:outline-none";
   return href ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
       {inner}
@@ -97,11 +97,11 @@ export function PageActions({
     <Dropdown
       align="right"
       width={288}
-      menuClassName="border-line bg-white shadow-xl"
+      menuClassName="border-line bg-surface shadow-xl"
       trigger={
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-1.5 text-[13px] font-semibold text-ink transition-colors hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink transition-colors hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
         >
           <Icon name={flash ? "check" : "copy"} size={14} className={flash ? "text-primary" : ""} />
           <span aria-live="polite">{flash ?? "Copy page"}</span>

@@ -220,7 +220,7 @@ export function QueueEditor({
                           className={`inline-flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
                             on
                               ? "border-primary bg-primary text-primary-contrast"
-                              : "border-line bg-white text-transparent hover:border-primary/50"
+                              : "border-line bg-surface text-transparent hover:border-primary/50"
                           }`}
                           onClick={() => {
                             const nextDays = [...days];

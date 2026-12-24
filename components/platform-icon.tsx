@@ -1,22 +1,31 @@
 import { platform } from "@/lib/platforms";
 
+/** Brand marks too dark to read on our green surfaces, lifted to a light-on-dark
+ *  step. Everything else uses its real brand hex. */
+const ON_DARK: Record<string, string> = {
+  twitter: "#ffffff",
+  tiktok: "#ffffff",
+  threads: "#ffffff",
+  tumblr: "#ffffff",
+  linkedin: "#4c9fe8",
+  facebook: "#4595ff",
+  mastodon: "#8f90ff",
+  pinterest: "#ff4d5e",
+};
+
 export function PlatformIcon({
   id,
   size = 18,
   colored = true,
-  darkSurface = false,
   className,
 }: {
   id: string;
   size?: number;
   colored?: boolean;
-  darkSurface?: boolean;
   className?: string;
 }) {
   const p = platform(id);
   if (!p) return null;
-  const needsLightMark =
-    darkSurface && (id === "twitter" || id === "tiktok" || id === "threads");
   return (
     <svg
       width={size}
@@ -28,7 +37,7 @@ export function PlatformIcon({
     >
       <path
         d={p.path}
-        fill={colored ? (needsLightMark ? "#ffffff" : p.hex) : "currentColor"}
+        fill={colored ? (ON_DARK[id] ?? p.hex) : "currentColor"}
       />
     </svg>
   );
@@ -44,7 +53,7 @@ export function PlatformIconRow({
   colored?: boolean;
 }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex flex-wrap items-center gap-1.5">
       {ids.map((id) => (
         <PlatformIcon key={id} id={id} size={size} colored={colored} />
       ))}
@@ -75,7 +84,7 @@ export function AccountAvatar({
         selected === undefined
           ? ""
           : selected
-            ? "ring-2 ring-primary ring-offset-2"
+            ? "ring-2 ring-primary ring-offset-2 ring-offset-page"
             : "opacity-60 grayscale-[0.4]"
       }`}
       style={{ width: size, height: size }}
@@ -100,7 +109,7 @@ export function AccountAvatar({
         </span>
       )}
       <span
-        className="absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full bg-white shadow ring-1 ring-line"
+        className="absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full bg-surface shadow ring-1 ring-line"
         style={{ width: size * 0.48, height: size * 0.48 }}
       >
         <PlatformIcon id={platformId} size={size * 0.3} />

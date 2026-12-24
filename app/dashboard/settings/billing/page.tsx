@@ -148,7 +148,7 @@ export default async function BillingPage() {
               </p>
             )}
             {!!sub.cancel_at_period_end && sub.status === "trialing" && (
-              <p className="mt-4 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+              <p className="mt-4 rounded-xl bg-red-400/10 px-4 py-2.5 text-sm font-medium text-red-300">
                 Your trial is cancelled — premium features are switched off and you
                 won&apos;t be charged.
               </p>

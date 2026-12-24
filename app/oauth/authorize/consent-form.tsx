@@ -43,7 +43,7 @@ export function ConsentForm(props: {
         value="deny"
         disabled={busy !== null}
         onClick={() => setBusy("deny")}
-        className="btn w-full justify-center border border-line hover:bg-page disabled:opacity-60"
+        className="btn w-full justify-center border border-line hover:bg-raised disabled:opacity-60"
       >
         Cancel
       </button>

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk } from "next/font/google";
+import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import "./globals.css";
 
-const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
+const body = Funnel_Sans({ subsets: ["latin"], variable: "--font-body" });
+const heading = Funnel_Display({ subsets: ["latin"], variable: "--font-heading" });
 
 export const metadata: Metadata = {
   title: {
-    default: "Post Train — post everywhere in one trip",
+    default: "Post Train — film it once, post it everywhere",
     template: "%s · Post Train",
   },
   description:
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={hanken.variable}>
+    <html lang="en" className={`${body.variable} ${heading.variable}`}>
       <body>{children}</body>
     </html>
   );

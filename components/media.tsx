@@ -275,7 +275,7 @@ export function MediaLibraryModal({
   const inDraftCount = byOrigin(items ?? [], "uploads").filter((m) => m.in_draft).length;
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
       onClick={onClose}
     >
       <div
@@ -294,7 +294,7 @@ export function MediaLibraryModal({
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {!studioVideo && (
             <div
-              className="flex items-center gap-1 rounded-lg border border-line bg-white p-1"
+              className="flex items-center gap-1 rounded-lg border border-line bg-surface p-1"
               role="tablist"
               aria-label="Content source"
             >
@@ -370,18 +370,18 @@ function MediaLibraryItem({ media, onPick }: { media: LibraryPickMedia; onPick: 
   const sourceDate = sourceDateLabel(media);
 
   return (
-    <button type="button" onClick={() => onPick(media)} title={media.name} className="group relative overflow-hidden rounded-lg border border-line bg-white text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-      <span className="relative grid aspect-square place-items-center overflow-hidden bg-ink">
+    <button type="button" onClick={() => onPick(media)} title={media.name} className="group relative overflow-hidden rounded-lg border border-line bg-surface text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <span className="relative grid aspect-square place-items-center overflow-hidden bg-black">
         <MediaThumb media={media} size={220} fill />
         {/* Square crop makes a 9:16 video and a photo look alike in the All
             view — the badge is what tells them apart without filtering. */}
         {media.kind === "video" && (
-          <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-md bg-ink/75 text-white">
+          <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-md bg-black/75 text-white">
             <Icon name="video" size={11} />
           </span>
         )}
-        {aspectLabel(media) && <span className="absolute bottom-1.5 left-1.5 rounded-md bg-ink/85 px-1.5 py-1 text-[11px] font-bold text-white shadow-sm">{aspectLabel(media)}</span>}
-        <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-primary-deep opacity-0 shadow transition-opacity group-hover:opacity-100">
+        {aspectLabel(media) && <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/85 px-1.5 py-1 text-[11px] font-bold text-white shadow-sm">{aspectLabel(media)}</span>}
+        <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-primary-deep opacity-0 shadow transition-opacity group-hover:opacity-100">
           <Icon name="plus" size={13} strokeWidth={3} />
         </span>
       </span>
@@ -389,7 +389,7 @@ function MediaLibraryItem({ media, onPick }: { media: LibraryPickMedia; onPick: 
           while picking: which Studio created an asset (or Upload), and the
           relevant source date. Platform dots stay as a compact secondary cue
           for Studio exports. */}
-      <span className="flex min-h-12 flex-col justify-center gap-0.5 bg-white px-2.5 py-1.5">
+      <span className="flex min-h-12 flex-col justify-center gap-0.5 bg-surface px-2.5 py-1.5">
         <span className="flex min-w-0 items-center gap-1 text-[11px] font-bold leading-4 text-ink">
           <Icon name={source.icon} size={11} />
           <span className="truncate">{source.label}</span>

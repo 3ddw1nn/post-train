@@ -65,13 +65,13 @@ export default async function ApiDocsSectionPage({
         isFirst ? (
           <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-muted">
+              <dt className="text-[11px] font-bold text-muted">
                 REST base URL
               </dt>
               <dd className="mt-0.5 font-mono text-[13px] text-ink">{API_BASE}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-muted">
+              <dt className="text-[11px] font-bold text-muted">
                 MCP server
               </dt>
               <dd className="mt-0.5 font-mono text-[13px] text-ink">{MCP_URL}</dd>

@@ -17,7 +17,7 @@ export default async function OnboardingConnectAdd() {
       >
         <Icon name="chevronLeft" size={15} /> Back
       </Link>
-      <h1 className="text-2xl font-bold">Add all your accounts</h1>
+      <h1 className="text-3xl font-bold">Add all your accounts</h1>
       <p className="mt-1 text-sm text-muted">
         Connect with each platform&apos;s official sign-in. We never see or store your
         passwords.

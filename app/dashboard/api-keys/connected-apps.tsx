@@ -59,7 +59,7 @@ export function ConnectedApps({ apps }: { apps: ConnectedApp[] }) {
               <button
                 type="button"
                 onClick={() => disconnect(app.client_id, app.client_name)}
-                className="btn !py-1.5 text-xs font-semibold text-danger hover:bg-page"
+                className="btn !py-1.5 text-xs font-semibold text-danger hover:bg-raised"
               >
                 <Icon name="x" size={13} strokeWidth={2.5} /> Disconnect
               </button>

@@ -169,7 +169,7 @@ export function AnalyticsView({
     <div className="fade-up">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Analytics</h1>
+          <h1 className="text-3xl font-bold">Analytics</h1>
           <p className="mt-1 text-sm text-muted">
             How your posts actually performed — views, engagement, timing and format.
           </p>
@@ -179,28 +179,28 @@ export function AnalyticsView({
 
       {/* One filter row, above everything it scopes. */}
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-[10px] border border-line bg-white p-0.5">
+        <div className="flex max-w-full overflow-x-auto rounded-full border border-line bg-surface p-1">
           {TIMEFRAMES.map((t) => (
             <button
               key={t.id}
               type="button"
               aria-pressed={timeframe === t.id}
               onClick={() => setTimeframe(t.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-                timeframe === t.id ? "bg-primary text-primary-contrast" : "text-muted hover:text-ink"
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                timeframe === t.id ? "bg-ink text-page" : "text-muted hover:text-ink"
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <div className="inline-flex rounded-[10px] border border-line bg-white p-0.5">
+        <div className="flex max-w-full overflow-x-auto rounded-full border border-line bg-surface p-1">
           <button
             type="button"
             aria-pressed={platform === null}
             onClick={() => setPlatform(null)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-              platform === null ? "bg-primary-soft text-primary-deep" : "text-muted hover:text-ink"
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+              platform === null ? "bg-ink text-page" : "text-muted hover:text-ink"
             }`}
           >
             All platforms
@@ -211,8 +211,8 @@ export function AnalyticsView({
               type="button"
               aria-pressed={platform === p}
               onClick={() => setPlatform(platform === p ? null : p)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-                platform === p ? "bg-primary-soft text-primary-deep" : "text-muted hover:text-ink"
+              className={`flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                platform === p ? "bg-ink text-page" : "text-muted hover:text-ink"
               }`}
             >
               <PlatformIcon id={p} size={13} /> {platformOf(p)?.name}
@@ -225,7 +225,7 @@ export function AnalyticsView({
       </div>
 
       {/* Tabs */}
-      <div className="mt-4 flex gap-1 overflow-x-auto border-b border-line">
+      <div className="mt-4 flex gap-1 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -233,8 +233,8 @@ export function AnalyticsView({
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`flex items-center gap-1.5 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
-              tab === t.id ? "border-primary text-ink" : "border-transparent text-muted hover:text-ink"
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              tab === t.id ? "bg-raised text-ink" : "text-muted hover:text-ink"
             }`}
           >
             <Icon name={t.icon} size={14} /> {t.label}
@@ -589,7 +589,7 @@ function Content({
             className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors ${
               metric === m.id
                 ? "border-primary bg-primary-soft text-primary-deep"
-                : "border-line bg-white text-muted hover:text-ink"
+                : "border-line bg-surface text-muted hover:text-ink"
             }`}
           >
             {m.label}
@@ -685,7 +685,7 @@ function Content({
                 </tr>
               )}
               {table.map((r) => (
-                <tr key={r.id} className="border-b border-line last:border-0 hover:bg-page/60">
+                <tr key={r.id} className="border-b border-line last:border-0 hover:bg-raised">
                   <td className="max-w-64 px-5 py-2.5">
                     <span className="flex items-center gap-2">
                       {r.cover_image_url ? (

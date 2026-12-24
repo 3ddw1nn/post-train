@@ -13,33 +13,29 @@ import { useId, useRef, useState } from "react";
 import { niceMax } from "@/lib/analytics-shape";
 
 /* ── Palette ──────────────────────────────────────────────────────────────
- * Categorical slots come from the dataviz reference palette and are validated
- * against this app's white card surface:
- *   validate_palette.js "#2a78d6,#eb6834,#1baf7a" --mode light \
- *     --surface "#ffffff" --pairs all   → all checks pass
- * (--pairs all because the donut and small multiples put any two slices side
- * by side.) Aqua lands at 2.82:1, under the 3:1 mark floor, so every chart
- * using these ships the required relief: direct value labels plus a table
- * view. Do not re-order or re-step without re-running the validator.
+ * Dark steps of the dataviz reference palette, validated against the card surface:
+ *   validate_palette.js "#3987e5,#d95926,#199e70" --mode dark \
+ *     --surface "#143024" --pairs all   → all checks pass
+ * CVD separation lands in the 8–10 band, so every chart using these also ships
+ * direct value labels plus a table view. Do not re-order or re-step without
+ * re-running the validator.
  *
- * The brand teal is deliberately NOT a categorical slot — it measures OKLCH
- * chroma 0.093, under the 0.10 floor, so it reads gray next to real hues. It
- * serves as the single-series/sequential hue instead, where identity work
- * isn't being asked of it.
+ * The brand green is deliberately NOT a categorical slot (it means "act here" or
+ * "live"). It is the single-series/sequential hue, where identity isn't at stake.
  */
-export const SERIES = ["#2a78d6", "#eb6834", "#1baf7a"] as const;
+export const SERIES = ["#3987e5", "#d95926", "#199e70"] as const;
 
-/** Brand teal, ordinal-safe steps. Validated with --ordinal: monotone
- *  lightness, adjacent ΔL ≥ 0.06, light end 2.02:1 on white, hue spread 2°. */
-export const TEAL_RAMP = ["#6ac6bc", "#33a89d", "#0e8177", "#0a5f59"] as const;
-export const ACCENT = "#0e8177";
+/** Brand green, ordinal-safe steps, dim to bright. Validated with --ordinal on
+ *  the card surface: monotone lightness, dim end 2.18:1, hue spread 4°. */
+export const GREEN_RAMP = ["#1f6b38", "#2b9a4c", "#3fc95c", "#8df09b"] as const;
+export const ACCENT = "#52e36a";
 /** Sequential-only step for "near zero" heat cells — allowed to recede toward
  *  the surface because on a continuous scale that IS the meaning. */
-export const TEAL_ZERO = "#eaf5f3";
+export const GREEN_ZERO = "#1e4233";
 
-const GRID = "#e3e8e7";
-const AXIS_TEXT = "#6b7280";
-const SURFACE = "#ffffff";
+const GRID = "#2c5544";
+const AXIS_TEXT = "#a3c0b0";
+const SURFACE = "#143024";
 
 /* ── Formatting ─────────────────────────────────────────────────────────── */
 
@@ -60,7 +56,7 @@ type TipRow = { label: string; value: string; color?: string };
 function Tooltip({ x, y, title, rows }: { x: number; y: number; title: string; rows: TipRow[] }) {
   return (
     <div
-      className="pointer-events-none absolute z-20 min-w-32 -translate-x-1/2 rounded-lg border border-line bg-white px-2.5 py-2 shadow-lg"
+      className="pointer-events-none absolute z-20 min-w-32 -translate-x-1/2 rounded-lg border border-line bg-surface px-2.5 py-2 shadow-lg"
       style={{ left: x, top: y }}
       role="status"
     >
@@ -307,7 +303,7 @@ export function Donut({
             offset += frac * c;
             return el;
           })}
-          <text x={size / 2} y={size / 2 - 2} textAnchor="middle" fontSize={22} fontWeight={700} fill="#1c1c1e">
+          <text x={size / 2} y={size / 2 - 2} textAnchor="middle" fontSize={22} fontWeight={700} fill="#ecf6ef">
             {compact(total)}
           </text>
           <text x={size / 2} y={size / 2 + 16} textAnchor="middle" fontSize={11} fill={AXIS_TEXT}>
@@ -320,7 +316,7 @@ export function Donut({
           <li
             key={s.id}
             className="flex items-center gap-2 rounded-lg px-1.5 py-1 transition-colors"
-            style={{ background: hover === s.id ? "#f4f6f6" : undefined }}
+            style={{ background: hover === s.id ? "#1e4233" : undefined }}
             onPointerEnter={() => setHover(s.id)}
             onPointerLeave={() => setHover(null)}
           >
@@ -401,9 +397,9 @@ export function Heatmap({
   const [hover, setHover] = useState<{ d: number; b: number } | null>(null);
   const max = Math.max(1, ...cells.flat());
   const color = (v: number) => {
-    if (v <= 0) return TEAL_ZERO;
+    if (v <= 0) return GREEN_ZERO;
     const t = v / max;
-    return TEAL_RAMP[Math.min(TEAL_RAMP.length - 1, Math.floor(t * TEAL_RAMP.length))];
+    return GREEN_RAMP[Math.min(GREEN_RAMP.length - 1, Math.floor(t * GREEN_RAMP.length))];
   };
 
   return (
@@ -440,7 +436,7 @@ export function Heatmap({
       </div>
       <div className="mt-3 flex items-center gap-2">
         <span className="text-[11px] text-muted">Less</span>
-        {[TEAL_ZERO, ...TEAL_RAMP].map((c) => (
+        {[GREEN_ZERO, ...GREEN_RAMP].map((c) => (
           <span key={c} className="h-3 w-5 rounded-sm" style={{ background: c }} />
         ))}
         <span className="text-[11px] text-muted">More</span>
@@ -483,7 +479,7 @@ export function StatTile({
     <Tag
       {...(onClick ? { type: "button" as const, onClick, "aria-pressed": active } : {})}
       className={`flex w-full flex-col px-4 py-3.5 text-left transition-colors ${
-        onClick ? "cursor-pointer hover:bg-page/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary" : ""
+        onClick ? "cursor-pointer hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary" : ""
       } ${active ? "bg-primary-soft/50" : ""}`}
     >
       <span className="flex items-center gap-1.5 text-xs font-bold text-muted">
@@ -494,7 +490,7 @@ export function StatTile({
         <span className="text-2xl font-bold tracking-tight text-ink">
           {suffix ? `${value.toFixed(1)}${suffix}` : compact(value)}
         </span>
-        <Sparkline points={spark} color={active ? ACCENT : "#9aa5a3"} />
+        <Sparkline points={spark} color={active ? ACCENT : "#83a091"} />
       </span>
       {delta !== null && (
         <span className={`mt-1 flex items-center gap-1 text-[11px] font-bold ${up ? "text-primary-deep" : "text-danger"}`}>
@@ -535,10 +531,10 @@ export function Meter({ value, target, label }: { value: number; target: number;
           {value} / {target}
         </p>
       </div>
-      <div className="mt-2 h-2.5 overflow-hidden rounded-full" style={{ background: TEAL_ZERO }}>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full" style={{ background: GREEN_ZERO }}>
         <div
           className="h-full rounded-full transition-[width] duration-700 ease-out"
-          style={{ width: `${pct * 100}%`, background: hit ? ACCENT : TEAL_RAMP[1] }}
+          style={{ width: `${pct * 100}%`, background: hit ? ACCENT : GREEN_RAMP[1] }}
         />
       </div>
     </div>

@@ -10,10 +10,10 @@ export function Pill({
 }) {
   const tones: Record<string, string> = {
     success: "bg-primary-soft text-primary-deep",
-    neutral: "bg-gray-100 text-gray-600",
+    neutral: "bg-raised text-muted",
     warning: "bg-warning-bg text-warning-ink",
-    locked: "bg-orange-100 text-orange-700",
-    info: "bg-blue-50 text-blue-700",
+    locked: "bg-orange-400/15 text-orange-300",
+    info: "bg-blue-400/10 text-blue-300",
   };
   return <span className={`pill ${tones[tone]}`}>{children}</span>;
 }
@@ -36,7 +36,7 @@ export function EmptyState({
           <Icon name={icon} size={26} />
         </span>
       )}
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <h1 className="text-3xl font-bold">{title}</h1>
       {subtitle && <p className="max-w-md text-sm text-muted">{subtitle}</p>}
       {cta && (
         <Link href={cta.href} className="btn-primary mt-2">
@@ -57,11 +57,11 @@ export function InfoTip({ text }: { text: string }) {
 
 export function StatusPill({ status }: { status: string }) {
   const map: Record<string, { tone: string; label: string }> = {
-    draft: { tone: "bg-gray-100 text-gray-600", label: "Draft" },
-    scheduled: { tone: "bg-blue-50 text-blue-700", label: "Scheduled" },
-    processing: { tone: "bg-amber-50 text-amber-700", label: "Processing" },
+    draft: { tone: "bg-raised text-muted", label: "Draft" },
+    scheduled: { tone: "bg-blue-400/10 text-blue-300", label: "Scheduled" },
+    processing: { tone: "bg-amber-400/10 text-amber-300", label: "Processing" },
     posted: { tone: "bg-primary-soft text-primary-deep", label: "Posted" },
-    failed: { tone: "bg-red-50 text-red-700", label: "Failed" },
+    failed: { tone: "bg-red-400/10 text-red-300", label: "Failed" },
   };
   const s = map[status] ?? map.draft;
   return <span className={`pill ${s.tone}`}>{s.label}</span>;
@@ -75,15 +75,15 @@ export function Tabs({
   active: string;
 }) {
   return (
-    <div className="flex gap-1 overflow-x-auto border-b border-line">
+    <div className="flex gap-1 overflow-x-auto">
       {tabs.map((t) => (
         <Link
           key={t.key}
           href={t.href}
-          className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+          className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             t.key === active
-              ? "border-primary text-ink"
-              : "border-transparent text-muted hover:text-ink"
+              ? "bg-ink text-page"
+              : "text-muted hover:bg-surface hover:text-ink"
           }`}
         >
           {t.label}

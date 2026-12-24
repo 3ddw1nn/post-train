@@ -21,16 +21,16 @@ export function PostsTabs({
   }, [activeKey, pathname, searchParams]);
 
   return (
-    <div className="mt-4 flex gap-1 overflow-x-auto border-b border-line">
+    <div className="mt-4 flex gap-1 overflow-x-auto">
       {tabs.map((t) => (
         <Link
           key={t.key}
           href={t.href}
           onClick={() => setOptimisticKey(t.key)}
-          className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+          className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             optimisticKey === t.key
-              ? "border-primary text-ink"
-              : "border-transparent text-muted hover:text-ink"
+              ? "bg-ink text-page"
+              : "text-muted hover:bg-surface hover:text-ink"
           }`}
         >
           {t.label}

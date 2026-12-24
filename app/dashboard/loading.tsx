@@ -1,5 +1,5 @@
-import { CreateHubSkeleton } from "@/components/skeleton";
+import { HomeSkeleton } from "@/components/skeleton";
 
 export default function DashboardLoading() {
-  return <CreateHubSkeleton />;
+  return <HomeSkeleton />;
 }

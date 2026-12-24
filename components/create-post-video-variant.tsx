@@ -33,7 +33,7 @@ export function VideoLibraryDestinationDialog({
 }) {
   const destinations = accounts.filter((account) => account.status === "active");
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/55 p-4" role="dialog" aria-modal="true" aria-labelledby="library-destination-title">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="library-destination-title">
       <div className="card w-full max-w-xl p-5 shadow-2xl">
         <h2 id="library-destination-title" className="text-lg font-bold">Choose a destination</h2>
         <p className="mt-1 text-sm text-muted">Choose a platform first. The library will show only videos in formats that platform supports.</p>
@@ -41,7 +41,7 @@ export function VideoLibraryDestinationDialog({
           {destinations.map((account) => {
             const replacing = usedPlatforms.includes(account.platform);
             return (
-              <button key={account.id} type="button" onClick={() => onSelect(account)} className={`group flex items-center gap-2 rounded-xl border p-3 text-left text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${replacing ? "border-primary/35 bg-primary-soft/35 hover:border-primary hover:bg-primary-soft" : "border-line bg-white hover:border-primary hover:bg-primary-soft"}`}>
+              <button key={account.id} type="button" onClick={() => onSelect(account)} className={`group flex items-center gap-2 rounded-xl border p-3 text-left text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${replacing ? "border-primary/35 bg-primary-soft/35 hover:border-primary hover:bg-primary-soft" : "border-line bg-surface hover:border-primary hover:bg-primary-soft"}`}>
                 <PlatformIcon id={account.platform} size={20} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 truncate">{platformOf(account.platform)?.name ?? account.platform}{replacing && <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold text-primary-deep">Video selected</span>}</span>
@@ -118,7 +118,7 @@ function CropPositioner({
   }
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-labelledby="create-post-crop-title" onClick={onCancel}>
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="create-post-crop-title" onClick={onCancel}>
       <div className="card w-full max-w-3xl p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -140,7 +140,7 @@ function CropPositioner({
         </div>
 
         <div className="mt-5 flex justify-center">
-          <div ref={containerRef} className="relative touch-none select-none overflow-hidden rounded-xl bg-ink" style={{ width: frameWidth, height: frameHeight }}>
+          <div ref={containerRef} className="relative touch-none select-none overflow-hidden rounded-xl bg-black" style={{ width: frameWidth, height: frameHeight }}>
             <video src={`/api/media-file/${source.id}`} className="pointer-events-none absolute inset-0 h-full w-full" onLoadedMetadata={(event) => setVideoSize({ width: event.currentTarget.videoWidth, height: event.currentTarget.videoHeight })} muted autoPlay loop playsInline />
             {canDrag && (
               <div
@@ -254,7 +254,7 @@ export function CreatePostVideoVariant({
     </button>
     <input ref={input} type="file" accept="video/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file); event.target.value = ""; }} />
     {source && !target && (
-      <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/55 p-4" role="dialog" aria-modal="true" aria-labelledby="video-destination-title">
+      <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="video-destination-title">
         <div className="card w-full max-w-xl p-5 shadow-2xl">
           <h2 id="video-destination-title" className="text-lg font-bold">Choose a destination</h2>
           <p className="mt-1 text-sm text-muted">This video will be rendered only for the selected connected platform.</p>
@@ -267,7 +267,7 @@ export function CreatePostVideoVariant({
                   type="button"
                   onClick={() => choosePlatform(account.platform)}
                   className={`group flex items-center gap-2 rounded-xl border p-3 text-left text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    replacing ? "border-primary/35 bg-primary-soft/35 hover:border-primary hover:bg-primary-soft" : "border-line bg-white hover:border-primary hover:bg-primary-soft"
+                    replacing ? "border-primary/35 bg-primary-soft/35 hover:border-primary hover:bg-primary-soft" : "border-line bg-surface hover:border-primary hover:bg-primary-soft"
                   }`}
                 >
                   <PlatformIcon id={account.platform} size={20} />

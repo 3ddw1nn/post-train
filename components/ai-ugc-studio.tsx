@@ -124,16 +124,16 @@ function WizardStepper({
               <span
                 className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-black transition-colors ${
                   index < current
-                    ? "border-primary bg-primary text-white"
+                    ? "border-primary bg-primary text-primary-contrast"
                     : index === current
                       ? "border-primary bg-primary-soft text-primary-deep ring-4 ring-primary-soft/70"
-                      : "border-line bg-white text-muted"
+                      : "border-line bg-surface text-muted"
                 }`}
               >
                 {index < current ? <Icon name="check" size={17} /> : index + 1}
               </span>
               <span
-                className={`hidden text-xs font-black uppercase tracking-[0.12em] sm:block ${
+                className={`hidden text-xs font-bold sm:block ${
                   index === current
                     ? "text-primary-deep"
                     : index < current
@@ -202,14 +202,14 @@ function MediaSlot({
             <button
               type="button"
               onClick={() => onChange(null)}
-              className="text-xs font-semibold text-muted hover:text-red-600"
+              className="text-xs font-semibold text-muted hover:text-red-300"
             >
               Remove
             </button>
           )}
         </div>
         {media ? (
-          <div className="mt-3 flex items-center gap-3 rounded-lg border border-line bg-white p-2.5">
+          <div className="mt-3 flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5">
             <MediaThumb media={media} size={62} />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold">{media.name}</p>
@@ -237,7 +237,7 @@ function MediaSlot({
             </button>
           </div>
         )}
-        {error && <p className="mt-2 text-xs font-semibold text-red-600">{error}</p>}
+        {error && <p className="mt-2 text-xs font-semibold text-red-300">{error}</p>}
         <input
           ref={input}
           type="file"
@@ -279,7 +279,7 @@ function RenderingTile({
   onCancel: () => void;
 }) {
   return (
-    <div className={`flex min-h-40 flex-col items-center justify-center gap-1.5 bg-ink p-4 text-center ${className}`}>
+    <div className={`flex min-h-40 flex-col items-center justify-center gap-1.5 bg-black p-4 text-center ${className}`}>
       <span className="h-7 w-7 animate-spin rounded-full border-2 border-white/25 border-t-white" />
       <p className="text-xs font-bold text-white">
         {slow ? "Taking longer than usual" : "Your AI creator is rendering"}
@@ -945,8 +945,8 @@ export function AiUgcStudio({
             <Icon name="chevronLeft" size={15} /> Back to start
           </button>
         )}
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-ink">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white">
+        <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold text-ink">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-contrast">
             <Icon name="sparkles" size={18} />
           </span>
           AI UGC Video Studio
@@ -1000,7 +1000,7 @@ export function AiUgcStudio({
       <div className="card mt-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
+            <p className="text-xs font-bold text-muted">
               Step {step + 1} of {STEPS.length}
             </p>
             <h2 className="text-lg font-bold text-ink">{STEPS[step]}</h2>
@@ -1022,7 +1022,7 @@ export function AiUgcStudio({
                 type="button"
                 onClick={() => void cancelRender()}
                 disabled={canceling}
-                className="ml-1 rounded-md px-1.5 py-0.5 underline underline-offset-2 hover:bg-black/5 disabled:opacity-50"
+                className="ml-1 rounded-md px-1.5 py-0.5 underline underline-offset-2 hover:bg-raised disabled:opacity-50"
               >
                 {canceling ? "Canceling…" : "Cancel"}
               </button>
@@ -1034,7 +1034,7 @@ export function AiUgcStudio({
           <>
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto]">
               <label className="block">
-                <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
+                <span className="text-xs font-bold text-muted">
                   Campaign name
                 </span>
                 <input
@@ -1048,7 +1048,7 @@ export function AiUgcStudio({
                 )}
               </label>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
+                <p className="text-xs font-bold text-muted">
                   Publishing
                 </p>
                 <div className="mt-2 flex gap-2">
@@ -1058,7 +1058,7 @@ export function AiUgcStudio({
                     min={earliestPublishDate}
                     value={publishDate}
                     onChange={(event) => updatePublishDate(event.target.value)}
-                    className="h-[42px] rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                    className="h-[42px] rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
                   />
                   <input
                     type="time"
@@ -1066,15 +1066,15 @@ export function AiUgcStudio({
                     min={publishDate === earliestPublishDate ? earliestPublishTime : undefined}
                     value={publishTime}
                     onChange={(event) => updatePublishTime(event.target.value)}
-                    className="h-[42px] rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                    className="h-[42px] rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
                   />
                 </div>
-                {publishScheduleIsPastToday ? <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-700" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed today. Your post will go live immediately.</p> : publishScheduleIsPast && <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-700" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule posts in the past.</p>}
+                {publishScheduleIsPastToday ? <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-300" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed today. Your post will go live immediately.</p> : publishScheduleIsPast && <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-300" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule posts in the past.</p>}
               </div>
             </div>
 
             <section className="mt-6">
-              <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Post To</p>
+              <p className="text-xs font-bold text-muted">Post To</p>
               {accounts.length === 0 ? (
                 <p className="mt-2 text-sm text-muted">
                   No accounts connected yet — connect one under Connections.
@@ -1163,7 +1163,7 @@ export function AiUgcStudio({
                           type="button"
                           onClick={() => setPersonaId(persona.id)}
                           aria-pressed={personaId === persona.id}
-                          className={`overflow-hidden rounded-xl border-2 bg-white text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                          className={`overflow-hidden rounded-xl border-2 bg-surface text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                             personaId === persona.id
                               ? "border-primary"
                               : "border-transparent hover:border-primary/45"
@@ -1178,7 +1178,7 @@ export function AiUgcStudio({
                           <span className="flex items-center justify-between gap-2 px-2 py-2 text-sm font-bold">
                             {persona.name}
                             {personaId === persona.id && (
-                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
+                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-contrast">
                                 <Icon name="check" size={12} />
                               </span>
                             )}
@@ -1207,7 +1207,7 @@ export function AiUgcStudio({
 
                 {voices.length > 0 && (
                   <div className="mt-5">
-                    <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Voice</span>
+                    <span className="text-xs font-bold text-muted">Voice</span>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       {/* Gender first, then the voice — 30 options in one
                           scrolling menu made most of them easy to miss. */}
@@ -1320,7 +1320,7 @@ export function AiUgcStudio({
 
               <aside className="min-w-0 xl:border-l xl:border-line xl:pl-6">
                 {outputIsCurrent ? (
-                  <div className="mb-4 overflow-hidden rounded-xl bg-ink">
+                  <div className="mb-4 overflow-hidden rounded-xl bg-black">
                     <video
                       src={`/api/media-file/${outputMediaId}`}
                       className="mx-auto max-h-64 w-full object-contain"
@@ -1381,7 +1381,7 @@ export function AiUgcStudio({
                     </div>
                   )}
                   {mockMode && (
-                    <p className="mt-3 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-muted">
+                    <p className="mt-3 rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-muted">
                       Demo mode is active. Configure the avatar provider to create a real video.
                     </p>
                   )}
@@ -1389,7 +1389,7 @@ export function AiUgcStudio({
               </aside>
             </div>
             {generationError && (
-              <p className="mt-5 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+              <p className="mt-5 rounded-lg bg-red-400/10 px-3 py-2 text-sm font-semibold text-red-300">
                 {generationError}
               </p>
             )}
@@ -1417,7 +1417,7 @@ export function AiUgcStudio({
                     className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold capitalize ${
                       captionLength === length
                         ? "border-primary bg-primary-soft text-primary-deep"
-                        : "border-line bg-white text-muted hover:border-primary/45"
+                        : "border-line bg-surface text-muted hover:border-primary/45"
                     }`}
                   >
                     {length}
@@ -1454,7 +1454,7 @@ export function AiUgcStudio({
                     </label>
                     <span
                       className={`text-xs font-semibold ${
-                        activeCaption.length > activeCaptionMax ? "text-red-600" : "text-muted"
+                        activeCaption.length > activeCaptionMax ? "text-red-300" : "text-muted"
                       }`}
                     >
                       {activeCaption.length}/{activeCaptionMax}
@@ -1487,14 +1487,14 @@ export function AiUgcStudio({
                     <span className="text-xs text-muted">Captions are optional.</span>
                   </div>
                   {captionError[currentPlatform] && (
-                    <p className="mt-2 text-sm font-semibold text-red-600">
+                    <p className="mt-2 text-sm font-semibold text-red-300">
                       {captionError[currentPlatform]}
                     </p>
                   )}
                 </div>
                 <aside className="rounded-xl bg-page p-4">
                   {outputIsCurrent ? (
-                    <div className="-mx-4 -mt-4 mb-4 overflow-hidden rounded-t-xl bg-ink">
+                    <div className="-mx-4 -mt-4 mb-4 overflow-hidden rounded-t-xl bg-black">
                       <video
                         src={`/api/media-file/${outputMediaId}`}
                         className="mx-auto max-h-56 w-full object-contain"
@@ -1512,13 +1512,13 @@ export function AiUgcStudio({
                     />
                   ) : (
                     generationError && (
-                      <div className="-mx-4 -mt-4 mb-4 flex min-h-24 flex-col items-center justify-center gap-1 rounded-t-xl bg-red-50 p-4 text-center">
+                      <div className="-mx-4 -mt-4 mb-4 flex min-h-24 flex-col items-center justify-center gap-1 rounded-t-xl bg-red-400/10 p-4 text-center">
                         <Icon name="warningTriangle" size={18} className="text-danger" />
                         <p className="text-xs font-bold text-danger">Generation failed</p>
                       </div>
                     )
                   )}
-                  <p className="text-xs font-black uppercase tracking-[0.1em] text-muted">
+                  <p className="text-xs font-bold text-muted">
                     Destinations
                   </p>
                   <div className="mt-3 space-y-3">
@@ -1547,7 +1547,7 @@ export function AiUgcStudio({
           <div className="mt-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Campaign</p>
+                <p className="text-xs font-bold text-muted">Campaign</p>
                 <h3 className="text-xl font-bold text-ink">{campaignName}</h3>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-page px-3 py-2 text-sm font-semibold text-muted">
@@ -1574,7 +1574,7 @@ export function AiUgcStudio({
               ))}
             </div>
 
-            <div className="mt-5 overflow-hidden rounded-xl border border-line bg-white">
+            <div className="mt-5 overflow-hidden rounded-xl border border-line bg-surface">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
                 <div className="flex items-center gap-3">
                   {activeAccounts[0] && (
@@ -1601,7 +1601,7 @@ export function AiUgcStudio({
               </div>
 
               {outputIsCurrent ? (
-                <div className="bg-ink p-4">
+                <div className="bg-black p-4">
                   <video
                     src={`/api/media-file/${outputMediaId}`}
                     className="mx-auto max-h-[62vh] w-full max-w-sm rounded-xl object-contain ring-1 ring-white/15"
@@ -1616,7 +1616,7 @@ export function AiUgcStudio({
                     {renderIsSlow ? "Taking longer than usual" : "Your AI creator is rendering"}
                   </p>
                   {renderStartedAt && (
-                    <p className="mt-1 text-xs font-bold uppercase tracking-[0.08em] text-primary-deep tabular-nums">
+                    <p className="mt-1 text-xs font-bold text-primary-deep tabular-nums">
                       {formatTime(renderElapsedSeconds)} elapsed
                     </p>
                   )}
@@ -1664,7 +1664,7 @@ export function AiUgcStudio({
 
               <div className="border-t border-line px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.1em] text-muted">
+                  <p className="flex items-center gap-1.5 text-xs font-bold text-muted">
                     <Icon name="type" size={12} /> Caption
                   </p>
                   <span className="text-xs font-semibold text-muted">
@@ -1679,7 +1679,7 @@ export function AiUgcStudio({
               </div>
             </div>
 
-            <details className="group mt-4 rounded-xl border border-line bg-white">
+            <details className="group mt-4 rounded-xl border border-line bg-surface">
               <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-bold text-ink">
                 <span className="flex items-center gap-1.5">
                   <Icon name="sparkles" size={14} /> Video details
@@ -1694,7 +1694,7 @@ export function AiUgcStudio({
                   ["Destinations", `${selectedAccounts.length} account${selectedAccounts.length === 1 ? "" : "s"}`],
                 ].map(([label, value]) => (
                   <div key={label} className="rounded-lg bg-page/60 p-3">
-                    <p className="text-[11px] font-black uppercase tracking-[0.1em] text-muted">{label}</p>
+                    <p className="text-[11px] font-bold text-muted">{label}</p>
                     <p className="mt-0.5 truncate text-sm font-bold text-ink">{value}</p>
                   </div>
                 ))}
@@ -1702,7 +1702,7 @@ export function AiUgcStudio({
             </details>
 
             {launchError && (
-              <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+              <p className="mt-4 rounded-lg bg-red-400/10 px-3 py-2 text-sm font-semibold text-red-300">
                 {launchError}
               </p>
             )}

@@ -106,12 +106,12 @@ function LibraryCard({ group, template, onRemoved }: { group: MediaRow[]; templa
         <MediaThumb media={primary} size={0} full />
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5">
           {template && (
-            <span className="flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
+            <span className="flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
               <Icon name={template.icon} size={12} /> {template.label}
             </span>
           )}
           {group.length > 1 && (
-            <span className="ml-auto rounded-full bg-ink/70 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
+            <span className="ml-auto rounded-full bg-black/70 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
               {group.length} slides
             </span>
           )}
@@ -159,7 +159,7 @@ function LibraryCard({ group, template, onRemoved }: { group: MediaRow[]; templa
 
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
           onClick={() => setConfirmOpen(false)}
         >
           <div className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
@@ -208,7 +208,7 @@ function DraftCard({ draft, template, onDeleted }: { draft: StudioDraftRow; temp
           </div>
         )}
         {template && (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
             <Icon name={template.icon} size={12} /> {template.label}
           </span>
         )}
@@ -239,7 +239,7 @@ function DraftCard({ draft, template, onDeleted }: { draft: StudioDraftRow; temp
 
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
           onClick={() => setConfirmOpen(false)}
         >
           <div className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
@@ -297,14 +297,14 @@ function UploadTile({ media, onRemoved }: { media: UploadRow; onRemoved: (id: st
 
   return (
     <div className="card group overflow-hidden">
-      <div className="relative grid aspect-square place-items-center overflow-hidden bg-ink">
+      <div className="relative grid aspect-square place-items-center overflow-hidden bg-black">
         <MediaThumb media={media} size={220} fill />
         {media.in_use && (
-          <span className="absolute left-2 top-2 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-primary-deep shadow-sm">
+          <span className="absolute left-2 top-2 rounded-md bg-surface/90 px-1.5 py-0.5 text-[10px] font-bold text-primary-deep shadow-sm">
             In use
           </span>
         )}
-        <span className="absolute bottom-2 left-2 rounded-md bg-ink/85 px-1.5 py-1 text-[10px] font-bold uppercase text-white shadow-sm">
+        <span className="absolute bottom-2 left-2 rounded-md bg-black/85 px-1.5 py-1 text-[10px] font-bold uppercase text-white shadow-sm">
           {media.kind}
         </span>
       </div>
@@ -322,7 +322,7 @@ function UploadTile({ media, onRemoved }: { media: UploadRow; onRemoved: (id: st
           type="button"
           onClick={() => setConfirmOpen(true)}
           aria-label={`Delete ${media.name}`}
-          className="shrink-0 rounded-md p-1 text-muted transition-colors hover:bg-page hover:text-danger"
+          className="shrink-0 rounded-md p-1 text-muted transition-colors hover:bg-raised hover:text-danger"
         >
           <Icon name="trash" size={15} />
         </button>
@@ -330,7 +330,7 @@ function UploadTile({ media, onRemoved }: { media: UploadRow; onRemoved: (id: st
 
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/30 p-4"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4"
           onClick={() => setConfirmOpen(false)}
         >
           <div className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
@@ -460,7 +460,7 @@ export function LibraryView({
     <div className="fade-up">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Library</h1>
+          <h1 className="text-3xl font-bold">Library</h1>
           <p className="mt-1 text-sm text-muted">
             {viewMode === "finished"
               ? "Everything you've finished from Content Studio, ready to post."
@@ -472,7 +472,7 @@ export function LibraryView({
         <div className="relative inline-flex items-center rounded-full border border-line bg-page p-1" aria-label="Library view">
           <span
             aria-hidden
-            className="absolute inset-y-1 left-1 w-24 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out"
+            className="absolute inset-y-1 left-1 w-24 rounded-full bg-surface shadow-sm transition-transform duration-200 ease-out"
             style={{ transform: `translateX(${MODES.findIndex((m) => m.key === viewMode) * 96}px)` }}
           />
           {MODES.map((mode) => (
@@ -496,7 +496,7 @@ export function LibraryView({
         </div>
       </div>
 
-      <section className={`mt-5 rounded-xl border p-4 sm:p-5 ${storageFull ? "border-danger/30 bg-danger/5" : "border-line bg-white"}`} aria-labelledby="library-storage-heading">
+      <section className={`mt-5 rounded-xl border p-4 sm:p-5 ${storageFull ? "border-danger/30 bg-danger/5" : "border-line bg-surface"}`} aria-labelledby="library-storage-heading">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -569,10 +569,10 @@ export function LibraryView({
             <button
               type="button"
               onClick={() => setFilter({ ...filter, template: null })}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors ${
+              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
                 !filter.template
                   ? "border-primary bg-primary-soft text-primary-deep"
-                  : "border-line bg-white text-muted hover:text-ink"
+                  : "border-line bg-surface text-muted hover:text-ink"
               }`}
             >
               <Icon name="stack" size={14} /> All
@@ -590,10 +590,10 @@ export function LibraryView({
                   key={t.id}
                   type="button"
                   onClick={() => setFilter({ ...filter, template: t.id })}
-                  className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors ${
+                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
                     isActive
                       ? "border-primary bg-primary-soft text-primary-deep"
-                      : "border-line bg-white text-muted hover:text-ink"
+                      : "border-line bg-surface text-muted hover:text-ink"
                   }`}
                 >
                   <Icon name={t.icon} size={14} /> {t.label}

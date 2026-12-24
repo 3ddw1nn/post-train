@@ -32,7 +32,7 @@ export function PlatformFilter({
       trigger={
         <button
           type="button"
-          className="flex h-10 min-w-[190px] items-center justify-between gap-2 rounded-[10px] border border-line bg-white px-3 text-left text-sm font-bold text-ink hover:bg-page"
+          className="flex h-10 min-w-[190px] items-center justify-between gap-2 rounded-[10px] border border-line bg-surface px-3 text-left text-sm font-bold text-ink hover:bg-raised"
           aria-label="Filter by platform"
         >
           <span className="flex min-w-0 items-center gap-2">

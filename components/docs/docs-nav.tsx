@@ -29,7 +29,7 @@ export function DocsNav({
     <>
       {/* Mobile: a native select beats a hamburger drawer for a dozen-plus
           destinations — one tap, keyboard accessible, no focus trap. */}
-      <div className="sticky top-14 z-20 -mx-6 mb-6 border-b border-line bg-white/95 px-6 py-2.5 backdrop-blur lg:hidden">
+      <div className="sticky top-14 z-20 -mx-6 mb-6 border-b border-line bg-surface/95 px-6 py-2.5 backdrop-blur lg:hidden">
         <label className="flex items-center gap-2 text-xs font-semibold text-muted">
           Jump to
           <select
@@ -56,7 +56,7 @@ export function DocsNav({
       >
         {groups.map((group) => (
           <div key={group.id} className="mb-6">
-            <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">
+            <p className="px-3 pb-1.5 text-[11px] font-bold text-muted">
               {group.title}
             </p>
             <ul className="flex flex-col gap-0.5">
@@ -70,7 +70,7 @@ export function DocsNav({
                       className={`block rounded-md px-3 py-1.5 text-[13.5px] transition-colors ${
                         isActive
                           ? "bg-primary-soft font-semibold text-primary-deep"
-                          : "font-medium text-ink/70 hover:bg-page hover:text-ink"
+                          : "font-medium text-ink/70 hover:bg-raised hover:text-ink"
                       }`}
                     >
                       {section.title}

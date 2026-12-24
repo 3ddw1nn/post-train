@@ -17,19 +17,19 @@ export function PreviewPostMenu({ editable }: { editable: boolean }) {
     >
       <Link
         href="/dashboard/settings/plans"
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-page"
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-raised"
       >
         <Icon name={editable ? "pencil" : "eye"} size={14} /> {editable ? "Edit" : "View"}
       </Link>
       <Link
         href="/dashboard/settings/plans"
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-page"
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-raised"
       >
         <Icon name="copy" size={14} /> Duplicate
       </Link>
       <Link
         href="/dashboard/settings/plans"
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-danger hover:bg-red-50"
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-danger hover:bg-red-400/10"
       >
         <Icon name="trash" size={14} /> Delete
       </Link>

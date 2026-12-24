@@ -152,7 +152,7 @@ function ClipSlot({
           </button>
         </div>
       )}
-      {err && <p className="mt-1 text-xs text-red-600">{err}</p>}
+      {err && <p className="mt-1 text-xs text-red-300">{err}</p>}
       <input
         ref={input}
         type="file"
@@ -245,7 +245,7 @@ const FONTS = [
 const TEXT_STYLES = [
   { id: "shadow", name: "Shadow", className: "text-white [text-shadow:0_0.06em_0_rgba(0,0,0,0.85)]", fill: "#ffffff", effect: "shadow" },
   { id: "light", name: "Light", className: "text-white", fill: "#ffffff", effect: "none" },
-  { id: "dark", name: "Dark", className: "text-ink", fill: "#1c1c1e", effect: "none" },
+  { id: "dark", name: "Dark", className: "text-[#1c1c1e]", fill: "#1c1c1e", effect: "none" },
   { id: "outline", name: "Outline", className: "text-white [text-shadow:-0.035em_-0.035em_0_#000,0.035em_-0.035em_0_#000,-0.035em_0.035em_0_#000,0.035em_0.035em_0_#000]", fill: "#ffffff", effect: "outline" },
   { id: "pop", name: "Pop", className: "text-[#ffd63b] [text-shadow:0_0.06em_0_rgba(0,0,0,0.9)]", fill: "#ffd63b", effect: "shadow" },
 ] as const;
@@ -1155,7 +1155,7 @@ function EffectsLibrary({ selectedId, onApply }: { selectedId: string | null; on
             key={entry}
             type="button"
             onClick={() => setGroup(entry)}
-            className={`rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
               group === entry ? "bg-primary/20 text-white border border-primary/50" : "text-neutral-400 hover:bg-white/5 hover:text-neutral-200"
             }`}
           >
@@ -1182,7 +1182,7 @@ function TransitionLibrary({ selectedId, onApply }: { selectedId: TransitionId |
           key={entry}
           type="button"
           onClick={() => setGroup(entry)}
-          className={`rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${group === entry ? "bg-primary/20 text-white" : "text-neutral-400 hover:bg-white/5 hover:text-neutral-200"}`}
+          className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${group === entry ? "bg-primary/20 text-white" : "text-neutral-400 hover:bg-white/5 hover:text-neutral-200"}`}
         >
           {entry}
         </button>
@@ -1216,9 +1216,9 @@ function HotkeysTooltip() {
     </button>
     <div
       role="tooltip"
-      className="pointer-events-none absolute left-0 top-full z-50 mt-2 w-72 origin-top-left scale-95 rounded-xl border border-white/10 bg-[#161616] p-3 opacity-0 shadow-xl transition-[opacity,transform] duration-100 group-hover:scale-100 group-hover:opacity-100 group-focus-within:scale-100 group-focus-within:opacity-100"
+      className="pointer-events-none absolute left-0 top-full z-50 mt-2 w-72 origin-top-left scale-95 rounded-xl border border-white/10 bg-surface p-3 opacity-0 shadow-xl transition-[opacity,transform] duration-100 group-hover:scale-100 group-hover:opacity-100 group-focus-within:scale-100 group-focus-within:opacity-100"
     >
-      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">Keyboard shortcuts</p>
+      <p className="mb-2 text-[10px] font-bold text-neutral-500">Keyboard shortcuts</p>
       <dl className="space-y-1.5">
         {HOTKEYS.map((item) => (
           <div key={item.label} className="flex items-center justify-between gap-3">
@@ -1266,12 +1266,12 @@ function CropModal({ segment, targetAspect, initial, progressLabel, actionLabel,
     }
   }
 
-  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-crop-title" onClick={onClose}><div className="card w-full max-w-3xl p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="flex items-start justify-between gap-3"><div><h3 id="fade-crop-title" className="text-lg font-bold">Reposition crop</h3><p className="mt-1 text-sm text-muted">{progressLabel ? `${progressLabel} · ` : ""}{canDrag ? "Drag the highlighted crop window to choose what stays visible." : "This video already matches the selected aspect ratio."}</p></div><button type="button" onClick={onClose} aria-label="Close crop dialog" className="btn-subtle !px-3"><Icon name="x" size={16} /></button></div><div className="mt-5 flex justify-center"><div ref={containerRef} className="relative touch-none select-none overflow-hidden rounded-xl bg-ink" style={{ width: frameWidth, height: frameHeight }}><video src={`/api/media-file/${segment.media.id}`} className="pointer-events-none absolute inset-0 h-full w-full" onLoadedMetadata={(event) => setVideoSize({ width: event.currentTarget.videoWidth, height: event.currentTarget.videoHeight })} muted autoPlay loop playsInline />{canDrag && <div className="absolute border-2 border-white" style={{ left: `${cropLeftPercent}%`, top: `${cropTopPercent}%`, width: `${cropWidthPercent}%`, height: `${cropHeightPercent}%`, boxShadow: "0 0 0 9999px rgba(0,0,0,0.62)", cursor: horizontalCrop ? "ew-resize" : "ns-resize" }} onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); dragStart.current = { clientX: event.clientX, clientY: event.clientY, position: horizontalCrop ? crop.x : crop.y }; }} onPointerMove={moveCrop} onPointerUp={(event) => { dragStart.current = null; event.currentTarget.releasePointerCapture(event.pointerId); }} />}</div></div><p className="mt-3 text-center text-xs font-semibold text-muted">{targetAspect.name} · {targetAspect.px} · Position {Math.round(crop.x * 100)}% horizontal, {Math.round(crop.y * 100)}% vertical</p><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setCrop({ x: 0.5, y: 0.5 })} className="btn-subtle"><Icon name="refresh" size={14} /> Center</button><button type="button" onClick={onClose} className="btn-subtle">Cancel</button><button type="button" onClick={() => onSave(crop)} className="btn-primary"><Icon name={actionLabel === "Save" ? "check" : "chevronRight"} size={15} /> {actionLabel}</button></div></div></div>;
+  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-crop-title" onClick={onClose}><div className="card w-full max-w-3xl p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="flex items-start justify-between gap-3"><div><h3 id="fade-crop-title" className="text-lg font-bold">Reposition crop</h3><p className="mt-1 text-sm text-muted">{progressLabel ? `${progressLabel} · ` : ""}{canDrag ? "Drag the highlighted crop window to choose what stays visible." : "This video already matches the selected aspect ratio."}</p></div><button type="button" onClick={onClose} aria-label="Close crop dialog" className="btn-subtle !px-3"><Icon name="x" size={16} /></button></div><div className="mt-5 flex justify-center"><div ref={containerRef} className="relative touch-none select-none overflow-hidden rounded-xl bg-black" style={{ width: frameWidth, height: frameHeight }}><video src={`/api/media-file/${segment.media.id}`} className="pointer-events-none absolute inset-0 h-full w-full" onLoadedMetadata={(event) => setVideoSize({ width: event.currentTarget.videoWidth, height: event.currentTarget.videoHeight })} muted autoPlay loop playsInline />{canDrag && <div className="absolute border-2 border-white" style={{ left: `${cropLeftPercent}%`, top: `${cropTopPercent}%`, width: `${cropWidthPercent}%`, height: `${cropHeightPercent}%`, boxShadow: "0 0 0 9999px rgba(0,0,0,0.62)", cursor: horizontalCrop ? "ew-resize" : "ns-resize" }} onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); dragStart.current = { clientX: event.clientX, clientY: event.clientY, position: horizontalCrop ? crop.x : crop.y }; }} onPointerMove={moveCrop} onPointerUp={(event) => { dragStart.current = null; event.currentTarget.releasePointerCapture(event.pointerId); }} />}</div></div><p className="mt-3 text-center text-xs font-semibold text-muted">{targetAspect.name} · {targetAspect.px} · Position {Math.round(crop.x * 100)}% horizontal, {Math.round(crop.y * 100)}% vertical</p><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setCrop({ x: 0.5, y: 0.5 })} className="btn-subtle"><Icon name="refresh" size={14} /> Center</button><button type="button" onClick={onClose} className="btn-subtle">Cancel</button><button type="button" onClick={() => onSave(crop)} className="btn-primary"><Icon name={actionLabel === "Save" ? "check" : "chevronRight"} size={15} /> {actionLabel}</button></div></div></div>;
 }
 
 function UploadScopeDialog({ platformId, platformCount, onCurrent, onAll, onCancel }: { platformId: string; platformCount: number; onCurrent: () => void; onAll: () => void; onCancel: () => void }) {
   const platformName = platformId === "default" ? "current format" : platformOf(platformId)?.name ?? platformId;
-  return <div className="fixed inset-0 z-[115] flex items-center justify-center bg-ink/55 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-upload-scope-title"><div className="card w-full max-w-md p-5 shadow-2xl"><h3 id="fade-upload-scope-title" className="text-lg font-bold">Where should this video apply?</h3><p className="mt-1.5 text-sm text-muted">Choose one platform or crop this video consecutively for every selected aspect ratio.</p><div className="mt-5 flex flex-col gap-2"><button type="button" onClick={onCurrent} className="btn-primary justify-start">Only {platformName}</button><button type="button" onClick={onAll} className="btn-subtle justify-start" disabled={platformCount < 2}>All selected platforms{platformCount > 1 ? ` (${platformCount})` : ""}</button><button type="button" onClick={onCancel} className="btn-subtle justify-start">Cancel</button></div></div></div>;
+  return <div className="fixed inset-0 z-[115] flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-upload-scope-title"><div className="card w-full max-w-md p-5 shadow-2xl"><h3 id="fade-upload-scope-title" className="text-lg font-bold">Where should this video apply?</h3><p className="mt-1.5 text-sm text-muted">Choose one platform or crop this video consecutively for every selected aspect ratio.</p><div className="mt-5 flex flex-col gap-2"><button type="button" onClick={onCurrent} className="btn-primary justify-start">Only {platformName}</button><button type="button" onClick={onAll} className="btn-subtle justify-start" disabled={platformCount < 2}>All selected platforms{platformCount > 1 ? ` (${platformCount})` : ""}</button><button type="button" onClick={onCancel} className="btn-subtle justify-start">Cancel</button></div></div></div>;
 }
 
 function VideoFormatGuide() {
@@ -1291,9 +1291,9 @@ function VideoFormatGuide() {
     <button ref={triggerRef} type="button" data-edit-guard-exempt onClick={toggle} aria-label="Show recommended video formats" className={`flex h-7 w-7 items-center justify-center rounded-full border transition-colors ${open ? "border-primary bg-primary/15 text-primary" : "border-white/15 text-neutral-400 hover:border-primary/60 hover:text-white"}`}><Icon name="info" size={14} /></button>
     {open && position && createPortal(
       <div data-edit-guard-exempt className="fixed inset-0 z-[130]" onClick={() => setOpen(false)}>
-        <div role="dialog" aria-label="Recommended video formats" className="absolute w-[23rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-white p-2 text-ink shadow-[0_18px_40px_rgba(6,63,59,0.18)]" style={position} onClick={(event) => event.stopPropagation()}>
-          <p className="px-1.5 py-1 text-xs font-bold uppercase tracking-wide text-muted">Recommended video format by placement</p>
-          {VIDEO_PRESETS.map((preset) => <div key={preset.id} className="rounded-lg px-1.5 py-2 hover:bg-page/70"><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><p className="text-sm font-bold">{preset.name}</p><p className="text-xs text-muted">{preset.placement}</p></div><p className="shrink-0 text-right text-sm font-bold">{preset.aspect.name}<span className="block text-xs font-medium text-muted">{preset.aspect.px}</span></p></div><div className="mt-1.5 flex flex-wrap gap-2">{preset.targets.map((target) => <span key={`${preset.id}-${target.platformId}-${target.label}`} title={target.label}><PlatformIcon id={target.platformId} size={17} /></span>)}</div></div>)}
+        <div role="dialog" aria-label="Recommended video formats" className="absolute w-[23rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 text-ink shadow-[0_18px_40px_rgba(0,0,0,0.4)]" style={position} onClick={(event) => event.stopPropagation()}>
+          <p className="px-1.5 py-1 text-xs font-bold text-muted">Recommended video format by placement</p>
+          {VIDEO_PRESETS.map((preset) => <div key={preset.id} className="rounded-lg px-1.5 py-2 hover:bg-raised"><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><p className="text-sm font-bold">{preset.name}</p><p className="text-xs text-muted">{preset.placement}</p></div><p className="shrink-0 text-right text-sm font-bold">{preset.aspect.name}<span className="block text-xs font-medium text-muted">{preset.aspect.px}</span></p></div><div className="mt-1.5 flex flex-wrap gap-2">{preset.targets.map((target) => <span key={`${preset.id}-${target.platformId}-${target.label}`} title={target.label}><PlatformIcon id={target.platformId} size={17} /></span>)}</div></div>)}
         </div>
       </div>, document.body
     )}
@@ -1308,14 +1308,14 @@ function PlatformPreview({ platformOutputMediaIds, activePlatform, onSelectPlatf
   const mediaId = active ? platformOutputMediaIds[active] : null;
   if (!mediaId) return null;
   return <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
-    {platformIds.length > 1 && <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 bg-neutral-950 p-2.5">{platformIds.map((platformId) => <button key={platformId} type="button" data-edit-guard-exempt onClick={() => onSelectPlatform(platformId)} className={`flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 ${active === platformId ? "border-primary bg-primary/20 text-white" : "border-white/15 bg-white/5 text-neutral-300 hover:border-primary/60 hover:bg-white/10 hover:text-white"}`}><PlatformIcon id={platformId} size={13} darkSurface />{platformOf(platformId)?.name ?? platformId}</button>)}</div>}
+    {platformIds.length > 1 && <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 bg-neutral-950 p-2.5">{platformIds.map((platformId) => <button key={platformId} type="button" data-edit-guard-exempt onClick={() => onSelectPlatform(platformId)} className={`flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 ${active === platformId ? "border-primary bg-primary/20 text-white" : "border-white/15 bg-white/5 text-neutral-300 hover:border-primary/60 hover:bg-white/10 hover:text-white"}`}><PlatformIcon id={platformId} size={13} />{platformOf(platformId)?.name ?? platformId}</button>)}</div>}
     <video key={mediaId} src={`/api/media-file/${mediaId}`} className="mx-auto max-h-[58vh] w-full object-contain" controls playsInline />
   </div>;
 }
 
 /** Full-screen preview of a rendered platform, opened from the "Preview" button. */
 function PreviewModal({ platformOutputMediaIds, activePlatform, onSelectPlatform, onClose }: { platformOutputMediaIds: Record<string, string>; activePlatform: string | null; onSelectPlatform: (platformId: string) => void; onClose: () => void }) {
-  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/70 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-preview-title" onClick={onClose}>
+  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-preview-title" onClick={onClose}>
     <div className="card w-full max-w-lg p-4 shadow-2xl" onClick={(event) => event.stopPropagation()}>
       <div className="flex items-center justify-between gap-3"><h3 id="fade-preview-title" className="text-lg font-bold">Preview</h3><button type="button" onClick={onClose} aria-label="Close preview" className="btn-subtle !px-3"><Icon name="x" size={16} /></button></div>
       <div className="mt-4"><PlatformPreview platformOutputMediaIds={platformOutputMediaIds} activePlatform={activePlatform} onSelectPlatform={onSelectPlatform} /></div>
@@ -1333,7 +1333,7 @@ function RenderScopeDialog({ platforms, defaultChecked, onClose, onRender }: { p
   // checkboxes around it.
   const alreadyRendered = new Set(platforms.filter((platformId) => !defaultChecked.includes(platformId)));
   const redundant = [...checked].filter((platformId) => alreadyRendered.has(platformId));
-  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-render-scope-title" onClick={onClose}>
+  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-render-scope-title" onClick={onClose}>
     <div className="card w-full max-w-md p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
       <h3 id="fade-render-scope-title" className="text-lg font-bold">Render for which destinations?</h3>
       <p className="mt-1.5 text-sm text-muted">Each platform renders separately, using its own crop and aspect ratio.</p>
@@ -1342,18 +1342,18 @@ function RenderScopeDialog({ platforms, defaultChecked, onClose, onRender }: { p
         Select all{platforms.length > 0 ? ` (${platforms.length})` : ""}
       </label>
       <div className="mt-2 flex flex-col gap-1.5">
-        {platforms.map((platformId) => <label key={platformId} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-page/60">
+        {platforms.map((platformId) => <label key={platformId} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-raised">
           <input type="checkbox" checked={checked.has(platformId)} onChange={(event) => setChecked((current) => { const next = new Set(current); event.target.checked ? next.add(platformId) : next.delete(platformId); return next; })} />
           <PlatformIcon id={platformId} size={14} />{platformOf(platformId)?.name ?? platformId}
           {alreadyRendered.has(platformId) && (
-            <span className="ml-auto flex items-center gap-1 text-xs font-bold text-emerald-700">
+            <span className="ml-auto flex items-center gap-1 text-xs font-bold text-emerald-300">
               <Icon name="check" size={12} /> Already rendered
             </span>
           )}
         </label>)}
       </div>
       {redundant.length > 0 && (
-        <p className="mt-3 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+        <p className="mt-3 flex items-start gap-1.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-semibold text-amber-300">
           <Icon name="warningTriangle" size={14} className="mt-0.5 shrink-0" />
           {redundant.length === 1
             ? `${platformOf(redundant[0])?.name ?? redundant[0]} already has a current render — this will re-render it again.`
@@ -1398,7 +1398,7 @@ function DetachAudioDialog({
             body: "Trimming or moving this audio separates it from the video into an independent audio clip. The video keeps playing, with its original audio muted. You can undo this.",
             action: "Detach audio",
           };
-  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-detach-audio-title" onClick={onClose}>
+  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-detach-audio-title" onClick={onClose}>
     <div className="card w-full max-w-md p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
       <h3 id="fade-detach-audio-title" className="text-lg font-bold">{copy.title}</h3>
       <p className="mt-1.5 text-sm text-muted">{copy.body}</p>
@@ -1450,7 +1450,7 @@ function UnlockVisualLayerDialog({
     return () => window.removeEventListener("keydown", handleDialogKey, true);
   }, [onClose]);
 
-  return <div className="fixed inset-0 z-[125] flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-unlock-visual-title" aria-describedby="fade-unlock-visual-description" onClick={onClose}>
+  return <div className="fixed inset-0 z-[125] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="fade-unlock-visual-title" aria-describedby="fade-unlock-visual-description" onClick={onClose}>
     <div ref={dialogRef} className="card w-full max-w-md p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-deep"><Icon name="lock" size={17} /></span>
@@ -1688,7 +1688,7 @@ function VisualLayerView({ layer, selected, rowLocked, frameRef, previewTime, ti
       ? <video ref={videoRef} src={`/api/media-file/${layer.media.id}`} playsInline draggable={false} style={filterStyle} className={`block h-auto w-full object-contain ${selected ? "outline outline-2 outline-primary outline-offset-2" : ""}`} />
       : <>{/* The source file keeps GIFs animated in the live preview. */}{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`/api/media-file/${layer.media.id}`} alt="" draggable={false} style={filterStyle} className={`block h-auto w-full object-contain ${selected ? "outline outline-2 outline-primary outline-offset-2" : ""}`} /></>}
     {selected && <>
-      <span className="pointer-events-none absolute -left-1 -top-6 rounded bg-primary px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow">{locked ? "Locked" : layer.kind}</span>
+      <span className="pointer-events-none absolute -left-1 -top-6 rounded bg-primary px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary-contrast shadow">{locked ? "Locked" : layer.kind}</span>
       {!locked && <span role="slider" tabIndex={0} aria-label="Resize visual layer" aria-valuemin={5} aria-valuemax={100} aria-valuenow={Math.round(layer.width)} onPointerDown={(event) => begin(event, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} className="absolute -bottom-2 -right-2 h-4 w-4 cursor-nwse-resize rounded-sm border-2 border-white bg-primary shadow" />}
     </>}
   </div>;
@@ -1699,9 +1699,9 @@ function MemeSoundLibrary({ busy, onAdd, onPreview }: { busy: boolean; onAdd: (i
   const normalized = query.trim().toLowerCase();
   const sounds = BUILT_IN_MEME_SOUNDS.filter((sound) => !normalized || `${sound.name} ${sound.category} ${sound.tags}`.toLowerCase().includes(normalized));
   return <div className="mt-4 border-t border-white/10 pt-4">
-    <div className="flex flex-wrap items-center justify-between gap-2"><div><h4 className="text-xs font-bold text-white">Meme sounds</h4><p className="text-[11px] text-neutral-500">Original built-in effects. A licensed provider can replace or extend this catalog later.</p></div><label className="relative block min-w-52"><span className="sr-only">Search meme sounds</span><Icon name="search" size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search reactions, game…" className="h-9 w-full rounded-lg border border-white/15 bg-black/30 pl-8 pr-3 text-xs text-white outline-none placeholder:text-neutral-600 focus:border-primary focus:ring-2 focus:ring-primary/25" /></label></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><div><h4 className="text-xs font-bold text-white">Meme sounds</h4><p className="text-[11px] text-neutral-500">Original built-in effects. A licensed provider can replace or extend this catalog later.</p></div><label className="relative block min-w-52"><span className="sr-only">Search meme sounds</span><Icon name="search" size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search reactions, game…" className="h-9 w-full rounded-lg border border-white/15 bg-black/60 pl-8 pr-3 text-xs text-white outline-none placeholder:text-neutral-600 focus:border-primary focus:ring-2 focus:ring-primary/25" /></label></div>
     <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-      {sounds.map((sound) => <div key={sound.id} className="min-w-40 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2"><span className="block text-xs font-bold text-white">{sound.name}</span><span className="mt-0.5 block text-[10px] text-neutral-500">{sound.category}</span><div className="mt-2 flex gap-1.5"><button type="button" onClick={() => onPreview(sound.id)} className="inline-flex h-7 items-center gap-1 rounded-md border border-white/15 px-2 text-[10px] font-bold text-neutral-300 hover:border-primary hover:text-primary"><Icon name="play" size={10} /> Preview</button><button type="button" disabled={busy} onClick={() => onAdd(sound.id)} className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2 text-[10px] font-bold text-white hover:brightness-110 disabled:opacity-40"><Icon name="plus" size={10} /> Add</button></div></div>)}
+      {sounds.map((sound) => <div key={sound.id} className="min-w-40 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2"><span className="block text-xs font-bold text-white">{sound.name}</span><span className="mt-0.5 block text-[10px] text-neutral-500">{sound.category}</span><div className="mt-2 flex gap-1.5"><button type="button" onClick={() => onPreview(sound.id)} className="inline-flex h-7 items-center gap-1 rounded-md border border-white/15 px-2 text-[10px] font-bold text-neutral-300 hover:border-primary hover:text-primary"><Icon name="play" size={10} /> Preview</button><button type="button" disabled={busy} onClick={() => onAdd(sound.id)} className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2 text-[10px] font-bold text-primary-contrast hover:brightness-110 disabled:opacity-40"><Icon name="plus" size={10} /> Add</button></div></div>)}
       {sounds.length === 0 && <p className="py-3 text-xs text-neutral-500">No built-in sounds match “{query}”.</p>}
     </div>
   </div>;
@@ -1838,7 +1838,7 @@ function GiphyPicker({ initialType, importingId, onSelect, onClose }: {
     }
   }
 
-  return createPortal(<div className="fixed inset-0 z-[130] flex items-center justify-center bg-ink/65 p-4" role="dialog" aria-modal="true" aria-labelledby="giphy-picker-title" onClick={onClose}>
+  return createPortal(<div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-labelledby="giphy-picker-title" onClick={onClose}>
     <div ref={dialogRef} className="card flex max-h-[86vh] w-full max-w-4xl flex-col overflow-hidden p-0 shadow-[0_24px_70px_rgba(0,0,0,0.42)]" onClick={(event) => event.stopPropagation()}>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div><h3 id="giphy-picker-title" className="text-lg font-bold">Add from GIPHY</h3><p className="mt-0.5 text-sm text-muted">Search animated media, then add it directly to this layer.</p></div>
@@ -1846,9 +1846,9 @@ function GiphyPicker({ initialType, importingId, onSelect, onClose }: {
       </div>
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
         <div className="flex items-center gap-1 rounded-lg border border-line bg-page p-1" role="tablist" aria-label="GIPHY media type">
-          {(["gifs", "stickers"] as const).map((option) => <button key={option} type="button" role="tab" aria-selected={type === option} onClick={() => { setType(option); setQuery(""); setDebouncedQuery(""); }} className={`rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${type === option ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"}`}>{option === "gifs" ? "GIFs" : "Stickers"}</button>)}
+          {(["gifs", "stickers"] as const).map((option) => <button key={option} type="button" role="tab" aria-selected={type === option} onClick={() => { setType(option); setQuery(""); setDebouncedQuery(""); }} className={`rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${type === option ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}>{option === "gifs" ? "GIFs" : "Stickers"}</button>)}
         </div>
-        <label className="relative min-w-56 flex-1"><span className="sr-only">Search GIPHY</span><Icon name="search" size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${type === "gifs" ? "GIFs" : "stickers"}…`} className="input !py-2 !pl-9 !pr-10" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-page hover:text-ink"><Icon name="x" size={13} /></button>}</label>
+        <label className="relative min-w-56 flex-1"><span className="sr-only">Search GIPHY</span><Icon name="search" size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${type === "gifs" ? "GIFs" : "stickers"}…`} className="input !py-2 !pl-9 !pr-10" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-raised hover:text-ink"><Icon name="x" size={13} /></button>}</label>
       </div>
       <div className="min-h-72 flex-1 overflow-y-auto bg-page/50 p-4">
         {loading && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">{Array.from({ length: 12 }, (_, index) => <div key={index} className="aspect-square animate-pulse rounded-xl bg-line/70" />)}</div>}
@@ -3557,7 +3557,7 @@ function StudioWorkflow({
           <span className={`absolute inset-x-0 bottom-0 flex items-center gap-1 px-2 py-1 ${clipColor.labelBg}`}><Icon name="dots" size={11} className="shrink-0 text-neutral-500" /><span className="min-w-0"><span className="block truncate text-[11px] font-bold text-white">Clip {index + 1} · {formatTime(segmentDuration, true)}</span><span className="block truncate text-[9px] text-neutral-400">{segment.media.name}</span></span></span>
           {selected && !locked && <><span data-trim-handle role="slider" tabIndex={0} aria-label={`Trim start of clip ${index + 1}`} onPointerDown={(event) => beginTimelineTrim(event, segment, "start", segmentOffset)} onPointerMove={moveTimelineTrim} onPointerUp={endTimelineTrim} onPointerCancel={endTimelineTrim} className="absolute inset-y-0 left-0 z-30 w-2 cursor-ew-resize bg-primary" /><span data-trim-handle role="slider" tabIndex={0} aria-label={`Trim end of clip ${index + 1}`} onPointerDown={(event) => beginTimelineTrim(event, segment, "end", segmentOffset)} onPointerMove={moveTimelineTrim} onPointerUp={endTimelineTrim} onPointerCancel={endTimelineTrim} className="absolute inset-y-0 right-0 z-30 w-2 cursor-ew-resize bg-primary" /></>}
         </div>
-        {!segment.audioRemoved && <div role="button" tabIndex={0} data-keep-selection onPointerDown={(event) => { event.stopPropagation(); setActiveSegmentId(segment.id); setSelectedCaptionId(null); setSelectedAudioClipId(null); setEditorTool("volume"); }} className="absolute overflow-hidden border-y border-cyan-400/35 bg-[#091319]" style={{ left: `${(segmentOffset / timelineDuration) * 100}%`, width: `${(segmentDuration / timelineDuration) * 100}%`, top: rowTop + VISUAL_ROW_HEIGHT, height: ATTACHED_AUDIO_ROW_HEIGHT }} title="Attached audio"><Waveform peaks={waveformPeaks[segment.media.id]} startRatio={segment.start / sourceDuration} endRatio={(segment.end ?? sourceDuration) / sourceDuration} className="absolute inset-x-1 top-1/2 h-[calc(100%_-_8px)] w-[calc(100%_-_8px)] -translate-y-1/2 text-[#6b7375]" /></div>}
+        {!segment.audioRemoved && <div role="button" tabIndex={0} data-keep-selection onPointerDown={(event) => { event.stopPropagation(); setActiveSegmentId(segment.id); setSelectedCaptionId(null); setSelectedAudioClipId(null); setEditorTool("volume"); }} className="absolute overflow-hidden border-y border-cyan-400/35 bg-well" style={{ left: `${(segmentOffset / timelineDuration) * 100}%`, width: `${(segmentDuration / timelineDuration) * 100}%`, top: rowTop + VISUAL_ROW_HEIGHT, height: ATTACHED_AUDIO_ROW_HEIGHT }} title="Attached audio"><Waveform peaks={waveformPeaks[segment.media.id]} startRatio={segment.start / sourceDuration} endRatio={(segment.end ?? sourceDuration) / sourceDuration} className="absolute inset-x-1 top-1/2 h-[calc(100%_-_8px)] w-[calc(100%_-_8px)] -translate-y-1/2 text-[#6b7375]" /></div>}
       </Fragment>;
     }
     function renderGenericVisual(layer: VisualLayer, rowIndex: number, rowTop: number) {
@@ -3580,7 +3580,7 @@ function StudioWorkflow({
           <span className={`relative flex min-w-0 items-center gap-1.5 truncate py-2 text-[10px] font-bold text-white ${selected ? "px-5" : "px-2"}`}><span className="shrink-0 text-cyan-200">{kindMark}</span><span className="min-w-0 truncate">{layer.media.name}</span><span className="ml-auto shrink-0 font-mono text-[9px] text-cyan-100/80">{formatTime(layer.end - layer.start, true)}</span></span>
           {selected && !locked && <><span data-visual-trim-handle role="slider" tabIndex={0} aria-label="Trim visual start" onPointerDown={(event) => beginVisualDrag(event, layer, "start")} onPointerMove={moveVisualDrag} onPointerUp={endVisualDrag} className="absolute inset-y-0 left-0 z-20 w-4 cursor-ew-resize bg-primary/90" /><span data-visual-trim-handle role="slider" tabIndex={0} aria-label="Trim visual end" onPointerDown={(event) => beginVisualDrag(event, layer, "end")} onPointerMove={moveVisualDrag} onPointerUp={endVisualDrag} className="absolute inset-y-0 right-0 z-20 w-4 cursor-ew-resize bg-primary/90" /></>}
         </div>
-        {layer.kind === "video" && <div className="absolute overflow-hidden border-y border-cyan-400/35 bg-[#091319]" style={{ left: `${left}%`, width: `${width}%`, top: rowTop + VISUAL_ROW_HEIGHT, height: ATTACHED_AUDIO_ROW_HEIGHT }} title="Attached audio"><Waveform peaks={waveformPeaks[layer.media.id]} startRatio={0} endRatio={1} className="absolute inset-x-1 top-1/2 h-[calc(100%_-_8px)] w-[calc(100%_-_8px)] -translate-y-1/2 text-[#6b7375]" /></div>}
+        {layer.kind === "video" && <div className="absolute overflow-hidden border-y border-cyan-400/35 bg-well" style={{ left: `${left}%`, width: `${width}%`, top: rowTop + VISUAL_ROW_HEIGHT, height: ATTACHED_AUDIO_ROW_HEIGHT }} title="Attached audio"><Waveform peaks={waveformPeaks[layer.media.id]} startRatio={0} endRatio={1} className="absolute inset-x-1 top-1/2 h-[calc(100%_-_8px)] w-[calc(100%_-_8px)] -translate-y-1/2 text-[#6b7375]" /></div>}
       </Fragment>;
     }
     function renderGenericCaption(layer: TextLayer, rowIndex: number, rowTop: number) {
@@ -3603,13 +3603,13 @@ function StudioWorkflow({
     return <div className="fade-up relative mx-auto w-full max-w-6xl pb-10" onClickCapture={editGuard.guard} onPointerDownCapture={editGuard.guard} onKeyDownCapture={editGuard.guard}>
       {editGuard.dialog}
       <button type="button" onClick={() => history.back()} data-edit-guard-exempt className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-primary-deep"><Icon name="chevronLeft" size={15} /> Content Studio</button>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3"><div><h1 className="flex items-center gap-2 text-2xl font-bold"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white"><Icon name="video" size={18} /></span>Video Editor Studio</h1><p className="mt-1 text-sm text-muted">Edit your sequence, then tailor it for every selected destination.</p></div><div className="flex items-center gap-3">{draftLocked && <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-deep"><Icon name="check" size={13} /> Finished</span>}{draftStatus !== "idle" && <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">{draftStatus === "saving" ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /> : <Icon name="check" size={13} className="text-primary" />}{draftStatus === "saving" ? "Saving draft…" : "Saved as draft"}</span>}</div></div>
-      <div className="card mt-5 px-6 py-5" data-edit-guard-exempt><div className="flex items-center">{WORKFLOW_STEPS.map((label, index) => <div key={label} className="flex flex-1 items-center last:flex-none"><button type="button" onClick={() => goTo(index)} className="flex min-h-11 min-w-11 flex-col items-center gap-2 rounded-lg px-1"><span className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-black ${index === 0 ? "border-primary bg-primary-soft text-primary-deep ring-4 ring-primary-soft/70" : "border-line bg-white text-muted"}`}>{index + 1}</span><span className={`text-xs font-black uppercase tracking-[0.12em] ${index === 0 ? "text-primary-deep" : "text-muted"}`}>{label}</span></button>{index < 2 && <span className="mx-4 mb-8 h-0.5 flex-1 bg-line sm:mx-8" />}</div>)}</div></div>
-      <section className="mt-4 rounded-2xl border border-line bg-white shadow-[0_16px_42px_rgba(18,34,43,0.08)]">
-        <div className="grid gap-4 border-b border-line px-5 py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end"><label className="block"><span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Campaign name</span><input className="input mt-2" value={campaignName} onChange={(event) => setCampaignName(event.target.value)} placeholder="Name this video" /></label><div><div className="flex flex-wrap gap-2"><label className="block"><span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Publish date</span><input type="date" min={scheduleMinDate(publishDate, earliestPublishDate)} className="input mt-2" value={publishDate} onChange={(event) => updatePublishDate(event.target.value)} /></label><label className="block"><span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Time</span><input type="time" min={scheduleMinTime(publishDate, publishTime, earliestPublishDate, earliestPublishTime)} className="input mt-2" value={publishTime} onChange={(event) => updatePublishTime(event.target.value)} /></label></div>{publishScheduleIsPastToday ? <p className="mt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-amber-700" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed today. Your post will go live immediately.</p> : publishScheduleIsPast && <p className="mt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-red-700" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule posts in the past.</p>}</div></div>
-        <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3"><span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Post to</span>{accounts.map((account) => <button key={account.id} type="button" aria-pressed={selectedAccountIds.has(account.id)} onClick={() => setSelectedAccountIds((current) => { const next = new Set(current); next.has(account.id) ? next.delete(account.id) : next.add(account.id); return next; })} className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-xs font-bold transition-colors ${selectedAccountIds.has(account.id) ? "border-primary bg-primary-soft text-primary-deep" : "border-line text-muted hover:border-primary/50"}`}><AccountAvatar username={account.username} platformId={account.platform} avatarUrl={account.avatar_url} selected={selectedAccountIds.has(account.id)} size={25} /><span className="max-w-24 truncate">{account.username}</span></button>)}</div>
-        {segments.length === 0 && !hasAddedClip.current ? <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep"><Icon name="video" size={27} /></span><h2 className="mt-4 text-xl font-bold">Start your edit</h2><p className="mt-1 max-w-md text-sm text-muted">Add a video, then use the timeline to split clips and control transitions.</p><div className="mt-5 flex gap-2"><button type="button" onClick={onUpload} className="btn-primary"><Icon name="upload" size={15} /> Upload video</button><button type="button" onClick={onLibrary} className="btn-subtle">Library</button></div>{uploading && <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary-deep"><span className="h-4 w-4 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />{uploadStage}</p>}</div> : <div className="bg-[#080808] text-white">
-          {selectedPlatforms.length > 0 && <div className="flex flex-wrap items-center gap-2 border-b border-white/10 bg-[#101010] px-4 py-3"><span className="mr-1 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">Preview format</span><VideoFormatGuide />{selectedPlatforms.map((platformId) => { const format = formatFor(platformId, platformFormatIds); return <div key={platformId} className={`flex items-center rounded-lg border text-xs font-semibold ${currentPlatform === platformId ? "border-primary bg-primary/15 text-white" : "border-white/10 bg-white/5 text-neutral-400"}`}><button type="button" onClick={() => setActivePlatform(platformId)} className="flex items-center gap-1.5 self-stretch px-3 py-2"><PlatformIcon id={platformId} size={14} darkSurface />{platformOf(platformId)?.name ?? platformId}</button><Select value={format.id} ariaLabel={`${platformOf(platformId)?.name ?? platformId} aspect ratio`} onChange={(value) => { setPlatformFormatIds((current) => ({ ...current, [platformId]: value })); setActivePlatform(platformId); }} options={formatOptions(platformId).map((option) => ({ value: option.id, label: option.aspect.name }))} tone="dark" width={148} align="right" className="min-h-9 w-[76px] rounded-l-none border-y-0 border-r-0 border-l border-white/10 bg-transparent px-2 py-1.5 text-xs hover:bg-white/10" /></div>; })}</div>}
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-3"><div><h1 className="flex items-center gap-2 text-3xl font-bold"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-contrast"><Icon name="video" size={18} /></span>Video Editor Studio</h1><p className="mt-1 text-sm text-muted">Edit your sequence, then tailor it for every selected destination.</p></div><div className="flex items-center gap-3">{draftLocked && <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-deep"><Icon name="check" size={13} /> Finished</span>}{draftStatus !== "idle" && <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">{draftStatus === "saving" ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /> : <Icon name="check" size={13} className="text-primary" />}{draftStatus === "saving" ? "Saving draft…" : "Saved as draft"}</span>}</div></div>
+      <div className="card mt-5 px-6 py-5" data-edit-guard-exempt><div className="flex items-center">{WORKFLOW_STEPS.map((label, index) => <div key={label} className="flex flex-1 items-center last:flex-none"><button type="button" onClick={() => goTo(index)} className="flex min-h-11 min-w-11 flex-col items-center gap-2 rounded-lg px-1"><span className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-black ${index === 0 ? "border-primary bg-primary-soft text-primary-deep ring-4 ring-primary-soft/70" : "border-line bg-surface text-muted"}`}>{index + 1}</span><span className={`text-xs font-bold ${index === 0 ? "text-primary-deep" : "text-muted"}`}>{label}</span></button>{index < 2 && <span className="mx-4 mb-8 h-0.5 flex-1 bg-line sm:mx-8" />}</div>)}</div></div>
+      <section className="mt-4 rounded-2xl border border-line bg-surface shadow-[0_16px_42px_rgba(18,34,43,0.08)]">
+        <div className="grid gap-4 border-b border-line px-5 py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end"><label className="block"><span className="text-xs font-bold text-muted">Campaign name</span><input className="input mt-2" value={campaignName} onChange={(event) => setCampaignName(event.target.value)} placeholder="Name this video" /></label><div><div className="flex flex-wrap gap-2"><label className="block"><span className="text-xs font-bold text-muted">Publish date</span><input type="date" min={scheduleMinDate(publishDate, earliestPublishDate)} className="input mt-2" value={publishDate} onChange={(event) => updatePublishDate(event.target.value)} /></label><label className="block"><span className="text-xs font-bold text-muted">Time</span><input type="time" min={scheduleMinTime(publishDate, publishTime, earliestPublishDate, earliestPublishTime)} className="input mt-2" value={publishTime} onChange={(event) => updatePublishTime(event.target.value)} /></label></div>{publishScheduleIsPastToday ? <p className="mt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-amber-300" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed today. Your post will go live immediately.</p> : publishScheduleIsPast && <p className="mt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-red-300" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule posts in the past.</p>}</div></div>
+        <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3"><span className="text-xs font-bold text-muted">Post to</span>{accounts.map((account) => <button key={account.id} type="button" aria-pressed={selectedAccountIds.has(account.id)} onClick={() => setSelectedAccountIds((current) => { const next = new Set(current); next.has(account.id) ? next.delete(account.id) : next.add(account.id); return next; })} className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-xs font-bold transition-colors ${selectedAccountIds.has(account.id) ? "border-primary bg-primary-soft text-primary-deep" : "border-line text-muted hover:border-primary/50"}`}><AccountAvatar username={account.username} platformId={account.platform} avatarUrl={account.avatar_url} selected={selectedAccountIds.has(account.id)} size={25} /><span className="max-w-24 truncate">{account.username}</span></button>)}</div>
+        {segments.length === 0 && !hasAddedClip.current ? <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep"><Icon name="video" size={27} /></span><h2 className="mt-4 text-xl font-bold">Start your edit</h2><p className="mt-1 max-w-md text-sm text-muted">Add a video, then use the timeline to split clips and control transitions.</p><div className="mt-5 flex gap-2"><button type="button" onClick={onUpload} className="btn-primary"><Icon name="upload" size={15} /> Upload video</button><button type="button" onClick={onLibrary} className="btn-subtle">Library</button></div>{uploading && <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary-deep"><span className="h-4 w-4 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />{uploadStage}</p>}</div> : <div className="bg-well text-white">
+          {selectedPlatforms.length > 0 && <div className="flex flex-wrap items-center gap-2 border-b border-white/10 bg-page px-4 py-3"><span className="mr-1 text-[11px] font-bold text-neutral-500">Preview format</span><VideoFormatGuide />{selectedPlatforms.map((platformId) => { const format = formatFor(platformId, platformFormatIds); return <div key={platformId} className={`flex items-center rounded-lg border text-xs font-semibold ${currentPlatform === platformId ? "border-primary bg-primary/15 text-white" : "border-white/10 bg-white/5 text-neutral-400"}`}><button type="button" onClick={() => setActivePlatform(platformId)} className="flex items-center gap-1.5 self-stretch px-3 py-2"><PlatformIcon id={platformId} size={14} />{platformOf(platformId)?.name ?? platformId}</button><Select value={format.id} ariaLabel={`${platformOf(platformId)?.name ?? platformId} aspect ratio`} onChange={(value) => { setPlatformFormatIds((current) => ({ ...current, [platformId]: value })); setActivePlatform(platformId); }} options={formatOptions(platformId).map((option) => ({ value: option.id, label: option.aspect.name }))} tone="dark" width={148} align="right" className="min-h-9 w-[76px] rounded-l-none border-y-0 border-r-0 border-l border-white/10 bg-transparent px-2 py-1.5 text-xs hover:bg-white/10" /></div>; })}</div>}
           <div className="relative flex min-h-[410px] items-center justify-center border-b border-white/10 bg-black px-4 py-5 sm:min-h-[500px]" onPointerDown={clearEditorSelectionFromPreview}>
             <button type="button" data-keep-selection onClick={onCrop} className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-white backdrop-blur hover:bg-white/15"><Icon name="expand" size={14} /> Recrop</button>
             <div ref={captionFrameRef} className="relative max-h-[450px] max-w-full overflow-hidden rounded-lg bg-neutral-950 [container-type:inline-size]" style={{ aspectRatio: `${currentAspect.width}/${currentAspect.height}`, width: `${Math.min(760, 450 * currentAspect.width / currentAspect.height)}px` }}>
@@ -3671,9 +3671,9 @@ function StudioWorkflow({
               <button type="button" onClick={redo} disabled={!canRedo} className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-300 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30" aria-label="Redo last edit" title="Redo (Ctrl+Y / ⌘⇧Z)"><Icon name="redo" size={18} /></button>
             </div>
             <div className="flex items-center gap-3 justify-self-center"><button type="button" data-edit-guard-exempt onClick={playTimeline} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black shadow-sm hover:bg-neutral-200" aria-label={timelinePlaying ? "Pause timeline" : "Play timeline"}><Icon name={timelinePlaying ? "pause" : "play"} size={16} /></button><span className="min-w-32 font-mono text-sm text-neutral-300">{formatTime(previewTime, true)} / {formatTime(timelineDuration, true)}</span></div>
-            <div className="flex items-center gap-1 justify-self-end"><span className="mr-1 text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-500">Zoom {Math.round(timelineZoom * 100)}%</span><button type="button" onClick={() => setTimelineZoom((current) => clampTimelineZoom(current - TIMELINE_ZOOM_STEP))} disabled={timelineZoom <= TIMELINE_ZOOM_MIN} className="flex h-8 w-8 items-center justify-center rounded-lg text-lg leading-none text-neutral-300 hover:bg-white/10 disabled:opacity-30" aria-label="Zoom timeline out">−</button><button type="button" onClick={() => setTimelineZoom((current) => clampTimelineZoom(current + TIMELINE_ZOOM_STEP))} disabled={timelineZoom >= TIMELINE_ZOOM_MAX} className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-300 hover:bg-white/10 disabled:opacity-30" aria-label="Zoom timeline in"><Icon name="plus" size={14} /></button></div>
+            <div className="flex items-center gap-1 justify-self-end"><span className="mr-1 text-[10px] font-bold text-neutral-500">Zoom {Math.round(timelineZoom * 100)}%</span><button type="button" onClick={() => setTimelineZoom((current) => clampTimelineZoom(current - TIMELINE_ZOOM_STEP))} disabled={timelineZoom <= TIMELINE_ZOOM_MIN} className="flex h-8 w-8 items-center justify-center rounded-lg text-lg leading-none text-neutral-300 hover:bg-white/10 disabled:opacity-30" aria-label="Zoom timeline out">−</button><button type="button" onClick={() => setTimelineZoom((current) => clampTimelineZoom(current + TIMELINE_ZOOM_STEP))} disabled={timelineZoom >= TIMELINE_ZOOM_MAX} className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-300 hover:bg-white/10 disabled:opacity-30" aria-label="Zoom timeline in"><Icon name="plus" size={14} /></button></div>
           </div>
-          <div className="border-b border-white/10 bg-[#0b0b0b] px-4 py-4">
+          <div className="border-b border-white/10 bg-well px-4 py-4">
             <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold text-neutral-400">
               <div className="flex items-center gap-1">
                 <span>Timeline</span>
@@ -3688,7 +3688,7 @@ function StudioWorkflow({
                   </button>
                   <span
                     role="tooltip"
-                    className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-[#161616] px-2 py-1 text-[11px] font-semibold text-neutral-200 opacity-0 shadow-xl transition-opacity duration-100 group-hover:opacity-100 group-focus-within:opacity-100"
+                    className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-surface px-2 py-1 text-[11px] font-semibold text-neutral-200 opacity-0 shadow-xl transition-opacity duration-100 group-hover:opacity-100 group-focus-within:opacity-100"
                   >
                     Snap to
                   </span>
@@ -3702,7 +3702,7 @@ function StudioWorkflow({
                 {/* Row-type gutter — purely a visual aid to tell rows apart at
                     a glance, so it mirrors the content column's row heights
                     exactly but carries no interaction of its own. */}
-                <div className="sticky left-0 z-40 flex w-7 shrink-0 flex-col bg-[#0d0d0d] text-neutral-600">
+                <div className="sticky left-0 z-40 flex w-7 shrink-0 flex-col bg-well text-neutral-600">
                   <div className="h-10 shrink-0" />
                   <div className="flex h-[74px] shrink-0 items-center justify-center border-t border-white/5" title="Video"><Icon name="video" size={13} /></div>
                   <div className="flex h-7 shrink-0 items-center justify-center border-t border-white/5" title="Clip audio (attached)"><Icon name="audio" size={10} /></div>
@@ -3736,7 +3736,7 @@ function StudioWorkflow({
 	                  row actions in this fixed rail means media blocks stay honest
 	                  representations of time: drag the body to move it and either
 	                  edge to trim it, without controls covering the edit itself. */}
-	              <div className="sticky left-7 z-40 flex w-16 shrink-0 flex-col border-r border-white/10 bg-[#0d0d0d] text-neutral-300 shadow-[8px_0_16px_rgba(0,0,0,0.3)]">
+	              <div className="sticky left-7 z-40 flex w-16 shrink-0 flex-col border-r border-white/10 bg-well text-neutral-300 shadow-[8px_0_16px_rgba(0,0,0,0.3)]">
 	                <div className="h-10 shrink-0 border-b border-white/10" />
 	                <div className="h-[74px] shrink-0" />
 	                <div className="h-7 shrink-0" />
@@ -3772,7 +3772,7 @@ function StudioWorkflow({
 	                <div className="h-12 shrink-0 border-t border-white/10" />
 	              </div>
 	              <div ref={timelineCanvasRef} onPointerMove={moveCaptionDrag} onPointerUp={endCaptionDrag} onPointerCancel={endCaptionDrag} className="relative min-h-[194px] shrink-0 select-none" style={{ width: `${Math.max(TIMELINE_MIN_WIDTH_PX, timelineDuration * TIMELINE_PIXELS_PER_SECOND * timelineZoom)}px` }}>
-                <button type="button" className="relative block h-10 w-full cursor-crosshair border-b border-white/10 bg-[#101010] text-left" aria-label="Seek timeline" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); seekFromTimelinePointer(event.clientX); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) seekFromTimelinePointer(event.clientX); }} onPointerUp={(event) => event.currentTarget.releasePointerCapture(event.pointerId)}>
+                <button type="button" className="relative block h-10 w-full cursor-crosshair border-b border-white/10 bg-page text-left" aria-label="Seek timeline" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); seekFromTimelinePointer(event.clientX); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) seekFromTimelinePointer(event.clientX); }} onPointerUp={(event) => event.currentTarget.releasePointerCapture(event.pointerId)}>
                   {timelineTicks(timelineDuration).map((tick) => (
                     <span
                       key={tick}
@@ -3797,7 +3797,7 @@ function StudioWorkflow({
                     </span>
                   ))}
                 </button>
-                <div className="relative h-[74px] border-b border-white/10 bg-[#0d0d0d]" aria-label="Video track">
+                <div className="relative h-[74px] border-b border-white/10 bg-well" aria-label="Video track">
                   {segments.map((segment, index) => {
                     if (segment.genericRow !== undefined) return null;
                     const gap = Math.max(0, segment.gapBefore ?? 0);
@@ -3887,7 +3887,7 @@ function StudioWorkflow({
                       onDragOver={(event) => { if (!transitionDragged(event)) return; event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setSeamDropTarget(0); }}
                       onDragLeave={() => setSeamDropTarget(null)}
                       onDrop={(event) => { event.preventDefault(); setSeamDropTarget(null); const id = event.dataTransfer.getData(TRANSITION_DND_TYPE); if (id) applySeamTransition(0, id); }}
-                      className={`absolute inset-y-1 left-0 z-20 flex touch-none items-center justify-center overflow-hidden rounded-lg border text-white shadow-[0_2px_10px_rgba(0,0,0,0.55)] ${isTarget ? "border-sky-200 bg-sky-400" : isCut ? "border-white/20 bg-neutral-700/90 hover:bg-neutral-600" : "border-sky-300/40 bg-sky-500 hover:bg-sky-400"} ${selectedSeam === 0 ? "ring-2 ring-white" : ""} ${isCut ? "cursor-pointer" : "cursor-ew-resize"}`}
+                      className={`absolute inset-y-1 left-0 z-20 flex touch-none items-center justify-center overflow-hidden rounded-lg border text-white shadow-[0_2px_10px_rgba(0,0,0,0.55)] ${isTarget ? "border-sky-200 bg-sky-400" : isCut ? "border-white/20 bg-neutral-700/90 hover:bg-neutral-600" : "border-sky-300/40 bg-sky-500 hover:bg-sky-400"} ${selectedSeam === 0 ? "ring-2 ring-surface" : ""} ${isCut ? "cursor-pointer" : "cursor-ew-resize"}`}
                       style={{ width: `${(seam.duration / timelineDuration) * 100}%`, minWidth: isCut ? 12 : 30 }}
                       title={isCut ? "Fade in from black — drop a transition here" : `Fade in from black · ${transitionLabel(seam.type)} · ${seam.duration.toFixed(1)}s · drag right to lengthen`}
                     >
@@ -3913,7 +3913,7 @@ function StudioWorkflow({
                       onDragOver={(event) => { if (!transitionDragged(event)) return; event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setSeamDropTarget(seatIndex); }}
                       onDragLeave={() => setSeamDropTarget(null)}
                       onDrop={(event) => { event.preventDefault(); setSeamDropTarget(null); const id = event.dataTransfer.getData(TRANSITION_DND_TYPE); if (id) applySeamTransition(seatIndex, id); }}
-                      className={`absolute inset-y-1 z-20 flex touch-none items-center justify-center overflow-hidden rounded-lg border text-white shadow-[0_2px_10px_rgba(0,0,0,0.55)] ${isTarget ? "border-sky-200 bg-sky-400" : isCut ? "border-white/20 bg-neutral-700/90 hover:bg-neutral-600" : "border-sky-300/40 bg-sky-500 hover:bg-sky-400"} ${selectedSeam === seatIndex ? "ring-2 ring-white" : ""} ${isCut ? "cursor-pointer" : "cursor-ew-resize"}`}
+                      className={`absolute inset-y-1 z-20 flex touch-none items-center justify-center overflow-hidden rounded-lg border text-white shadow-[0_2px_10px_rgba(0,0,0,0.55)] ${isTarget ? "border-sky-200 bg-sky-400" : isCut ? "border-white/20 bg-neutral-700/90 hover:bg-neutral-600" : "border-sky-300/40 bg-sky-500 hover:bg-sky-400"} ${selectedSeam === seatIndex ? "ring-2 ring-surface" : ""} ${isCut ? "cursor-pointer" : "cursor-ew-resize"}`}
                       style={{ left: `${(offset / timelineDuration) * 100}%`, width: `${(overlap / timelineDuration) * 100}%`, minWidth: isCut ? 6 : 30, transform: isCut ? "translateX(-50%)" : undefined }}
                       title={isCut ? "Hard cut — drop a transition here" : `${transitionLabel(seam.type)} · ${seam.duration.toFixed(1)}s · drag left to lengthen, right to shorten`}
                     >
@@ -3934,7 +3934,7 @@ function StudioWorkflow({
                       onDragOver={(event) => { if (!transitionDragged(event)) return; event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setSeamDropTarget(segments.length); }}
                       onDragLeave={() => setSeamDropTarget(null)}
                       onDrop={(event) => { event.preventDefault(); setSeamDropTarget(null); const id = event.dataTransfer.getData(TRANSITION_DND_TYPE); if (id) applySeamTransition(segments.length, id); }}
-                      className={`absolute inset-y-1 right-0 z-20 flex touch-none items-center justify-center overflow-hidden rounded-lg border text-white shadow-[0_2px_10px_rgba(0,0,0,0.55)] ${isTarget ? "border-sky-200 bg-sky-400" : isCut ? "border-white/20 bg-neutral-700/90 hover:bg-neutral-600" : "border-sky-300/40 bg-sky-500 hover:bg-sky-400"} ${selectedSeam === segments.length ? "ring-2 ring-white" : ""} ${isCut ? "cursor-pointer" : "cursor-ew-resize"}`}
+                      className={`absolute inset-y-1 right-0 z-20 flex touch-none items-center justify-center overflow-hidden rounded-lg border text-white shadow-[0_2px_10px_rgba(0,0,0,0.55)] ${isTarget ? "border-sky-200 bg-sky-400" : isCut ? "border-white/20 bg-neutral-700/90 hover:bg-neutral-600" : "border-sky-300/40 bg-sky-500 hover:bg-sky-400"} ${selectedSeam === segments.length ? "ring-2 ring-surface" : ""} ${isCut ? "cursor-pointer" : "cursor-ew-resize"}`}
                       style={{ width: `${(seam.duration / timelineDuration) * 100}%`, minWidth: isCut ? 12 : 30 }}
                       title={isCut ? "Fade out to black — drop a transition here" : `Fade out to black · ${transitionLabel(seam.type)} · ${seam.duration.toFixed(1)}s · drag left to lengthen`}
                     >
@@ -3942,7 +3942,7 @@ function StudioWorkflow({
                     </button>;
                   })()}
                 </div>
-                <div className="relative h-7 border-b border-white/10 bg-[#0a0a0a]" aria-label="Original clip audio track (attached, shorter than a full audio row)">
+                <div className="relative h-7 border-b border-white/10 bg-well" aria-label="Original clip audio track (attached, shorter than a full audio row)">
                   {segments.map((segment, index) => {
                     // Detaching or deleting sets audioRemoved, so this row stays
                     // gone even after the detached clip it moved into is itself
@@ -3982,7 +3982,7 @@ function StudioWorkflow({
                   const kindLabel = VISUAL_KIND_LABELS[kind];
                   const kindIcon = (size: number) => kind === "gif" ? <span className="font-black">GIF</span> : <Icon name={kind === "sticker" ? "star" : kind === "video" ? "video" : "image"} size={size} />;
                   return <Fragment key={`visual-section-${kind}`}>
-                    {rows.length > 0 && <div ref={(el) => { visualLaneRef.current[kind] = el; }} className="relative border-b border-white/10 bg-[#0a0a0a]" style={{ height: rows.length * visualTrackHeight(kind) }} aria-label={`${kindLabel} overlay tracks`}>
+                    {rows.length > 0 && <div ref={(el) => { visualLaneRef.current[kind] = el; }} className="relative border-b border-white/10 bg-well" style={{ height: rows.length * visualTrackHeight(kind) }} aria-label={`${kindLabel} overlay tracks`}>
                       {rows.map((row, rowIndex) => {
                         const locked = !!kindLocks[rowIndex];
                         return <div key={`${kind}-row-${rowIndex}`} className="absolute inset-x-0 flex items-start border-t border-white/[0.06] first:border-t-0" style={{ top: rowIndex * visualTrackHeight(kind), height: visualTrackHeight(kind) }}>
@@ -3998,7 +3998,7 @@ function StudioWorkflow({
                             const stripFrames = layer.kind === "video" ? (filmstrips[layer.media.id] ?? 0) : 0;
                             const tileCount = Math.max(1, Math.min(80, Math.ceil(((layer.end - layer.start) / timelineDuration) * timelineCanvasWidth / FILMSTRIP_TILE_PX)));
                             return <Fragment key={layer.id}>
-                              {kind === "video" && <div className="absolute overflow-hidden border-y border-cyan-400/35 bg-[#091319]" style={{ left: `${left}%`, width: `${width}%`, top: VISUAL_ROW_HEIGHT, height: ATTACHED_AUDIO_ROW_HEIGHT }} title="Attached audio"><Waveform peaks={waveformPeaks[layer.media.id]} startRatio={0} endRatio={1} className="absolute inset-x-1 top-1/2 h-[calc(100%_-_8px)] w-[calc(100%_-_8px)] -translate-y-1/2 text-[#6b7375]" /></div>}
+                              {kind === "video" && <div className="absolute overflow-hidden border-y border-cyan-400/35 bg-well" style={{ left: `${left}%`, width: `${width}%`, top: VISUAL_ROW_HEIGHT, height: ATTACHED_AUDIO_ROW_HEIGHT }} title="Attached audio"><Waveform peaks={waveformPeaks[layer.media.id]} startRatio={0} endRatio={1} className="absolute inset-x-1 top-1/2 h-[calc(100%_-_8px)] w-[calc(100%_-_8px)] -translate-y-1/2 text-[#6b7375]" /></div>}
                             <div role="button" tabIndex={0} data-keep-selection onPointerDown={(event) => { if (locked || (event.target as HTMLElement).closest("[data-visual-trim-handle]")) return; beginVisualDrag(event, layer, "move"); }} onPointerMove={moveVisualDrag} onPointerUp={endVisualDrag} onPointerCancel={endVisualDrag} onKeyDown={(event) => { if (locked) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedVisualLayerId(layer.id); setSelectedCaptionId(null); setSelectedAudioClipId(null); setEditorTool("visual"); } }} className={`absolute touch-none overflow-hidden rounded-md border text-left ${locked ? "cursor-default opacity-70" : "cursor-grab"} ${selected ? "border-primary bg-primary/25 ring-1 ring-primary" : "border-cyan-400/50 bg-cyan-500/15 hover:brightness-125"}`} style={{ left: `${left}%`, width: `${width}%`, top: 5, height: VISUAL_ROW_HEIGHT - 10 }}>
                               {stripFrames > 0 ? <span aria-hidden="true" className="absolute inset-0 flex opacity-60">{Array.from({ length: tileCount }, (_, tile) => <span key={tile} className="h-full shrink-0 border-r border-black/25 last:border-r-0" style={{ width: FILMSTRIP_TILE_PX, ...filmstripTileStyle(layer.media.id, Math.min(stripFrames - 1, Math.floor(((tile + 0.5) / tileCount) * stripFrames)), stripFrames) }} />)}</span> : <span aria-hidden="true" className="absolute inset-0 bg-cover bg-center opacity-55" style={{ backgroundImage: `url(/api/media-file/${layer.media.id})` }} />}
                               <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/20 to-black/55" />
@@ -4018,7 +4018,7 @@ function StudioWorkflow({
                 })}
                 {(audioClips.length > 0 || audioExtraRows > 0) && <div
                   ref={audioLaneRef}
-                  className="relative border-b border-white/10 bg-[#0a0a0a]"
+                  className="relative border-b border-white/10 bg-well"
                   style={{ height: audioRowCount * AUDIO_ROW_HEIGHT }}
                   aria-label="Audio clips tracks"
                 >
@@ -4047,7 +4047,7 @@ function StudioWorkflow({
                 </div>}
                 {(captionLayers.length > 0 || captionExtraRows > 0) && <div
                   ref={captionLaneRef}
-                  className="relative border-t border-white/10 bg-[#0a0a0a]"
+                  className="relative border-t border-white/10 bg-well"
                   style={{ height: captionRowCount * CAPTION_ROW_HEIGHT }}
                   aria-label="Text overlays track"
                 >
@@ -4084,13 +4084,13 @@ function StudioWorkflow({
                     >
                       <span className={`block truncate py-2.5 text-[10px] font-bold text-white ${selected ? "px-5" : "px-2"}`}>{layer.text.trim() || "Text overlay"}</span>
                       {selected && !locked && <>
-                        <span data-caption-trim-handle role="slider" tabIndex={0} aria-orientation="horizontal" aria-label="Trim text overlay start" aria-valuemin={0} aria-valuemax={layer.end} aria-valuenow={layer.start} title="Drag to trim the text overlay start" onPointerDown={(event) => beginCaptionDrag(event, layer, "start", rowIndex)} className="absolute inset-y-0 left-0 z-20 w-4 cursor-ew-resize touch-none bg-primary/90 before:absolute before:left-1/2 before:top-1/2 before:h-4 before:w-0.5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-white/90" />
-                        <span data-caption-trim-handle role="slider" tabIndex={0} aria-orientation="horizontal" aria-label="Trim text overlay end" aria-valuemin={layer.start} aria-valuemax={timelineDuration} aria-valuenow={layer.end} title="Drag to trim the text overlay end" onPointerDown={(event) => beginCaptionDrag(event, layer, "end", rowIndex)} className="absolute inset-y-0 right-0 z-20 w-4 cursor-ew-resize touch-none bg-primary/90 before:absolute before:left-1/2 before:top-1/2 before:h-4 before:w-0.5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-white/90" />
+                        <span data-caption-trim-handle role="slider" tabIndex={0} aria-orientation="horizontal" aria-label="Trim text overlay start" aria-valuemin={0} aria-valuemax={layer.end} aria-valuenow={layer.start} title="Drag to trim the text overlay start" onPointerDown={(event) => beginCaptionDrag(event, layer, "start", rowIndex)} className="absolute inset-y-0 left-0 z-20 w-4 cursor-ew-resize touch-none bg-primary/90 before:absolute before:left-1/2 before:top-1/2 before:h-4 before:w-0.5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-surface/90" />
+                        <span data-caption-trim-handle role="slider" tabIndex={0} aria-orientation="horizontal" aria-label="Trim text overlay end" aria-valuemin={layer.start} aria-valuemax={timelineDuration} aria-valuenow={layer.end} title="Drag to trim the text overlay end" onPointerDown={(event) => beginCaptionDrag(event, layer, "end", rowIndex)} className="absolute inset-y-0 right-0 z-20 w-4 cursor-ew-resize touch-none bg-primary/90 before:absolute before:left-1/2 before:top-1/2 before:h-4 before:w-0.5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-surface/90" />
                       </>}
                     </div>;
                   }))}
                 </div>}
-                {effectiveGenericRowCount > 0 && <div ref={genericLaneRef} className="relative border-t border-white/10 bg-[#090909]" style={{ height: genericRowsHeight }} aria-label="Flexible timeline rows">
+                {effectiveGenericRowCount > 0 && <div ref={genericLaneRef} className="relative border-t border-white/10 bg-well" style={{ height: genericRowsHeight }} aria-label="Flexible timeline rows">
                   {genericRows.map((row, rowIndex) => {
                     const rowTop = genericRowOffsets[rowIndex];
                     const locked = !!genericRowLocks[rowIndex];
@@ -4107,7 +4107,7 @@ function StudioWorkflow({
                     </Fragment>;
                   })}
                 </div>}
-                <div className="relative flex h-12 items-center border-t border-white/10 bg-[#0a0a0a] px-2" aria-label="Add timeline content">
+                <div className="relative flex h-12 items-center border-t border-white/10 bg-well px-2" aria-label="Add timeline content">
                   <div className="flex min-w-max items-center gap-1.5">
                     <button type="button" onClick={() => {
                       beginEditorEdit();
@@ -4184,7 +4184,7 @@ function StudioWorkflow({
                     type="button"
                     onClick={removeActive}
                     aria-label={`Delete clip ${activeSegment.media.name}`}
-                    className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-red-400/25 bg-red-400/10 px-3 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                    className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-red-400/25 bg-red-400/10 px-3 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/30"
                   >
                     <Icon name="trash" size={14} />
                     Delete
@@ -4238,7 +4238,7 @@ function StudioWorkflow({
                 </label>
                 <div className="flex items-center gap-2">
                   <button type="button" onClick={() => previewFrom(seamPreviewSeekPosition(seamIndex))} disabled={activeSeam.type === "cut"} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-35"><Icon name="play" size={12} /> Preview</button>
-                  <button type="button" onClick={() => { beginEditorEdit(); setSegmentSeam(seamIndex, { type: "cut", duration: transitionDuration }); }} disabled={activeSeam.type === "cut"} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-400/25 bg-red-400/10 px-3 py-1.5 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 disabled:opacity-35" aria-label="Delete this transition"><Icon name="trash" size={13} /> Delete transition</button>
+                  <button type="button" onClick={() => { beginEditorEdit(); setSegmentSeam(seamIndex, { type: "cut", duration: transitionDuration }); }} disabled={activeSeam.type === "cut"} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-400/25 bg-red-400/10 px-3 py-1.5 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/30 disabled:opacity-35" aria-label="Delete this transition"><Icon name="trash" size={13} /> Delete transition</button>
                 </div>
               </div>
               <div className="border-t border-white/10 pt-3">
@@ -4319,7 +4319,7 @@ function StudioWorkflow({
                       type="button"
                       onClick={() => requestDetach(activeSegment, "delete")}
                       aria-label={`Remove audio from ${activeSegment.media.name}`}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-400/25 bg-red-400/10 px-3 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-400/25 bg-red-400/10 px-3 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/30"
                     >
                       <Icon name="trash" size={14} />
                       Delete
@@ -4365,7 +4365,7 @@ function StudioWorkflow({
                       <div><h3 id="empty-audio-clip-settings-heading" className="text-sm font-bold text-white">Audio Clip Settings</h3><p className="text-xs text-neutral-500">Select an audio clip on the timeline, or add another.</p></div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={onAudioUpload} disabled={audioUploading} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 text-xs font-bold text-black transition-colors hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"><Icon name="upload" size={14} />{audioUploading ? "Uploading…" : "Add Audio Clip"}</button>
+                      <button type="button" onClick={onAudioUpload} disabled={audioUploading} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 text-xs font-bold text-black transition-colors hover:bg-primary hover:text-primary-contrast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"><Icon name="upload" size={14} />{audioUploading ? "Uploading…" : "Add Audio Clip"}</button>
                       <button type="button" onClick={onAudioLibrary} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-3 text-xs font-bold text-white transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Icon name="image" size={14} />Library</button>
                     </div>
                   </div>
@@ -4397,7 +4397,7 @@ function StudioWorkflow({
                         setSelectedAudioClipId(null);
                       }}
                       aria-label={`Delete audio clip ${selectedClip.name}`}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-400/25 bg-red-400/10 px-3 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-400/25 bg-red-400/10 px-3 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/30"
                     >
                       <Icon name="trash" size={14} />
                       Delete
@@ -4421,7 +4421,7 @@ function StudioWorkflow({
             {editorTool === "captions" && (!selectedCaptionLayer ? (
               <section aria-labelledby="empty-text-overlay-settings-heading" className="flex min-w-0 flex-wrap items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2"><Icon name="type" size={15} className="shrink-0 text-neutral-400" /><div><h3 id="empty-text-overlay-settings-heading" className="text-sm font-bold text-white">Text Overlay Settings</h3><p className="text-xs text-neutral-500">Select a text overlay on the timeline, or add another.</p></div></div>
-                <button type="button" onClick={addCaptionLayer} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 text-xs font-bold text-black transition-colors hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Icon name="plus" size={14} />Add Text Overlay</button>
+                <button type="button" onClick={addCaptionLayer} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 text-xs font-bold text-black transition-colors hover:bg-primary hover:text-primary-contrast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Icon name="plus" size={14} />Add Text Overlay</button>
               </section>
             ) : (
               <div data-keep-selection>
@@ -4443,7 +4443,7 @@ function StudioWorkflow({
                         onFocus={beginEditorEdit}
                         onChange={(event) => patchCaption({ text: event.target.value })}
                         placeholder="Enter the text shown on the video"
-                        className="mt-1.5 min-h-11 w-full resize-y rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm leading-5 text-white outline-none transition-colors placeholder:text-neutral-600 focus:border-primary focus:ring-2 focus:ring-primary/30"
+                        className="mt-1.5 min-h-11 w-full resize-y rounded-lg border border-white/15 bg-black/60 px-3 py-2 text-sm leading-5 text-white outline-none transition-colors placeholder:text-neutral-600 focus:border-primary focus:ring-2 focus:ring-primary/30"
                       />
                     </label>
                     <button
@@ -4455,7 +4455,7 @@ function StudioWorkflow({
                         setSelectedCaptionId(null);
                       }}
                       aria-label="Delete selected text overlay"
-                      className="mb-px inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-red-400/25 bg-red-400/10 px-3 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                      className="mb-px inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-red-400/25 bg-red-400/10 px-3 text-xs font-bold text-red-200 transition-colors hover:border-red-300/40 hover:bg-red-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/30"
                     >
                       <Icon name="trash" size={14} />
                       <span className="hidden sm:inline">Delete</span>
@@ -4474,26 +4474,26 @@ function StudioWorkflow({
                   <button type="button" aria-expanded={advancedCaptionOpen} onClick={() => setAdvancedCaptionOpen((v) => !v)} className="flex min-h-10 items-center gap-2 rounded-lg px-1 text-xs font-bold text-neutral-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Icon name="gear" size={14} />Advanced text settings<Icon name={advancedCaptionOpen ? "chevronUp" : "chevronDown"} size={13} /></button>
                   {advancedCaptionOpen && <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-5 rounded-xl border border-white/10 bg-white/5 p-4">
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-neutral-500">Font</p>
+                      <p className="mb-2 text-xs font-bold text-neutral-500">Font</p>
                       <div className="flex flex-wrap gap-1">
                         {FONTS.map((f) => <button key={f.id} type="button" onClick={() => patchCaption({ font: f.id })} style={{ fontFamily: f.stack }} className={`rounded-lg px-2.5 py-1.5 text-sm font-bold transition-colors ${selectedCaptionLayer.font === f.id ? "border border-primary bg-white/10 text-white" : "border border-transparent text-neutral-400 hover:text-white"}`}>{f.name}</button>)}
                       </div>
                     </div>
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-neutral-500">Font Size</p>
+                      <p className="mb-2 text-xs font-bold text-neutral-500">Font Size</p>
                       <div className="flex flex-wrap gap-1">
                         {CAPTION_SIZE_PRESETS.map((size) => <button key={size.id} type="button" onClick={() => patchCaption({ scale: size.scale })} className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${selectedCaptionLayer.scale === size.scale ? "border border-primary bg-white/10 text-white" : "border border-transparent text-neutral-400 hover:text-white"}`}>{size.name}</button>)}
                       </div>
                       <input type="range" min={CAPTION_SCALE_MIN} max={CAPTION_SCALE_MAX} step={0.25} value={selectedCaptionLayer.scale} onChange={(event) => patchCaption({ scale: Number(event.target.value) })} aria-label="Font size" className="mt-3 w-full cursor-pointer accent-primary" />
                       <label className="mt-2 flex items-center gap-2 text-xs font-semibold text-neutral-400">Size
-                        <span className="flex items-center rounded-lg border border-white/10 bg-black/30 px-2 py-1">
+                        <span className="flex items-center rounded-lg border border-white/10 bg-black/60 px-2 py-1">
                           <input type="number" min={CAPTION_SCALE_MIN} max={CAPTION_SCALE_MAX} step={0.25} value={selectedCaptionLayer.scale} onChange={(event) => patchCaption({ scale: clamp(Number(event.target.value), CAPTION_SCALE_MIN, CAPTION_SCALE_MAX) })} className="w-14 bg-transparent text-right font-mono text-xs font-bold text-white outline-none" aria-label="Font size value" />
                           <span className="ml-1 font-mono text-neutral-500">cqw</span>
                         </span>
                       </label>
                     </div>
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-neutral-500">Style</p>
+                      <p className="mb-2 text-xs font-bold text-neutral-500">Style</p>
                       <div className="grid grid-cols-3 gap-1.5">
                         {TEXT_STYLES.map((style) => <button key={style.id} type="button" onClick={() => patchCaption({ style: style.id })} aria-pressed={selectedCaptionLayer.style === style.id} title={style.name} className={`flex h-12 items-center justify-center rounded-lg border p-1.5 transition-colors ${selectedCaptionLayer.style === style.id ? "border-primary ring-2 ring-primary/30" : "border-white/10 hover:border-primary/50"}`}>
                           <span className="flex h-full w-full items-center justify-center rounded-md bg-gradient-to-br from-neutral-500 via-neutral-600 to-neutral-800">
@@ -4503,18 +4503,18 @@ function StudioWorkflow({
                       </div>
                     </div>
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-neutral-500">Font Color</p>
-                      <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-2 py-1">
+                      <p className="mb-2 text-xs font-bold text-neutral-500">Font Color</p>
+                      <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-white/10 bg-black/60 px-2 py-1">
                         <input type="color" value={selectedCaptionLayer.color || CAPTION_COLOR_DEFAULT} onChange={(event) => patchCaption({ color: event.target.value })} className="h-6 w-6 shrink-0 cursor-pointer border-0 bg-transparent p-0" aria-label="Font color" />
                         <input type="text" value={selectedCaptionLayer.color || CAPTION_COLOR_DEFAULT} onChange={(event) => patchCaption({ color: event.target.value })} className="w-full min-w-0 bg-transparent font-mono text-xs font-bold text-white outline-none" aria-label="Font color hex code" spellCheck={false} />
                       </label>
                     </div>
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-neutral-500">Text Background</p>
+                      <p className="mb-2 text-xs font-bold text-neutral-500">Text Background</p>
                       <div className="flex flex-wrap items-center gap-1">
                         <button type="button" onClick={() => patchCaption({ bgEnabled: false })} className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${!selectedCaptionLayer.bgEnabled ? "border border-primary bg-white/10 text-white" : "border border-transparent text-neutral-400 hover:text-white"}`}>None</button>
                         <button type="button" onClick={() => patchCaption({ bgEnabled: true })} className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${selectedCaptionLayer.bgEnabled ? "border border-primary bg-white/10 text-white" : "border border-transparent text-neutral-400 hover:text-white"}`}>Color</button>
-                        {selectedCaptionLayer.bgEnabled && <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-2 py-1">
+                        {selectedCaptionLayer.bgEnabled && <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-white/10 bg-black/60 px-2 py-1">
                           <input type="color" value={selectedCaptionLayer.bgColor} onChange={(event) => patchCaption({ bgColor: event.target.value })} className="h-6 w-6 shrink-0 cursor-pointer border-0 bg-transparent p-0" aria-label="Text background color" />
                           <input type="text" value={selectedCaptionLayer.bgColor} onChange={(event) => patchCaption({ bgColor: event.target.value })} className="w-20 min-w-0 bg-transparent font-mono text-xs font-bold text-white outline-none" aria-label="Text background color hex code" spellCheck={false} />
                         </label>}
@@ -4522,7 +4522,7 @@ function StudioWorkflow({
                       {selectedCaptionLayer.bgEnabled && <div className="mt-2 flex flex-wrap items-center gap-2">
                         <span className="shrink-0 text-xs font-semibold text-neutral-400">Opacity</span>
                         <input type="range" min={0} max={100} step={1} value={selectedCaptionLayer.bgOpacity} onChange={(event) => patchCaption({ bgOpacity: Number(event.target.value) })} aria-label="Background opacity" className="min-w-24 flex-1 cursor-pointer accent-primary" />
-                        <span className="flex shrink-0 items-center rounded-lg border border-white/10 bg-black/30 px-2 py-1">
+                        <span className="flex shrink-0 items-center rounded-lg border border-white/10 bg-black/60 px-2 py-1">
                           <input type="number" min={0} max={100} step={1} value={selectedCaptionLayer.bgOpacity} onChange={(event) => patchCaption({ bgOpacity: Math.round(clamp(Number(event.target.value), 0, 100)) })} className="w-10 bg-transparent text-right font-mono text-xs font-bold text-white outline-none" aria-label="Background opacity value" />
                           <span className="ml-1 font-mono text-xs text-neutral-500">%</span>
                         </span>
@@ -4533,7 +4533,7 @@ function StudioWorkflow({
               </div>
             ))}
           </div>
-          <div data-keep-selection className="flex items-stretch justify-between gap-1 overflow-x-auto bg-[#0d0d0d] px-3 py-2">
+          <div data-keep-selection className="flex items-stretch justify-between gap-1 overflow-x-auto bg-well px-3 py-2">
             <button
               type="button"
               onClick={splitSelectedItem}
@@ -4596,16 +4596,16 @@ function StudioWorkflow({
   return <div className="fade-up relative mx-auto w-full max-w-5xl pb-10" onClickCapture={editGuard.guard} onPointerDownCapture={editGuard.guard} onKeyDownCapture={editGuard.guard}>
     {editGuard.dialog}
     <button type="button" onClick={() => history.back()} data-edit-guard-exempt className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-primary-deep"><Icon name="chevronLeft" size={15} /> Content Studio</button>
-    <div className="mt-2 flex flex-wrap items-end justify-between gap-3"><div><h1 className="flex items-center gap-2 text-2xl font-bold"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white"><Icon name="video" size={18} /></span>Video Editor Studio</h1><p className="mt-1 text-sm text-muted">Build a short sequence, split clips, and control how every transition lands.</p></div>{draftLocked && <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-deep"><Icon name="check" size={13} /> Finished</span>}</div>
-    <div className="card mt-5 px-6 py-5" data-edit-guard-exempt><div className="flex items-center">{WORKFLOW_STEPS.map((label, index) => <div key={label} className="flex flex-1 items-center last:flex-none"><button type="button" onClick={() => goTo(index)} className="group flex min-h-11 min-w-11 flex-col items-center gap-2 rounded-lg px-1"><span className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-black ${index < step ? "border-primary bg-primary text-white" : index === step ? "border-primary bg-primary-soft text-primary-deep ring-4 ring-primary-soft/70" : "border-line bg-white text-muted"}`}>{index < step ? <Icon name="check" size={17} /> : index + 1}</span><span className={`text-xs font-black uppercase tracking-[0.12em] ${index === step ? "text-primary-deep" : index < step ? "text-ink" : "text-muted"}`}>{label}</span></button>{index < 2 && <span className={`mx-4 mb-8 h-0.5 flex-1 sm:mx-8 ${index < step ? "bg-primary" : "bg-line"}`} />}</div>)}</div></div>
+    <div className="mt-2 flex flex-wrap items-end justify-between gap-3"><div><h1 className="flex items-center gap-2 text-3xl font-bold"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-contrast"><Icon name="video" size={18} /></span>Video Editor Studio</h1><p className="mt-1 text-sm text-muted">Build a short sequence, split clips, and control how every transition lands.</p></div>{draftLocked && <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-deep"><Icon name="check" size={13} /> Finished</span>}</div>
+    <div className="card mt-5 px-6 py-5" data-edit-guard-exempt><div className="flex items-center">{WORKFLOW_STEPS.map((label, index) => <div key={label} className="flex flex-1 items-center last:flex-none"><button type="button" onClick={() => goTo(index)} className="group flex min-h-11 min-w-11 flex-col items-center gap-2 rounded-lg px-1"><span className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-black ${index < step ? "border-primary bg-primary text-primary-contrast" : index === step ? "border-primary bg-primary-soft text-primary-deep ring-4 ring-primary-soft/70" : "border-line bg-surface text-muted"}`}>{index < step ? <Icon name="check" size={17} /> : index + 1}</span><span className={`text-xs font-bold ${index === step ? "text-primary-deep" : index < step ? "text-ink" : "text-muted"}`}>{label}</span></button>{index < 2 && <span className={`mx-4 mb-8 h-0.5 flex-1 sm:mx-8 ${index < step ? "bg-primary" : "bg-line"}`} />}</div>)}</div></div>
     {draftStatus !== "idle" && <div className="mt-3 flex justify-end"><span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">{draftStatus === "saving" ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /> : <Icon name="check" size={13} className="text-primary" />}{draftStatus === "saving" ? "Saving draft…" : "Saved as draft"}</span></div>}
-    <div className="card mt-4 p-5 sm:p-6"><div className="flex items-center justify-between gap-3 border-b border-line pb-4"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Step {step + 1} of 3</p><h2 className="text-lg font-bold">{WORKFLOW_STEPS[step]}</h2></div>{uploading && <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary-deep"><span className="h-4 w-4 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /> {uploadStage}</span>}</div>
+    <div className="card mt-4 p-5 sm:p-6"><div className="flex items-center justify-between gap-3 border-b border-line pb-4"><div><p className="text-xs font-bold text-muted">Step {step + 1} of 3</p><h2 className="text-lg font-bold">{WORKFLOW_STEPS[step]}</h2></div>{uploading && <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary-deep"><span className="h-4 w-4 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /> {uploadStage}</span>}</div>
       {step === 1 && (
         <div className="mt-5">
           <PlatformPreview platformOutputMediaIds={platformOutputMediaIds} activePlatform={previewPlatform} onSelectPlatform={setPreviewPlatform} />
           <div className="mt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">AI caption brief</p>
+              <p className="text-xs font-bold text-muted">AI caption brief</p>
               {selectedPlatforms.length > 0 && (
                 <div className="flex items-center gap-1 rounded-lg bg-page p-0.5">
                   {CAPTION_LENGTHS.map(([id, label]) => (
@@ -4613,7 +4613,7 @@ function StudioWorkflow({
                       key={id}
                       type="button"
                       onClick={() => setCaptionLength(id)}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${captionLength === id ? "bg-white text-primary-deep shadow-sm" : "text-muted hover:text-ink"}`}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${captionLength === id ? "bg-surface text-primary-deep shadow-sm" : "text-muted hover:text-ink"}`}
                       title={`AI Auto-fill writes a ${label.toLowerCase()} caption`}
                     >
                       {label}
@@ -4626,7 +4626,7 @@ function StudioWorkflow({
             <p className="mt-2 text-sm text-muted">This is an AI prompt used by Auto-fill to write platform-specific captions below.</p>
           </div>
           <div className="mt-6">
-            <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Platform captions (optional)</p>
+            <p className="text-xs font-bold text-muted">Platform captions (optional)</p>
             {selectedPlatforms.length === 0 ? (
               <p className="mt-2 text-sm text-muted">Select accounts under Post To on the Build step to write a caption for each platform.</p>
             ) : (
@@ -4642,18 +4642,18 @@ function StudioWorkflow({
                         <label className="flex items-center gap-1.5 text-sm font-bold text-ink">
                           <PlatformIcon id={id} size={14} /> {platformOf(id)?.name ?? id}
                         </label>
-                        <span className={`text-xs font-semibold ${value.length >= max ? "text-red-600" : "text-muted"}`}>
+                        <span className={`text-xs font-semibold ${value.length >= max ? "text-red-300" : "text-muted"}`}>
                           {value.length}/{max}
                         </span>
                       </div>
                       {!rendered && (
-                        <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-amber-700">
+                        <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-amber-300">
                           <Icon name="sparkles" size={12} /> Render the video for {platformOf(id)?.name ?? id} before this caption can be used.
                         </p>
                       )}
-                      <div className="mt-1 overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+                      <div className="mt-1 overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                         <textarea
-                          className="h-20 w-full resize-y border-0 bg-white px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:ring-0"
+                          className="h-20 w-full resize-y border-0 bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:ring-0"
                           maxLength={max}
                           value={value}
                           onChange={(event) => {
@@ -4667,7 +4667,7 @@ function StudioWorkflow({
                           }}
                           placeholder={`Caption for ${platformOf(id)?.name ?? id}…`}
                         />
-                        <div className="flex flex-wrap items-center gap-2 border-t border-line bg-white px-3 py-2">
+                        <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface px-3 py-2">
                           <CaptionCopyButton value={value} compact />
                           <button type="button" onClick={() => generateCaption(id)} disabled={captionBusy[id] || !caption.trim()} title={!caption.trim() ? "Add an AI caption brief above first" : undefined} className="btn-subtle !py-1 text-xs disabled:opacity-50">
                             {captionBusy[id] ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-muted/40 border-t-transparent" /> : <Icon name="sparkles" size={12} />}
@@ -4685,14 +4685,14 @@ function StudioWorkflow({
                         </div>
                         {tone && (
                           <div className="border-t border-line bg-page/50 px-3 py-2">
-                            <p className={`text-xs font-bold ${tone.level === "high" ? "text-red-600" : tone.level === "some" ? "text-amber-700" : "text-emerald-700"}`}>
+                            <p className={`text-xs font-bold ${tone.level === "high" ? "text-red-300" : tone.level === "some" ? "text-amber-300" : "text-emerald-300"}`}>
                               {tone.level === "high" ? "Sounds very AI-generated" : tone.level === "some" ? "A little AI-ish" : "Sounds natural"}
                             </p>
                             {tone.matches.length > 0 && <p className="mt-0.5 text-xs text-muted">Flagged: &ldquo;{tone.matches.join("”, “")}&rdquo;</p>}
                           </div>
                         )}
                       </div>
-                      {captionError[id] && <p className="mt-1 text-xs font-semibold text-red-600">{captionError[id]}</p>}
+                      {captionError[id] && <p className="mt-1 text-xs font-semibold text-red-300">{captionError[id]}</p>}
                     </div>
                   );
                 })}
@@ -4711,21 +4711,21 @@ function StudioWorkflow({
           <div className="mt-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Campaign</p>
+                <p className="text-xs font-bold text-muted">Campaign</p>
                 <h3 className="text-xl font-bold">{campaignName}</h3>
               </div>
-              <div className="text-right"><span className={`inline-flex rounded-lg border px-3 py-2 text-sm font-semibold ${publishScheduleIsPast ? "border-amber-200 bg-amber-50 text-amber-800" : "border-line bg-page text-muted"}`}>{schedule}</span>{publishScheduleIsPastToday ? <p className="mt-1.5 flex items-center justify-end gap-1.5 text-xs font-semibold text-amber-700" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed. Posting immediately.</p> : publishScheduleIsPast && <p className="mt-1.5 flex items-center justify-end gap-1.5 text-xs font-semibold text-red-700" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule in the past.</p>}</div>
+              <div className="text-right"><span className={`inline-flex rounded-lg border px-3 py-2 text-sm font-semibold ${publishScheduleIsPast ? "border-amber-400/30 bg-amber-400/10 text-amber-300" : "border-line bg-page text-muted"}`}>{schedule}</span>{publishScheduleIsPastToday ? <p className="mt-1.5 flex items-center justify-end gap-1.5 text-xs font-semibold text-amber-300" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed. Posting immediately.</p> : publishScheduleIsPast && <p className="mt-1.5 flex items-center justify-end gap-1.5 text-xs font-semibold text-red-300" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule in the past.</p>}</div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               {selectedPlatforms.map((id) => (
-                <span key={id} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${platformOutputMediaIds[id] ? "border-line bg-page text-ink" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
+                <span key={id} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${platformOutputMediaIds[id] ? "border-line bg-page text-ink" : "border-amber-400/30 bg-amber-400/10 text-amber-300"}`}>
                   <PlatformIcon id={id} size={13} />{platformOf(id)?.name ?? id}
                   {!platformOutputMediaIds[id] && <Icon name="warningTriangle" size={11} />}
                 </span>
               ))}
             </div>
             {notRendered.length > 0 && (
-              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-semibold text-amber-300">
                 <Icon name="warningTriangle" size={14} className="mt-0.5 shrink-0" />
                 {notRendered.length === 1
                   ? `${platformOf(notRendered[0])?.name ?? notRendered[0]} hasn't been rendered yet — go back and render it before finishing.`
@@ -4733,16 +4733,16 @@ function StudioWorkflow({
               </p>
             )}
             <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="overflow-hidden rounded-xl border border-line bg-white">
+              <div className="overflow-hidden rounded-xl border border-line bg-surface">
                 <div className="border-b border-line px-4 py-3 text-sm font-semibold">{selectedAccountIds.size} selected destination{selectedAccountIds.size === 1 ? "" : "s"}</div>
                 <div className="p-4"><PlatformPreview platformOutputMediaIds={platformOutputMediaIds} activePlatform={previewPlatform} onSelectPlatform={setPreviewPlatform} /></div>
               </div>
-              <div className="rounded-xl border border-line bg-white p-4">
+              <div className="rounded-xl border border-line bg-surface p-4">
                 {activeReviewPlatform ? (
                   <>
                     <div className="flex items-center justify-between gap-2">
                       <p className="flex items-center gap-1.5 text-sm font-bold text-ink"><PlatformIcon id={activeReviewPlatform} size={14} /> {platformOf(activeReviewPlatform)?.name ?? activeReviewPlatform} caption</p>
-                      <span className={`text-xs font-semibold ${activeReviewCaption.length >= activeReviewMax ? "text-red-600" : "text-muted"}`}>{activeReviewCaption.length}/{activeReviewMax}</span>
+                      <span className={`text-xs font-semibold ${activeReviewCaption.length >= activeReviewMax ? "text-red-300" : "text-muted"}`}>{activeReviewCaption.length}/{activeReviewMax}</span>
                     </div>
                     {activeReviewCaption ? (
                       <p className="mt-2 whitespace-pre-wrap text-sm text-ink">{activeReviewCaption}</p>
@@ -5470,7 +5470,7 @@ export function VideoEditorStudio({ accounts = [] }: { accounts?: EditorAccount[
             media = state.segments?.[0]?.media ?? state.clip ?? null;
           } catch {}
           return media ? (
-            <video src={`/api/media-file/${media.id}`} className="h-16 w-16 shrink-0 rounded-lg bg-ink object-cover" muted preload="metadata" onLoadedMetadata={(event) => { event.currentTarget.currentTime = Math.min(0.1, event.currentTarget.duration || 0); }} />
+            <video src={`/api/media-file/${media.id}`} className="h-16 w-16 shrink-0 rounded-lg bg-black object-cover" muted preload="metadata" onLoadedMetadata={(event) => { event.currentTarget.currentTime = Math.min(0.1, event.currentTarget.duration || 0); }} />
           ) : (
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-deep"><Icon name="video" size={20} /></span>
           );
@@ -5544,9 +5544,9 @@ export function StudioJobsList() {
                 <span
                   className={`pill ${
                     job.status === "done"
-                      ? "bg-green-100 text-green-700"
+                      ? "bg-green-400/15 text-green-300"
                       : job.status === "failed"
-                        ? "bg-red-100 text-red-700"
+                        ? "bg-red-400/15 text-red-300"
                         : "bg-primary-soft text-primary-dark"
                   }`}
                 >
@@ -5607,7 +5607,7 @@ export function StudioJobsList() {
               </>
             )}
             {job.status === "failed" && (
-              <p className="mt-2 text-xs text-red-600">{job.error_message}</p>
+              <p className="mt-2 text-xs text-red-300">{job.error_message}</p>
             )}
             {job.status !== "done" && job.status !== "failed" && (
               <p className="mt-2 text-xs text-muted">
@@ -5618,8 +5618,8 @@ export function StudioJobsList() {
         ))}
       </div>
       {pendingDeleteJob && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/55 p-4" role="dialog" aria-modal="true" aria-labelledby="delete-video-title">
-          <div className="card w-full max-w-md p-5 shadow-[0_24px_60px_rgba(6,63,59,0.26)]">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="delete-video-title">
+          <div className="card w-full max-w-md p-5 shadow-[0_24px_60px_rgba(0,0,0,0.57)]">
             <h3 id="delete-video-title" className="text-lg font-extrabold text-ink">Delete this video?</h3>
             <p className="mt-1.5 text-sm text-muted">
               This removes the video from My videos. Your source files, media library, and any existing posts will stay unchanged.

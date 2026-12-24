@@ -49,7 +49,7 @@ export default async function StaffStoragePage({
 
   return (
     <div className="fade-up">
-      <h1 className="text-2xl font-bold">R2 storage</h1>
+      <h1 className="text-3xl font-bold">R2 storage</h1>
 
       <div className="card mt-4 p-4">
         <div className="flex items-center justify-between gap-2">
@@ -90,7 +90,7 @@ export default async function StaffStoragePage({
             <Link
               key={folder}
               href={`/staff/storage?prefix=${encodeURIComponent(folder)}`}
-              className="card flex items-center gap-2 p-3 text-sm font-semibold hover:bg-page"
+              className="card flex items-center gap-2 p-3 text-sm font-semibold hover:bg-raised"
             >
               <Icon name="folder" size={18} className="text-muted" />
               <span className="truncate">{folderName(folder, prefix, nameById)}</span>
@@ -101,7 +101,7 @@ export default async function StaffStoragePage({
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-page/50 text-left text-xs font-bold uppercase text-muted">
+          <thead className="bg-page/50 text-left text-xs font-bold text-muted">
             <tr>
               <th className="px-4 py-2">File</th>
               <th className="px-4 py-2">Size</th>

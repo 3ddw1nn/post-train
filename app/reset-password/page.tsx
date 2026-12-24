@@ -14,7 +14,7 @@ export default async function ResetPasswordPage({
       <div className="card overflow-hidden">
         <div aria-hidden className="h-1 bg-primary" />
         <div className="p-8">
-          <h1 className="text-2xl font-bold tracking-tight">Reset your password</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Reset your password</h1>
           <div className="mt-6">
             <ResetForm token={token ?? ""} />
           </div>

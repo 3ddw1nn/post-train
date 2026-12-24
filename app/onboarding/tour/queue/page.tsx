@@ -19,7 +19,7 @@ export default async function TourQueue() {
       >
         <Icon name="chevronLeft" size={15} /> Back
       </Link>
-      <h1 className="text-2xl font-bold">A queue that keeps you consistent</h1>
+      <h1 className="text-3xl font-bold">A queue that keeps you consistent</h1>
       <p className="mt-1 text-sm text-muted">
         Set your weekly posting slots once. Every new post grabs the next free one — no
         more remembering to hit publish.

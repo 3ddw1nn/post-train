@@ -36,5 +36,5 @@ export async function GET(req: Request) {
   // while we're pre-launch. Join the waitlist at /create-account instead.
   if (!user) redirect("/signin?error=no_account");
   await setSessionCookie(user.id, user.session_epoch);
-  redirect(user.onboarded_at ? "/dashboard/create" : "/onboarding/start");
+  redirect(user.onboarded_at ? "/dashboard" : "/onboarding/start");
 }

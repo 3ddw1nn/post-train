@@ -25,7 +25,7 @@ export default function AgentsPage() {
         ))}
       </div>
       <div className="card mt-10 p-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">
+        <p className="text-xs font-bold text-muted">
           Automation etiquette
         </p>
         <ul className="mt-3 flex flex-col gap-2 text-sm text-muted">

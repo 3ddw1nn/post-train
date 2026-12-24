@@ -165,7 +165,7 @@ function formatTime(seconds: number) {
 
 function FieldLabel({ children, icon }: { children: React.ReactNode; icon?: string }) {
   return (
-    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-muted">
+    <p className="flex items-center gap-1.5 text-xs font-bold text-muted">
       {icon && <Icon name={icon} size={14} />}
       {children}
     </p>
@@ -198,15 +198,15 @@ function Stepper({
               <span
                 className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-black transition-colors group-hover:border-primary ${
                   done
-                    ? "border-primary bg-primary text-white"
+                    ? "border-primary bg-primary text-primary-contrast"
                     : active
                       ? "border-primary bg-primary-soft text-primary-deep ring-4 ring-primary-soft/70"
-                      : "border-line bg-white text-muted"
+                      : "border-line bg-surface text-muted"
                 }`}
               >
                 {done ? <Icon name="check" size={17} /> : i + 1}
               </span>
-              <span className={`text-xs font-black uppercase tracking-[0.12em] transition-colors group-hover:text-primary-deep ${active ? "text-primary-deep" : done ? "text-ink" : "text-muted"}`}>
+              <span className={`text-xs font-bold transition-colors group-hover:text-primary-deep ${active ? "text-primary-deep" : done ? "text-ink" : "text-muted"}`}>
                 {label}
               </span>
             </button>
@@ -253,7 +253,7 @@ function Popover({
       {open && (
         <div
           role="menu"
-          className={`absolute z-50 ${width} overflow-hidden rounded-xl border border-line bg-white p-1.5 shadow-[0_18px_40px_rgba(6,63,59,0.16)] ${
+          className={`absolute z-50 ${width} overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.35)] ${
             up ? "bottom-[calc(100%+0.5rem)]" : "top-[calc(100%+0.5rem)]"
           } ${align === "right" ? "right-0" : "left-0"}`}
         >
@@ -280,7 +280,7 @@ function MenuRow({
       aria-checked={Boolean(active)}
       onClick={onClick}
       className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-        active ? "bg-primary-soft text-primary-deep" : "text-ink hover:bg-page"
+        active ? "bg-primary-soft text-primary-deep" : "text-ink hover:bg-raised"
       }`}
     >
       {children}
@@ -293,7 +293,7 @@ function ConfirmDialog({ title, message, onCancel, onConfirm }: { title: string;
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/30 p-4" onClick={onCancel}>
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" onClick={onCancel}>
       <div className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
         <p className="text-lg font-extrabold">{title}</p>
         <p className="mt-2 text-sm text-muted">{message}</p>
@@ -407,7 +407,7 @@ function CropModal({
         <div className="mt-4 flex justify-center">
           <div
             ref={containerRef}
-            className="relative touch-none select-none overflow-hidden rounded-xl bg-ink"
+            className="relative touch-none select-none overflow-hidden rounded-xl bg-black"
             style={{ width: boxWidth, height: boxHeight }}
           >
             <video
@@ -460,7 +460,7 @@ function AddButton({ icon, label, onClick }: { icon: string; label: string; onCl
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-white/95 px-2 py-1.5 text-xs font-semibold text-ink shadow-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:bg-primary-soft"
+      className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-surface/95 px-2 py-1.5 text-xs font-semibold text-ink shadow-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:bg-primary-soft"
     >
       <Icon name={icon} size={13} /> {label}
     </button>
@@ -473,7 +473,7 @@ function AudioChip({ active, onClick, children }: { active: boolean; onClick: ()
       type="button"
       onClick={onClick}
       className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
-        active ? "border-primary bg-primary-soft text-primary-deep" : "border-line bg-white text-muted hover:text-ink"
+        active ? "border-primary bg-primary-soft text-primary-deep" : "border-line bg-surface text-muted hover:text-ink"
       }`}
     >
       {children}
@@ -498,7 +498,7 @@ function SliderRow({ label, value, min, max, suffix, onChange }: { label: string
             onChange(Math.min(max, Math.max(min, n)));
           }}
           aria-label={label}
-          className="w-14 rounded-md border border-line bg-white px-1.5 py-0.5 text-right tabular-nums text-ink outline-none focus:border-primary focus:ring-1 focus:ring-primary/25"
+          className="w-14 rounded-md border border-line bg-surface px-1.5 py-0.5 text-right tabular-nums text-ink outline-none focus:border-primary focus:ring-1 focus:ring-primary/25"
         />
         <span className="shrink-0 text-muted">{suffix}</span>
       </span>
@@ -537,7 +537,7 @@ function HexColorInput({ value, onChange }: { value: string; onChange: (hex: str
         placeholder="#ffffff"
         maxLength={7}
         aria-label="Border color hex code"
-        className={`w-24 rounded-md border bg-white px-2 py-1 font-mono text-xs uppercase text-ink outline-none focus:ring-1 ${
+        className={`w-24 rounded-md border bg-surface px-2 py-1 font-mono text-xs uppercase text-ink outline-none focus:ring-1 ${
           error ? "border-danger focus:border-danger focus:ring-danger/25" : "border-line focus:border-primary focus:ring-primary/25"
         }`}
       />
@@ -591,11 +591,11 @@ function AspectLegendPopover() {
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: pos.top, left: pos.left }}
-            className="z-40 w-[22rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-white p-2 shadow-[0_18px_40px_rgba(6,63,59,0.16)]"
+            className="z-40 w-[22rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
           >
-            <p className="px-1.5 py-1 text-xs font-bold uppercase tracking-wide text-muted">Recommended video format by placement</p>
+            <p className="px-1.5 py-1 text-xs font-bold text-muted">Recommended video format by placement</p>
             {VIDEO_PRESETS.map((preset) => (
-              <div key={preset.id} className="rounded-lg px-1.5 py-1.5 text-xs hover:bg-page/70">
+              <div key={preset.id} className="rounded-lg px-1.5 py-1.5 text-xs hover:bg-raised">
                 <div className="flex items-start gap-2">
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold text-ink">{preset.name}</span>
@@ -662,14 +662,14 @@ function Cell({
 }) {
   const cell = CELLS[index];
   return (
-    <div className={`group relative overflow-hidden ${media ? "bg-ink" : "bg-white hover:bg-primary-soft/30"}`}>
+    <div className={`group relative overflow-hidden ${media ? "bg-black" : "bg-surface hover:bg-primary-soft/30"}`}>
       {!hideOverlays && (
         <div className="pointer-events-none absolute left-1.5 top-1.5 z-10 flex items-center gap-1">
           <span className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-[11px] font-black ${media ? "bg-black/55 text-white" : "bg-page text-muted"}`}>
             {index + 1}
           </span>
           {isAudio && (
-            <span className="flex items-center gap-1 rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
+            <span className="flex items-center gap-1 rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-contrast">
               <Icon name="audio" size={10} /> Audio
             </span>
           )}
@@ -726,7 +726,7 @@ function Cell({
             </>
           ) : (
             <>
-              <span className="mb-0.5 text-[11px] font-bold uppercase tracking-wide text-muted">{cell.label}</span>
+              <span className="mb-0.5 text-[11px] font-bold text-muted">{cell.label}</span>
               <div className="flex w-full max-w-[8.5rem] flex-col gap-1.5">
                 <AddButton icon="upload" label="Upload" onClick={onUpload} />
                 <AddButton icon="image" label="Library" onClick={onLibrary} />
@@ -761,7 +761,7 @@ function DraftPreview({ draft }: { draft: StudioDraftRow }) {
     <video
       src={`/api/media-file/${firstClip.id}`}
       aria-label={`First clip: ${firstClip.name}`}
-      className="h-16 w-16 shrink-0 rounded-lg bg-ink object-cover"
+      className="h-16 w-16 shrink-0 rounded-lg bg-black object-cover"
       muted
       playsInline
       preload="metadata"
@@ -1572,7 +1572,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
             <Icon name="chevronLeft" size={15} /> Back to start
           </button>
         )}
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-ink">
+        <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold text-ink">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-contrast">
             <Icon name="grid" size={18} />
           </span>
@@ -1638,14 +1638,14 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
   const stepBar = (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4" data-edit-guard-exempt>
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
+        <p className="text-xs font-bold text-muted">
           Step {step + 1} of {STEPS.length}
         </p>
         <h2 className="text-lg font-bold text-ink">{STEPS[step]}</h2>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {draftStatus !== "idle" && (
-          <button type="button" onClick={() => setPendingDeleteId(draftIdRef.current ?? null)} className="btn-subtle !py-1.5 text-sm text-red-600 hover:text-red-700">
+          <button type="button" onClick={() => setPendingDeleteId(draftIdRef.current ?? null)} className="btn-subtle !py-1.5 text-sm text-red-300 hover:text-red-300">
             <Icon name="trash" size={15} /> <span className="hidden sm:inline">Delete draft</span>
             <span className="sm:hidden">Delete</span>
           </button>
@@ -1694,10 +1694,10 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
               <div>
                 <FieldLabel icon="calendar">Publishing</FieldLabel>
                 <div className="mt-2 flex items-center gap-2">
-                  <input type="date" min={earliestPublishDate} value={publishDate} onChange={(e) => updatePublishDate(e.target.value)} className="h-[42px] rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25" />
-                  <input type="time" min={publishDate === earliestPublishDate ? earliestPublishTime : undefined} value={publishTime} onChange={(e) => updatePublishTime(e.target.value)} className="h-[42px] rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25" />
+                  <input type="date" min={earliestPublishDate} value={publishDate} onChange={(e) => updatePublishDate(e.target.value)} className="h-[42px] rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25" />
+                  <input type="time" min={publishDate === earliestPublishDate ? earliestPublishTime : undefined} value={publishTime} onChange={(e) => updatePublishTime(e.target.value)} className="h-[42px] rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25" />
                 </div>
-                {publishScheduleIsPastToday ? <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-700" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed today. Your post will go live immediately.</p> : publishScheduleIsPast && <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-700" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule posts in the past.</p>}
+                {publishScheduleIsPastToday ? <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-300" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed today. Your post will go live immediately.</p> : publishScheduleIsPast && <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-300" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule posts in the past.</p>}
               </div>
             </div>
 
@@ -1744,7 +1744,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                     className={`flex items-stretch overflow-visible rounded-lg border text-xs font-bold transition-colors ${
                       isActive
                         ? "border-primary bg-primary-soft/50 text-primary-deep"
-                        : "border-line bg-white text-muted hover:text-ink"
+                        : "border-line bg-surface text-muted hover:text-ink"
                     }`}
                   >
                     <button
@@ -1763,7 +1763,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                           <span
                             className={`flex h-full items-center gap-1 border-l px-2 py-1.5 ${
                               isActive ? "border-primary/30 text-primary-deep/80" : "border-line text-muted/80"
-                            } ${open ? "bg-white/60" : ""}`}
+                            } ${open ? "bg-surface/60" : ""}`}
                           >
                             {activeFormat.aspect.name}
                             <Icon name="chevronDown" size={12} />
@@ -1772,7 +1772,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                       >
                         {(close) => (
                           <>
-                            <p className="px-2.5 py-1.5 text-xs font-bold uppercase tracking-wide text-muted">
+                            <p className="px-2.5 py-1.5 text-xs font-bold text-muted">
                               Video format
                             </p>
                             {formatOptions.map((option) => (
@@ -1902,7 +1902,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                       className={`flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-semibold transition-colors ${
                         hideOverlays
                           ? "border-primary bg-primary text-primary-contrast hover:bg-primary-hover"
-                          : "border-line bg-white text-muted hover:border-primary/40 hover:text-primary-deep"
+                          : "border-line bg-surface text-muted hover:border-primary/40 hover:text-primary-deep"
                       }`}
                     >
                       <Icon name="eye" size={12} />
@@ -1980,7 +1980,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                   <div className="mt-3 flex flex-col gap-3">
                     <div className="flex items-center gap-3 text-xs font-semibold text-ink">
                       <span className="w-14 shrink-0 text-muted">Color</span>
-                      <input type="color" value={borderColor} onChange={(e) => setBorderColor(e.target.value)} aria-label="Border color" className="h-8 w-10 shrink-0 cursor-pointer rounded-md border border-line bg-white p-0.5" />
+                      <input type="color" value={borderColor} onChange={(e) => setBorderColor(e.target.value)} aria-label="Border color" className="h-8 w-10 shrink-0 cursor-pointer rounded-md border border-line bg-surface p-0.5" />
                       <HexColorInput value={borderColor} onChange={setBorderColor} />
                     </div>
                     <SliderRow label="Width" value={borderWidth} min={BORDER_MIN} max={BORDER_MAX} suffix="px" onChange={setBorderWidth} />
@@ -2062,7 +2062,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                         onClick={() => setPreviewPlatform(platformId)}
                         aria-pressed={active}
                         className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-bold transition-colors ${
-                          active ? "border-primary bg-primary-soft/50 text-primary-deep" : "border-line bg-white text-muted hover:text-ink"
+                          active ? "border-primary bg-primary-soft/50 text-primary-deep" : "border-line bg-surface text-muted hover:text-ink"
                         }`}
                       >
                         <PlatformIcon id={platformId} size={16} />
@@ -2074,9 +2074,9 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                 </div>
               )}
               {activeOutputMediaId ? (
-                <div className="mt-3 overflow-hidden rounded-xl border border-line bg-ink shadow-sm">
+                <div className="mt-3 overflow-hidden rounded-xl border border-line bg-black shadow-sm">
                   {slidesActiveTab && (
-                    <div className="flex items-center justify-between gap-3 border-b border-white/15 bg-ink px-4 py-2 text-xs font-semibold text-white/75">
+                    <div className="flex items-center justify-between gap-3 border-b border-white/15 bg-black px-4 py-2 text-xs font-semibold text-white/75">
                       <span className="flex min-w-0 items-center gap-1.5"><Icon name="video" size={13} /> Formatted for {platformOf(slidesActiveTab)?.name ?? slidesActiveTab}</span>
                       <span className="shrink-0">{slidesActiveAspectInfo.name} · {slidesActiveAspectInfo.px}</span>
                     </div>
@@ -2109,7 +2109,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                         key={id}
                         type="button"
                         onClick={() => setCaptionLength(id)}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${captionLength === id ? "bg-white text-primary-deep shadow-sm" : "text-muted hover:text-ink"}`}
+                        className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${captionLength === id ? "bg-surface text-primary-deep shadow-sm" : "text-muted hover:text-ink"}`}
                         title={`AI Auto-fill writes a ${label.toLowerCase()} caption`}
                       >
                         {label}
@@ -2142,13 +2142,13 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                           <label className="flex items-center gap-1.5 text-sm font-bold text-ink">
                             <PlatformIcon id={id} size={14} /> {platformOf(id)?.name ?? id}
                           </label>
-                          <span className={`text-xs font-semibold ${value.length >= max ? "text-red-600" : "text-muted"}`}>
+                          <span className={`text-xs font-semibold ${value.length >= max ? "text-red-300" : "text-muted"}`}>
                             {value.length}/{max}
                           </span>
                         </div>
-                        <div className="mt-1 overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+                        <div className="mt-1 overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                           <textarea
-                            className="h-20 w-full resize-y border-0 bg-white px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:ring-0"
+                            className="h-20 w-full resize-y border-0 bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:ring-0"
                             maxLength={max}
                             value={value}
                             onChange={(e) => {
@@ -2162,7 +2162,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                             }}
                             placeholder={`Caption for ${platformOf(id)?.name ?? id}…`}
                           />
-                          <div className="flex flex-wrap items-center gap-2 border-t border-line bg-white px-3 py-2">
+                          <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface px-3 py-2">
                             <CaptionCopyButton value={value} compact />
                             <button type="button" onClick={() => generateCaption(id)} disabled={captionBusy[id] || !description.trim()} title={!description.trim() ? "Add a description above first" : undefined} className="btn-subtle !py-1 text-xs disabled:opacity-50">
                               {captionBusy[id] ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-muted/40 border-t-transparent" /> : <Icon name="sparkles" size={12} />}
@@ -2180,14 +2180,14 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                           </div>
                           {tone && (
                             <div className="border-t border-line bg-page/50 px-3 py-2">
-                              <p className={`text-xs font-bold ${tone.level === "high" ? "text-red-600" : tone.level === "some" ? "text-amber-700" : "text-emerald-700"}`}>
+                              <p className={`text-xs font-bold ${tone.level === "high" ? "text-red-300" : tone.level === "some" ? "text-amber-300" : "text-emerald-300"}`}>
                                 {tone.level === "high" ? "Sounds very AI-generated" : tone.level === "some" ? "A little AI-ish" : "Sounds natural"}
                               </p>
                               {tone.matches.length > 0 && <p className="mt-0.5 text-xs text-muted">Flagged: &ldquo;{tone.matches.join("”, “")}&rdquo;</p>}
                             </div>
                           )}
                         </div>
-                        {captionError[id] && <p className="mt-1 text-xs font-semibold text-red-600">{captionError[id]}</p>}
+                        {captionError[id] && <p className="mt-1 text-xs font-semibold text-red-300">{captionError[id]}</p>}
                       </div>
                     );
                   })}
@@ -2203,13 +2203,13 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
           <div className="mt-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-muted">Campaign</p>
+                <p className="text-xs font-bold text-muted">Campaign</p>
                 <h3 className="text-xl font-black text-ink">{campaignName || "Untitled campaign"}</h3>
               </div>
               <div className="flex items-center gap-2 rounded-xl border border-line bg-page/60 px-3 py-2">
                 <Icon name="calendar" size={16} className="text-primary-deep" />
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.12em] text-muted">Scheduled</p>
+                  <p className="text-[10px] font-bold text-muted">Scheduled</p>
                   <p className="text-sm font-bold text-ink">{scheduledLabel}</p>
                 </div>
               </div>
@@ -2221,7 +2221,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                 `${slidesActiveAspectInfo.name} video`,
                 `${fps}fps`,
               ].map((fact) => (
-                <span key={fact} className="rounded-full border border-line bg-white px-3 py-1">{fact}</span>
+                <span key={fact} className="rounded-full border border-line bg-surface px-3 py-1">{fact}</span>
               ))}
             </div>
 
@@ -2248,7 +2248,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                         type="button"
                         onClick={() => setPreviewPlatform(platformId)}
                         className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-bold transition-colors ${
-                          active ? "border-primary bg-primary-soft/50 text-primary-deep" : "border-line bg-white text-muted hover:text-ink"
+                          active ? "border-primary bg-primary-soft/50 text-primary-deep" : "border-line bg-surface text-muted hover:text-ink"
                         }`}
                       >
                         <PlatformIcon id={platformId} size={16} />
@@ -2259,7 +2259,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                   })}
                 </div>
 
-                <div className="mt-3 overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+                <div className="mt-3 overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                   <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       {reviewAccounts.length > 0 ? (
@@ -2280,7 +2280,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                     <span className="flex items-center gap-1"><Icon name="video" size={13} /> Formatted for {platformOf(slidesActiveTab)?.name}</span>
                     <span>{slidesActiveFormat?.aspect.name} · {slidesActiveFormat?.aspect.px}</span>
                   </div>
-                  <div className="bg-ink px-4 py-4">
+                  <div className="bg-black px-4 py-4">
                     <div
                       className="mx-auto w-full overflow-hidden rounded-xl ring-1 ring-white/15"
                       style={{
@@ -2292,14 +2292,14 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                     </div>
                   </div>
                   <div className="border-t border-line px-4 py-3">
-                    <div className="flex items-center justify-between"><p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.1em] text-muted"><Icon name="type" size={12} /> Caption</p><span className={`text-xs font-semibold ${reviewCaption.length > reviewCaptionMax ? "text-red-600" : "text-muted"}`}>{reviewCaption.length}/{reviewCaptionMax}</span></div>
+                    <div className="flex items-center justify-between"><p className="flex items-center gap-1.5 text-xs font-bold text-muted"><Icon name="type" size={12} /> Caption</p><span className={`text-xs font-semibold ${reviewCaption.length > reviewCaptionMax ? "text-red-300" : "text-muted"}`}>{reviewCaption.length}/{reviewCaptionMax}</span></div>
                     {reviewCaption.trim() ? <p className="mt-1.5 whitespace-pre-wrap text-sm text-ink">{reviewCaption}</p> : <p className="mt-1.5 text-sm italic text-muted">No caption yet — add one back in Captions.</p>}
                   </div>
                 </div>
               </div>
             )}
 
-            <details className="group mt-4 rounded-xl border border-line bg-white">
+            <details className="group mt-4 rounded-xl border border-line bg-surface">
               <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-bold text-ink">
                 <span className="flex items-center gap-1.5"><Icon name="grid" size={14} /> Video details</span>
                 <Icon name="chevronDown" size={16} className="text-muted transition-transform group-open:rotate-180" />
@@ -2311,7 +2311,7 @@ export function GridStudio({ accounts = [] }: { accounts?: GridAccount[] }) {
                   ["Audio", audioSummary(audioClips, !!audioTrack)],
                   ["Borders", borderOn ? `${borderWidth}px ${borderColor}` : "None"],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-lg bg-page/60 p-3"><p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted">{label}</p><p className="mt-0.5 text-sm font-bold text-ink">{value}</p></div>
+                  <div key={label} className="rounded-lg bg-page/60 p-3"><p className="text-[11px] font-bold text-muted">{label}</p><p className="mt-0.5 text-sm font-bold text-ink">{value}</p></div>
                 ))}
               </div>
             </details>

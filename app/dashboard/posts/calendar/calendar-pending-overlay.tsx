@@ -16,7 +16,7 @@ export function CalendarPendingOverlay({ view }: { view: "month" | "week" }) {
   if (!pending) return null;
 
   return (
-    <div className="absolute inset-0 z-20 bg-white">
+    <div className="absolute inset-0 z-20 bg-surface">
       <CalendarGridSkeleton view={pendingView} />
     </div>
   );

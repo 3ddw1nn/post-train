@@ -45,7 +45,7 @@ export function QuestionStep({
           <Icon name="chevronLeft" size={15} /> Back
         </Link>
       )}
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <h1 className="text-3xl font-bold">{title}</h1>
       <p className="mt-1 text-sm text-muted">{subtitle}</p>
       <div className="mt-6 flex flex-col gap-2.5" role="radiogroup" aria-label={ariaLabel}>
         {options.map((o) => {
@@ -58,7 +58,7 @@ export function QuestionStep({
               aria-checked={active}
               disabled={busy}
               onClick={() => choose(o.id)}
-              className={`flex items-center gap-4 rounded-2xl border bg-white px-5 py-4 text-left transition-colors disabled:cursor-not-allowed ${
+              className={`flex items-center gap-4 rounded-2xl border bg-surface px-5 py-4 text-left transition-colors disabled:cursor-not-allowed ${
                 active ? "border-primary ring-1 ring-primary" : "border-line hover:border-primary/50"
               }`}
             >

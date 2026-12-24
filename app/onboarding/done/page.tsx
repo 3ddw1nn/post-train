@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { LogoMark } from "@/components/logo";
 import { Icon } from "@/components/icons";
 import { FinishButton } from "./finish-button";
 
@@ -15,7 +16,7 @@ export default async function OnboardingDone() {
   await requireUser();
   return (
     <div className="fade-up mx-auto flex max-w-2xl flex-col items-center text-center">
-      <img src="/logo-light.webp" alt="Post Train" className="h-16 w-16" />
+      <LogoMark size={44} />
       <h1 className="mt-6 text-3xl font-bold">You're all set!</h1>
       <p className="mt-2 max-w-md text-muted">
         Your workspace is ready. Here&apos;s what&apos;s waiting for you on board.

@@ -90,7 +90,7 @@ export default async function WorkspaceSettingsPage({
         </p>
       )}
       {params.error && (
-        <p className="mb-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+        <p className="mb-3 rounded-xl bg-red-400/10 px-4 py-2.5 text-sm font-medium text-red-300">
           {params.error === "wrong_account"
             ? "That invite was sent to a different email address."
             : params.error === "join_cap"
@@ -112,7 +112,7 @@ export default async function WorkspaceSettingsPage({
         <div className="flex flex-wrap items-center gap-2 border-b border-line bg-page/50 px-5 py-3">
           <Icon name="users" size={16} className="text-muted" />
           <p className="text-sm font-bold">{ws.name}</p>
-          {role && <span className="pill bg-gray-100 capitalize text-gray-600">{role}</span>}
+          {role && <span className="pill bg-raised capitalize text-muted">{role}</span>}
           <span className="ml-auto text-xs font-semibold text-muted">
             {activeMembers.length} member{activeMembers.length === 1 ? "" : "s"}
           </span>

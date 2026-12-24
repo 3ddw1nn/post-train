@@ -9,7 +9,7 @@ export function UserAvatar({ name, size = 32 }: { name: string; size?: number })
   const initial = (name || "?").charAt(0).toUpperCase();
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full bg-primary-deep font-bold text-white"
+      className="flex shrink-0 items-center justify-center rounded-full bg-primary-deep font-bold text-primary-contrast"
       style={{ width: size, height: size, fontSize: size * 0.42 }}
     >
       {initial}
@@ -23,20 +23,20 @@ function MenuItems({ isStaff }: { isStaff?: boolean }) {
       {isStaff && (
         <Link
           href="/staff"
-          className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-page"
+          className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-raised"
         >
           <Icon name="shield" size={15} /> Staff Dashboard
         </Link>
       )}
       <Link
         href="/dashboard/settings/billing"
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-page"
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-raised"
       >
         <Icon name="card" size={15} /> Billing
       </Link>
       <button
         type="button"
-        className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium text-danger hover:bg-red-50"
+        className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium text-danger hover:bg-red-400/10"
         onClick={() => fetch("/api/auth/signout", { method: "POST" }).then(() => (window.location.href = "/signin"))}
       >
         <Icon name="x" size={15} /> Logout
@@ -81,13 +81,13 @@ export function UserFooter({
           {!planLabel && (
             <Link
               href="/dashboard/settings/plans"
-              className="hidden rounded-lg border border-primary/40 bg-white px-2.5 py-1 text-xs font-bold text-primary-deep shadow-sm hover:bg-primary-soft sm:inline-flex"
+              className="hidden rounded-lg border border-primary/40 bg-surface px-2.5 py-1 text-xs font-bold text-primary-deep shadow-sm hover:bg-primary-soft sm:inline-flex"
               onClick={(e) => e.stopPropagation()}
             >
               Try it for free
             </Link>
           )}
-          <span className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-page">
+          <span className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-raised">
             <UserAvatar name={name} size={28} />
             <span className="hidden min-w-0 text-left sm:block">
               <span className="block max-w-[120px] truncate text-[13px] font-semibold leading-tight">

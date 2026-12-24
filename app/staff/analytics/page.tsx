@@ -40,7 +40,7 @@ function StatTile({ icon, label, value }: { icon: string; label: string; value: 
         <Icon name={icon} size={18} />
       </span>
       <div>
-        <p className="text-xs font-semibold uppercase text-muted">{label}</p>
+        <p className="text-xs font-semibold text-muted">{label}</p>
         <p className="mt-0.5 text-2xl font-bold">{value}</p>
       </div>
     </div>
@@ -74,7 +74,7 @@ export default async function StaffAnalyticsPage() {
 
   return (
     <div className="fade-up">
-      <h1 className="text-2xl font-bold">Analytics</h1>
+      <h1 className="text-3xl font-bold">Analytics</h1>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile icon="users" label="Total users" value={users.length} />
@@ -85,7 +85,7 @@ export default async function StaffAnalyticsPage() {
 
       <div className="mt-6 flex items-center gap-1.5">
         <Icon name="calendar" size={12} className="text-muted" />
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">Last {TREND_DAYS} days</p>
+        <p className="text-xs font-bold text-muted">Last {TREND_DAYS} days</p>
       </div>
       <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatTile icon="users" label="New users" value={newUsers30d} />
@@ -95,18 +95,18 @@ export default async function StaffAnalyticsPage() {
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <div className="card p-4">
-          <p className="text-xs font-semibold uppercase text-muted">Signups per day</p>
+          <p className="text-xs font-semibold text-muted">Signups per day</p>
           <TrendChart data={signupTrend} />
         </div>
         <div className="card p-4">
-          <p className="text-xs font-semibold uppercase text-muted">Posts published per day</p>
+          <p className="text-xs font-semibold text-muted">Posts published per day</p>
           <TrendChart data={postTrend} />
         </div>
       </div>
 
       <div className="mt-6 flex items-center gap-1.5">
         <Icon name="chart" size={12} className="text-muted" />
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">Plan mix</p>
+        <p className="text-xs font-bold text-muted">Plan mix</p>
       </div>
       <div className="card mt-2 p-4">
         <PlanMixBars counts={planCounts} total={users.length} />

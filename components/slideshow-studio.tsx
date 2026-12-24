@@ -229,7 +229,7 @@ const FONTS = [
 const TEXT_STYLES = [
   { id: "shadow", name: "Shadow", className: "text-white [text-shadow:0_0.06em_0_rgba(0,0,0,0.85)]", fill: "#ffffff", effect: "shadow" },
   { id: "light", name: "Light", className: "text-white", fill: "#ffffff", effect: "none" },
-  { id: "dark", name: "Dark", className: "text-ink", fill: "#1c1c1e", effect: "none" },
+  { id: "dark", name: "Dark", className: "text-[#1c1c1e]", fill: "#1c1c1e", effect: "none" },
   {
     id: "outline",
     name: "Outline",
@@ -319,14 +319,14 @@ type QuickTemplate = {
   tone: string;
 };
 const QUICK_TEMPLATES: QuickTemplate[] = [
-  { id: "productivity", title: "5 Productivity Tips", desc: "A punchy listicle that hooks on slide one.", category: "listicle", slides: 5, emoji: "⚡", tone: "from-amber-100 via-white to-primary-soft" },
-  { id: "myth-fact", title: "Myth vs Fact", desc: "Bust a common myth, slide by slide.", category: "educational", slides: 6, emoji: "🧠", tone: "from-sky-100 via-white to-primary-soft" },
-  { id: "before-after", title: "Before & After", desc: "A transformation story with a strong payoff.", category: "story", slides: 4, emoji: "✨", tone: "from-rose-100 via-white to-primary-soft" },
-  { id: "recipe", title: "Step-by-Step Recipe", desc: "A cookbook-style tutorial people save.", category: "tutorial", slides: 5, emoji: "🍳", tone: "from-orange-100 via-white to-primary-soft" },
-  { id: "launch", title: "Product Launch", desc: "Announce a drop with a clear call to action.", category: "promo", slides: 4, emoji: "🚀", tone: "from-violet-100 via-white to-primary-soft" },
-  { id: "case-study", title: "Case Study Breakdown", desc: "Show the result, then how you got there.", category: "case_study", slides: 6, emoji: "📈", tone: "from-emerald-100 via-white to-primary-soft" },
-  { id: "habits", title: "Daily Habits", desc: "Small habits, one per slide.", category: "educational", slides: 7, emoji: "🌱", tone: "from-lime-100 via-white to-primary-soft" },
-  { id: "budget-travel", title: "Travel on a Budget", desc: "Destination tips that feel aspirational.", category: "listicle", slides: 5, emoji: "🌍", tone: "from-cyan-100 via-white to-primary-soft" },
+  { id: "productivity", title: "5 Productivity Tips", desc: "A punchy listicle that hooks on slide one.", category: "listicle", slides: 5, emoji: "⚡", tone: "from-amber-400/15 via-surface to-primary-soft" },
+  { id: "myth-fact", title: "Myth vs Fact", desc: "Bust a common myth, slide by slide.", category: "educational", slides: 6, emoji: "🧠", tone: "from-sky-400/15 via-surface to-primary-soft" },
+  { id: "before-after", title: "Before & After", desc: "A transformation story with a strong payoff.", category: "story", slides: 4, emoji: "✨", tone: "from-rose-400/15 via-surface to-primary-soft" },
+  { id: "recipe", title: "Step-by-Step Recipe", desc: "A cookbook-style tutorial people save.", category: "tutorial", slides: 5, emoji: "🍳", tone: "from-orange-400/15 via-surface to-primary-soft" },
+  { id: "launch", title: "Product Launch", desc: "Announce a drop with a clear call to action.", category: "promo", slides: 4, emoji: "🚀", tone: "from-violet-400/15 via-surface to-primary-soft" },
+  { id: "case-study", title: "Case Study Breakdown", desc: "Show the result, then how you got there.", category: "case_study", slides: 6, emoji: "📈", tone: "from-emerald-400/15 via-surface to-primary-soft" },
+  { id: "habits", title: "Daily Habits", desc: "Small habits, one per slide.", category: "educational", slides: 7, emoji: "🌱", tone: "from-lime-400/15 via-surface to-primary-soft" },
+  { id: "budget-travel", title: "Travel on a Budget", desc: "Destination tips that feel aspirational.", category: "listicle", slides: 5, emoji: "🌍", tone: "from-cyan-400/15 via-surface to-primary-soft" },
 ];
 
 type CropOffset = { x: number; y: number };
@@ -377,7 +377,7 @@ function Popover({
           // z-50: must clear the slide grid's own absolutely-positioned buttons
           // (z-30) — same z-index would fall back to DOM order, and this
           // popover's trigger sits above the grid in markup, so it'd lose.
-          className={`absolute z-50 ${width} overflow-hidden rounded-xl border border-line bg-white p-1.5 shadow-[0_18px_40px_rgba(6,63,59,0.16)] ${
+          className={`absolute z-50 ${width} overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.35)] ${
             up ? "bottom-[calc(100%+0.5rem)]" : "top-[calc(100%+0.5rem)]"
           } ${align === "right" ? "right-0" : "left-0"}`}
         >
@@ -404,7 +404,7 @@ function MenuRow({
       aria-checked={Boolean(active)}
       onClick={onClick}
       className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-        active ? "bg-primary-soft text-primary-deep" : "text-ink hover:bg-page"
+        active ? "bg-primary-soft text-primary-deep" : "text-ink hover:bg-raised"
       }`}
     >
       {children}
@@ -414,7 +414,7 @@ function MenuRow({
 
 function CreditBadge({ credits, active }: { credits: number; active?: boolean }) {
   return (
-    <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs font-bold ${active ? "bg-primary text-white" : "bg-page text-muted"}`}>
+    <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs font-bold ${active ? "bg-primary text-primary-contrast" : "bg-page text-muted"}`}>
       {credits}cr
     </span>
   );
@@ -422,7 +422,7 @@ function CreditBadge({ credits, active }: { credits: number; active?: boolean })
 
 function FieldLabel({ children, icon }: { children: React.ReactNode; icon?: string }) {
   return (
-    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-muted">
+    <p className="flex items-center gap-1.5 text-xs font-bold text-muted">
       {icon && <Icon name={icon} size={14} />}
       {children}
     </p>
@@ -441,16 +441,16 @@ function Stepper({ steps, current }: { steps: readonly string[]; current: number
               <span
                 className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-black transition-colors ${
                   done
-                    ? "border-primary bg-primary text-white"
+                    ? "border-primary bg-primary text-primary-contrast"
                     : active
                       ? "border-primary bg-primary-soft text-primary-deep ring-4 ring-primary-soft/70"
-                      : "border-line bg-white text-muted"
+                      : "border-line bg-surface text-muted"
                 }`}
               >
                 {done ? <Icon name="check" size={17} /> : i + 1}
               </span>
               <span
-                className={`text-xs font-black uppercase tracking-[0.12em] ${
+                className={`text-xs font-bold ${
                   active ? "text-primary-deep" : done ? "text-ink" : "text-muted"
                 }`}
               >
@@ -481,7 +481,7 @@ function ToolbarButton({
   return (
     <span
       className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${
-        open ? "border-primary bg-primary-soft/50 text-primary-deep" : "border-line bg-white text-ink hover:border-primary"
+        open ? "border-primary bg-primary-soft/50 text-primary-deep" : "border-line bg-surface text-ink hover:border-primary"
       }`}
     >
       <Icon name={icon} size={15} className={muted ? "text-muted" : "text-primary"} />
@@ -589,11 +589,11 @@ function AspectLegendPopover() {
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: pos.top, left: pos.left }}
-            className="z-40 w-[20rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-white p-2 shadow-[0_18px_40px_rgba(6,63,59,0.16)]"
+            className="z-40 w-[20rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
           >
-            <p className="px-1.5 py-1 text-xs font-bold uppercase tracking-wide text-muted">Recommended photo format by placement</p>
+            <p className="px-1.5 py-1 text-xs font-bold text-muted">Recommended photo format by placement</p>
             {PHOTO_PRESETS.map((preset) => (
-              <div key={preset.id} className="rounded-lg px-1.5 py-1.5 text-xs hover:bg-page/70">
+              <div key={preset.id} className="rounded-lg px-1.5 py-1.5 text-xs hover:bg-raised">
                 <div className="flex items-start gap-2">
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold text-ink">{preset.name}</span>
@@ -683,7 +683,7 @@ function SlideSourceControl({
         ref={triggerRef}
         type="button"
         onClick={toggle}
-        className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-extrabold text-primary-deep transition-colors hover:border-primary"
+        className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-extrabold text-primary-deep transition-colors hover:border-primary"
       >
         <Icon name={selected.icon} size={13} />
         {selected.short}
@@ -696,7 +696,7 @@ function SlideSourceControl({
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: pos.top, left: pos.left }}
-            className="z-40 w-64 overflow-hidden rounded-xl border border-line bg-white p-1.5 shadow-[0_18px_40px_rgba(6,63,59,0.16)]"
+            className="z-40 w-64 overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
           >
             {SLIDE_SOURCES.map((s) => (
               <MenuRow
@@ -962,18 +962,12 @@ function LayeredSlideFrame({
           style={{ objectPosition: `${(uploadedImage.crop?.x ?? DEFAULT_CROP.x) * 100}% ${(uploadedImage.crop?.y ?? DEFAULT_CROP.y) * 100}%` }}
         />
       ) : (
-        // Light, modern "empty slot" placeholder: soft mint gradient + a small
-        // centered icon mark, rather than a heavy dark fill. The "shadow" text
-        // style (default) stays legible on light backgrounds too — the drop
-        // shadow provides its own contrast edge independent of the backdrop.
+        // Empty slot: a mid green, so both the white and the "Dark" text styles
+        // stay readable on it before a photo is added.
         <div className="flex h-full flex-col items-center justify-center gap-2 p-4">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary-soft via-white to-[#dcefe9]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_18%,rgba(14,129,119,0.12),transparent_45%)]" />
-          <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-primary shadow-sm ring-1 ring-primary/10">
+          <div className="absolute inset-0 bg-gradient-to-br from-[#3d925b] to-[#2f7a4a]" />
+          <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-surface/80 text-primary shadow-sm ring-1 ring-primary/10">
             <Icon name="image" size={18} />
-          </span>
-          <span className="relative z-10 text-[10px] font-black uppercase tracking-[0.25em] text-primary-deep/40">
-            Post Train
           </span>
         </div>
       )}
@@ -990,7 +984,7 @@ function LayeredSlideFrame({
             onDelete={() => onDeleteLayer?.(layer.id)}
           />
         ))}
-      <span className="absolute bottom-2 right-2 z-30 flex h-6 w-6 items-center justify-center rounded-md bg-ink/70 text-xs font-black text-white">
+      <span className="absolute bottom-2 right-2 z-30 flex h-6 w-6 items-center justify-center rounded-md bg-black/70 text-xs font-black text-white">
         {index + 1}
       </span>
     </div>
@@ -1059,8 +1053,8 @@ function ImageCropModal({
 
   if (!mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-ink/55 p-4" role="dialog" aria-modal="true" aria-label="Reposition image crop">
-      <div className="card w-full max-w-2xl p-5 shadow-[0_24px_60px_rgba(6,63,59,0.26)]">
+    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-label="Reposition image crop">
+      <div className="card w-full max-w-2xl p-5 shadow-[0_24px_60px_rgba(0,0,0,0.57)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-lg font-extrabold text-ink">Reposition crop</p>
@@ -1076,7 +1070,7 @@ function ImageCropModal({
         <div className="mt-5 flex justify-center">
           <div
             ref={frameRef}
-            className="relative max-h-[58vh] w-full max-w-[560px] touch-none select-none overflow-hidden rounded-xl bg-ink"
+            className="relative max-h-[58vh] w-full max-w-[560px] touch-none select-none overflow-hidden rounded-xl bg-black"
             style={{ aspectRatio: imageAspect }}
           >
             <img
@@ -1200,7 +1194,7 @@ function SlideExpandModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-primary px-4 py-1.5 text-sm font-bold text-white transition-colors hover:bg-primary-deep"
+            className="rounded-xl bg-primary px-4 py-1.5 text-sm font-bold text-primary-contrast transition-colors hover:bg-primary-deep"
           >
             Done
           </button>
@@ -1265,7 +1259,7 @@ function SlideStructureCard({
           onDeleteLayer={onDeleteLayer}
         />
         {uploading && (
-          <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-ink/50 text-white">
+          <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-black/50 text-white">
             <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/50 border-t-transparent" />
             <span className="text-[11px] font-bold">Saving photo…</span>
           </div>
@@ -1277,7 +1271,7 @@ function SlideStructureCard({
               onClick={onAddLayer}
               title="Add a text box"
               aria-label="Add a text box"
-              className="flex h-7 w-7 items-center justify-center rounded-md bg-ink/70 text-white transition-colors hover:bg-ink/90"
+              className="flex h-7 w-7 items-center justify-center rounded-md bg-black/70 text-white transition-colors hover:bg-black/90"
             >
               <Icon name="type" size={14} />
             </button>
@@ -1286,7 +1280,7 @@ function SlideStructureCard({
               onClick={() => setExpanded(true)}
               title="Expand to edit text precisely"
               aria-label="Expand to edit text precisely"
-              className="flex h-7 w-7 items-center justify-center rounded-md bg-ink/70 text-white transition-colors hover:bg-ink/90"
+              className="flex h-7 w-7 items-center justify-center rounded-md bg-black/70 text-white transition-colors hover:bg-black/90"
             >
               <Icon name="expand" size={14} />
             </button>
@@ -1299,7 +1293,7 @@ function SlideStructureCard({
           type="button"
           onClick={onApplyToAll}
           title={`Copy this slide's text to slide ${index + 1} on every other platform`}
-          className="flex w-full items-center justify-center gap-1 rounded-lg border border-line bg-white px-2 py-1 text-[11px] font-bold text-muted transition-colors hover:border-primary hover:text-primary-deep"
+          className="flex w-full items-center justify-center gap-1 rounded-lg border border-line bg-surface px-2 py-1 text-[11px] font-bold text-muted transition-colors hover:border-primary hover:text-primary-deep"
         >
           <Icon name="copy" size={11} /> Apply to every Slide {index + 1}
         </button>
@@ -1390,8 +1384,8 @@ function drawSlidePlaceholder(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.fillRect(0, 0, w, h);
 
   const glow = ctx.createRadialGradient(w * 0.25, h * 0.18, 0, w * 0.25, h * 0.18, w * 0.55);
-  glow.addColorStop(0, "rgba(14,129,119,0.12)");
-  glow.addColorStop(1, "rgba(14,129,119,0)");
+  glow.addColorStop(0, "rgba(82,227,106,0.12)");
+  glow.addColorStop(1, "rgba(82,227,106,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
 
@@ -1404,7 +1398,7 @@ function drawSlidePlaceholder(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.fillStyle = "rgba(255,255,255,0.8)";
   ctx.fill();
   ctx.lineWidth = Math.max(1, w * 0.0015);
-  ctx.strokeStyle = "rgba(14,129,119,0.12)";
+  ctx.strokeStyle = "rgba(82,227,106,0.12)";
   ctx.stroke();
 
   const iconPath = new Path2D(
@@ -1543,14 +1537,14 @@ function ModeCard({
     <button
       type="button"
       onClick={onClick}
-      className="group relative flex flex-col items-start gap-4 rounded-2xl border border-line bg-white p-6 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_18px_40px_rgba(6,63,59,0.14)]"
+      className="group relative flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_18px_40px_rgba(0,0,0,0.31)]"
     >
       {badge && (
         <span className="absolute right-4 top-4 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-black uppercase tracking-wide text-primary-deep">
           {badge}
         </span>
       )}
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep transition-colors group-hover:bg-primary group-hover:text-white">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep transition-colors group-hover:bg-primary group-hover:text-primary-contrast">
         {icon}
       </span>
       <div>
@@ -1617,14 +1611,14 @@ function DraftOriginTag({ mode, platform }: { mode: StudioDraftMode; platform: s
   if (mode === "copy") {
     const iconId = platform === "Instagram" ? "instagram" : platform === "TikTok" ? "tiktok" : null;
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-primary-deep">
+      <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary-deep">
         {iconId && <PlatformIcon id={iconId} size={11} />}
         Template
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-muted">
+    <span className="inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-[10px] font-bold text-muted">
       <Icon name={mode === "templates" ? "stack" : "pencil"} size={11} />
       {mode === "templates" ? "Template" : "Custom"}
     </span>
@@ -1649,7 +1643,7 @@ function ConfirmDialog({
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-[0_30px_90px_rgba(0,0,0,0.35)]">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-[0_30px_90px_rgba(0,0,0,0.35)]">
         <h2 className="text-lg font-black text-ink">{title}</h2>
         <p className="mt-2 text-sm text-muted">{message}</p>
         <div className="mt-5 flex justify-end gap-2">
@@ -1677,7 +1671,7 @@ function TemplateThumb({ template }: { template: QuickTemplate }) {
   return (
     <div className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${template.tone}`}>
       <span className="text-5xl drop-shadow-sm">{template.emoji}</span>
-      <span className="absolute bottom-2 left-2 rounded-md bg-white/85 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-primary-deep shadow-sm">
+      <span className="absolute bottom-2 left-2 rounded-md bg-surface/85 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-primary-deep shadow-sm">
         {template.slides} slides
       </span>
     </div>
@@ -1724,7 +1718,7 @@ function TemplatesStep({
               type="button"
               onClick={() => setTab(id)}
               className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
-                tab === id ? "bg-white text-primary-deep shadow-sm" : "text-muted hover:text-ink"
+                tab === id ? "bg-surface text-primary-deep shadow-sm" : "text-muted hover:text-ink"
               }`}
             >
               {label}
@@ -1783,11 +1777,11 @@ function TemplatesStep({
           <button
             type="button"
             onClick={onCopy}
-            className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white text-left transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
+            className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface text-left transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
           >
             <div className="flex aspect-[4/5] flex-col items-center justify-center gap-2 bg-page text-muted transition-colors group-hover:text-primary-deep">
               <Icon name="copy" size={26} />
-              <span className="text-xs font-black uppercase tracking-wide">Copy style</span>
+              <span className="text-xs font-bold">Copy style</span>
             </div>
             <div className="p-2.5">
               <p className="text-sm font-bold text-ink">Copy style & automate</p>
@@ -1800,12 +1794,12 @@ function TemplatesStep({
             type="button"
             onClick={() => onSelect("scratch")}
             className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
-              selected === "scratch" ? "border-primary ring-2 ring-primary/40" : "border-line bg-white hover:border-primary"
+              selected === "scratch" ? "border-primary ring-2 ring-primary/40" : "border-line bg-surface hover:border-primary"
             }`}
           >
             <div className="flex aspect-[4/5] flex-col items-center justify-center gap-2 bg-page text-muted transition-colors group-hover:text-primary-deep">
               <Icon name="sparkles" size={26} />
-              <span className="text-xs font-black uppercase tracking-wide">From scratch</span>
+              <span className="text-xs font-bold">From scratch</span>
             </div>
             <div className="p-2.5">
               <p className="text-sm font-bold text-ink">Start from Scratch</p>
@@ -1819,7 +1813,7 @@ function TemplatesStep({
               type="button"
               onClick={() => onSelect(t.id)}
               className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                selected === t.id ? "border-primary ring-2 ring-primary/40" : "border-line bg-white hover:border-primary"
+                selected === t.id ? "border-primary ring-2 ring-primary/40" : "border-line bg-surface hover:border-primary"
               }`}
             >
               <div className="p-1.5 pb-0">
@@ -1883,15 +1877,15 @@ function CopySlideshowModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-line bg-white shadow-[0_30px_90px_rgba(0,0,0,0.35)]">
+      <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_90px_rgba(0,0,0,0.35)]">
         <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
           <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-contrast">
               <Icon name="copy" size={25} />
             </span>
             <div>
               <h2 className="text-xl font-black text-ink">Copy {platform} Slideshow</h2>
-              <p className="mt-0.5 text-xs font-black uppercase tracking-[0.18em] text-muted">
+              <p className="mt-0.5 text-xs font-bold text-muted">
                 Paste a public link — we read the caption &amp; cover, then draft your context
               </p>
             </div>
@@ -1899,7 +1893,7 @@ function CopySlideshowModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-page hover:text-ink"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink"
             aria-label="Close copy slideshow"
           >
             <Icon name="x" size={22} />
@@ -1945,7 +1939,7 @@ function CopySlideshowModal({
           </div>
 
           {error && (
-            <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm font-semibold text-red-300">
               <Icon name="warningTriangle" size={16} className="mt-0.5 shrink-0" />
               {error}
             </div>
@@ -3092,7 +3086,7 @@ export function SlideshowStudio({
             <Icon name="chevronLeft" size={15} /> Back to Slide Types
           </button>
         )}
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-ink">
+        <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold text-ink">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-contrast">
             <Icon name="stack" size={18} />
           </span>
@@ -3156,7 +3150,7 @@ export function SlideshowStudio({
   const stepBar = (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4" data-edit-guard-exempt>
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
+        <p className="text-xs font-bold text-muted">
           Step {displayStep + 1} of {displaySteps.length}
         </p>
         <h2 className="text-lg font-bold text-ink">{steps[step]}</h2>
@@ -3166,7 +3160,7 @@ export function SlideshowStudio({
           <button
             type="button"
             onClick={() => setConfirmDeleteDraft(true)}
-            className="btn-subtle !py-1.5 text-sm text-red-600 hover:text-red-700"
+            className="btn-subtle !py-1.5 text-sm text-red-300 hover:text-red-300"
           >
             <Icon name="trash" size={15} /> <span className="hidden sm:inline">Delete draft</span>
             <span className="sm:hidden">Delete</span>
@@ -3274,17 +3268,17 @@ export function SlideshowStudio({
                     min={earliestPublishDate}
                     value={publishDate}
                     onChange={(e) => updatePublishDate(e.target.value)}
-                    className="h-[42px] rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                    className="h-[42px] rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
                   />
                   <input
                     type="time"
                     min={publishDate === earliestPublishDate ? earliestPublishTime : undefined}
                     value={publishTime}
                     onChange={(e) => updatePublishTime(e.target.value)}
-                    className="h-[42px] rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                    className="h-[42px] rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
                   />
                 </div>
-                {publishScheduleIsPastToday ? <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-700" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed today. Your post will go live immediately.</p> : publishScheduleIsPast && <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-700" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule posts in the past.</p>}
+                {publishScheduleIsPastToday ? <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-300" role="alert"><Icon name="warningTriangle" size={14} />This time has already passed today. Your post will go live immediately.</p> : publishScheduleIsPast && <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-300" role="alert"><Icon name="warningTriangle" size={14} />Can't schedule posts in the past.</p>}
               </div>
             </div>
 
@@ -3340,14 +3334,14 @@ export function SlideshowStudio({
                       href={slideshowReference}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-primary-deep transition-colors hover:bg-white"
+                      className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-primary-deep transition-colors hover:bg-surface"
                     >
                       <Icon name="external" size={12} /> Open source
                     </a>
                     <button
                       type="button"
                       onClick={() => setCopyModalOpen(true)}
-                      className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-primary-deep transition-colors hover:bg-white"
+                      className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-primary-deep transition-colors hover:bg-surface"
                     >
                       <Icon name="refresh" size={12} /> Change
                     </button>
@@ -3359,7 +3353,7 @@ export function SlideshowStudio({
                       {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
                       <img src={r.url} alt={r.name} className="h-full w-full object-cover" />
                       {refUploadingIds.has(r.id) && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-ink/50">
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                           <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/50 border-t-transparent" />
                         </div>
                       )}
@@ -3367,7 +3361,7 @@ export function SlideshowStudio({
                         type="button"
                         onClick={() => removeRef(r.id)}
                         aria-label={`Remove ${r.name}`}
-                        className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink/70 text-white opacity-0 transition-opacity hover:bg-ink group-hover:opacity-100"
+                        className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-page opacity-0 transition-opacity hover:bg-black group-hover:opacity-100"
                       >
                         <Icon name="x" size={12} />
                       </button>
@@ -3384,7 +3378,7 @@ export function SlideshowStudio({
                     </button>
                   )}
                 </div>
-                {refUploadError && <p className="mt-2 text-xs font-semibold text-red-600">{refUploadError}</p>}
+                {refUploadError && <p className="mt-2 text-xs font-semibold text-red-300">{refUploadError}</p>}
                 <input
                   ref={fileInput}
                   type="file"
@@ -3404,15 +3398,15 @@ export function SlideshowStudio({
                 <FieldLabel icon="cube">Context</FieldLabel>
                 <span className="text-xs font-semibold text-muted">— drives the AI image generation for the slides below</span>
               </div>
-              <div className="mt-2 overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="mt-2 overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                 <textarea
-                  className="min-h-[130px] w-full resize-y border-0 bg-white px-4 py-4 text-ink outline-none placeholder:text-muted focus:ring-0"
+                  className="min-h-[130px] w-full resize-y border-0 bg-surface px-4 py-4 text-ink outline-none placeholder:text-muted focus:ring-0"
                   maxLength={CONTEXT_MAX}
                   value={context}
                   onChange={(e) => setContext(e.target.value)}
                   placeholder="e.g., 5 productivity tips for students..."
                 />
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-white px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3">
                   <p className="text-sm font-semibold text-muted">The more specific, the better the results.</p>
                   <button
                     type="button"
@@ -3429,7 +3423,7 @@ export function SlideshowStudio({
                   </button>
                 </div>
               </div>
-              {contextError && <p className="mt-2 text-sm font-semibold text-red-600">{contextError}</p>}
+              {contextError && <p className="mt-2 text-sm font-semibold text-red-300">{contextError}</p>}
             </section>
 
             <section className="mt-6">
@@ -3485,7 +3479,7 @@ export function SlideshowStudio({
                     value={slideCount}
                     onChange={(e) => setSlides(Number(e.target.value))}
                     aria-label="Number of slides"
-                    className="h-10 w-14 rounded-xl border border-line bg-white text-center text-lg font-black text-ink outline-none [appearance:textfield] focus:border-primary focus:ring-2 focus:ring-primary/25 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    className="h-10 w-14 rounded-xl border border-line bg-surface text-center text-lg font-black text-ink outline-none [appearance:textfield] focus:border-primary focus:ring-2 focus:ring-primary/25 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   />
                   <button
                     type="button"
@@ -3513,7 +3507,7 @@ export function SlideshowStudio({
                 >
                   {(close) => (
                     <>
-                      <p className="px-2.5 py-1.5 text-xs font-bold uppercase tracking-wide text-muted">AI Image Model</p>
+                      <p className="px-2.5 py-1.5 text-xs font-bold text-muted">AI Image Model</p>
                       {AI_MODELS.map((m) => {
                         const configured = configuredProviders[MODEL_PROVIDER[m.id]] ?? true;
                         return (
@@ -3523,7 +3517,7 @@ export function SlideshowStudio({
                               <span className="block truncate text-xs text-muted">{m.desc}</span>
                             </span>
                             {!configured && (
-                              <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-700">
+                              <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                                 Key needed
                               </span>
                             )}
@@ -3605,7 +3599,7 @@ export function SlideshowStudio({
                         className={`flex items-stretch overflow-visible rounded-lg border text-xs font-bold transition-colors ${
                           isActive
                             ? "border-primary bg-primary-soft/50 text-primary-deep"
-                            : "border-line bg-white text-muted hover:text-ink"
+                            : "border-line bg-surface text-muted hover:text-ink"
                         }`}
                       >
                         <button
@@ -3624,7 +3618,7 @@ export function SlideshowStudio({
                               <span
                                 className={`flex h-full items-center gap-1 border-l px-2 py-1.5 ${
                                   isActive ? "border-primary/30 text-primary-deep/80" : "border-line text-muted/80"
-                                } ${open ? "bg-white/60" : ""}`}
+                                } ${open ? "bg-surface/60" : ""}`}
                               >
                                 {activeFormat.aspect.name}
                                 <Icon name="chevronDown" size={12} />
@@ -3633,7 +3627,7 @@ export function SlideshowStudio({
                           >
                             {(close) => (
                               <>
-                                <p className="px-2.5 py-1.5 text-xs font-bold uppercase tracking-wide text-muted">
+                                <p className="px-2.5 py-1.5 text-xs font-bold text-muted">
                                   Photo format
                                 </p>
                                 {formatOptions.map((option) => (
@@ -3706,7 +3700,7 @@ export function SlideshowStudio({
                   />
                 ))}
               </div>
-              {slideUploadError && <p className="mt-2 text-xs font-semibold text-red-600">{slideUploadError}</p>}
+              {slideUploadError && <p className="mt-2 text-xs font-semibold text-red-300">{slideUploadError}</p>}
               {showSlideText && (
                 <p className="mt-2 text-xs text-muted">
                   Add text with +, double-click a text to edit it, drag to move, and drag the dot to resize. Click a text to
@@ -3742,7 +3736,7 @@ export function SlideshowStudio({
                   <button
                     type="button"
                     onClick={resetSelectedLayer}
-                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-bold text-muted transition-colors hover:border-primary/50 hover:text-primary-deep"
+                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-muted transition-colors hover:border-primary/50 hover:text-primary-deep"
                   >
                     Reset all
                   </button>
@@ -3760,7 +3754,7 @@ export function SlideshowStudio({
                     className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-5 rounded-xl border border-line bg-page/50 p-4"
                   >
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Font</p>
+                      <p className="mb-2 text-xs font-bold text-muted">Font</p>
                       <div className="flex flex-wrap gap-1">
                         {FONTS.map((f) => (
                           <button
@@ -3770,7 +3764,7 @@ export function SlideshowStudio({
                             style={{ fontFamily: f.stack }}
                             className={`rounded-lg px-2.5 py-1.5 text-sm font-bold transition-colors ${
                               selectedLayerData.font === f.id
-                                ? "border border-primary bg-white text-primary-deep"
+                                ? "border border-primary bg-surface text-primary-deep"
                                 : "border border-transparent text-muted hover:text-ink"
                             }`}
                           >
@@ -3781,7 +3775,7 @@ export function SlideshowStudio({
                     </div>
 
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Font Size</p>
+                      <p className="mb-2 text-xs font-bold text-muted">Font Size</p>
                       <div className="flex flex-wrap gap-1">
                         {TEXT_SIZE_PRESETS.map((size) => (
                           <button
@@ -3790,7 +3784,7 @@ export function SlideshowStudio({
                             onClick={() => patchSelectedLayer({ scale: size.scale })}
                             className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
                               selectedLayerData.scale === size.scale
-                                ? "border border-primary bg-white text-primary-deep"
+                                ? "border border-primary bg-surface text-primary-deep"
                                 : "border border-transparent text-muted hover:text-ink"
                             }`}
                           >
@@ -3810,7 +3804,7 @@ export function SlideshowStudio({
                       />
                       <label className="mt-2 flex items-center gap-2 text-xs font-semibold text-muted">
                         Size
-                        <span className="flex items-center rounded-lg border border-line bg-white px-2 py-1">
+                        <span className="flex items-center rounded-lg border border-line bg-surface px-2 py-1">
                           <input
                             type="number"
                             min={TEXT_SCALE_MIN}
@@ -3831,7 +3825,7 @@ export function SlideshowStudio({
                     </div>
 
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Style</p>
+                      <p className="mb-2 text-xs font-bold text-muted">Style</p>
                       <div className="grid grid-cols-3 gap-1.5">
                         {TEXT_STYLES.map((style) => (
                           <button
@@ -3863,8 +3857,8 @@ export function SlideshowStudio({
                     </div>
 
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Font Color</p>
-                      <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-white px-2 py-1">
+                      <p className="mb-2 text-xs font-bold text-muted">Font Color</p>
+                      <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1">
                         <input
                           type="color"
                           value={selectedLayerData.color || DEFAULT_TEXT_LAYER_SETTINGS.color}
@@ -3884,14 +3878,14 @@ export function SlideshowStudio({
                     </div>
 
                     <div className="min-w-0">
-                      <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Text Background</p>
+                      <p className="mb-2 text-xs font-bold text-muted">Text Background</p>
                       <div className="flex flex-wrap items-center gap-1">
                         <button
                           type="button"
                           onClick={() => patchSelectedLayer({ bgEnabled: false })}
                           className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
                             !selectedLayerData.bgEnabled
-                              ? "border border-primary bg-white text-primary-deep"
+                              ? "border border-primary bg-surface text-primary-deep"
                               : "border border-transparent text-muted hover:text-ink"
                           }`}
                         >
@@ -3908,14 +3902,14 @@ export function SlideshowStudio({
                           }
                           className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
                             selectedLayerData.bgEnabled
-                              ? "border border-primary bg-white text-primary-deep"
+                              ? "border border-primary bg-surface text-primary-deep"
                               : "border border-transparent text-muted hover:text-ink"
                           }`}
                         >
                           Color
                         </button>
                         {selectedLayerData.bgEnabled && (
-                          <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-white px-2 py-1">
+                          <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1">
                             <input
                               type="color"
                               value={selectedLayerData.bgColor}
@@ -3947,7 +3941,7 @@ export function SlideshowStudio({
                             aria-label="Background opacity"
                             className="min-w-24 flex-1 cursor-pointer accent-primary"
                           />
-                          <span className="flex shrink-0 items-center rounded-lg border border-line bg-white px-2 py-1">
+                          <span className="flex shrink-0 items-center rounded-lg border border-line bg-surface px-2 py-1">
                             <input
                               type="number"
                               min={0}
@@ -3988,7 +3982,7 @@ export function SlideshowStudio({
                         type="button"
                         onClick={() => setCaptionLength(id)}
                         className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
-                          captionLength === id ? "bg-white text-primary-deep shadow-sm" : "text-muted hover:text-ink"
+                          captionLength === id ? "bg-surface text-primary-deep shadow-sm" : "text-muted hover:text-ink"
                         }`}
                         title={`AI Auto-fill writes a ${label.toLowerCase()} caption`}
                       >
@@ -4013,13 +4007,13 @@ export function SlideshowStudio({
                           <label className="flex items-center gap-1.5 text-sm font-bold text-ink">
                             <PlatformIcon id={id} size={14} /> {platformOf(id)?.name ?? id}
                           </label>
-                          <span className={`text-xs font-semibold ${value.length >= max ? "text-red-600" : "text-muted"}`}>
+                          <span className={`text-xs font-semibold ${value.length >= max ? "text-red-300" : "text-muted"}`}>
                             {value.length}/{max}
                           </span>
                         </div>
-                        <div className="mt-1 overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+                        <div className="mt-1 overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                           <textarea
-                            className="h-20 w-full resize-y border-0 bg-white px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:ring-0"
+                            className="h-20 w-full resize-y border-0 bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:ring-0"
                             maxLength={max}
                             value={value}
                             onChange={(e) => {
@@ -4034,7 +4028,7 @@ export function SlideshowStudio({
                             }}
                             placeholder={`Description for ${platformOf(id)?.name ?? id}…`}
                           />
-                          <div className="flex flex-wrap items-center gap-2 border-t border-line bg-white px-3 py-2">
+                          <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface px-3 py-2">
                             <CaptionCopyButton value={value} compact />
                             <button
                               type="button"
@@ -4080,10 +4074,10 @@ export function SlideshowStudio({
                               <p
                                 className={`text-xs font-bold ${
                                   tone.level === "high"
-                                    ? "text-red-600"
+                                    ? "text-red-300"
                                     : tone.level === "some"
-                                      ? "text-amber-700"
-                                      : "text-emerald-700"
+                                      ? "text-amber-300"
+                                      : "text-emerald-300"
                                 }`}
                               >
                                 {tone.level === "high"
@@ -4101,10 +4095,10 @@ export function SlideshowStudio({
                           )}
                         </div>
                         {captionError[id] && (
-                          <p className="mt-1 text-xs font-semibold text-red-600">{captionError[id]}</p>
+                          <p className="mt-1 text-xs font-semibold text-red-300">{captionError[id]}</p>
                         )}
                         {improveError[id] && (
-                          <p className="mt-1 text-xs font-semibold text-red-600">{improveError[id]}</p>
+                          <p className="mt-1 text-xs font-semibold text-red-300">{improveError[id]}</p>
                         )}
                       </div>
                     );
@@ -4152,7 +4146,7 @@ export function SlideshowStudio({
                 />
               ))}
             </div>
-            {slideUploadError && <p className="mt-2 text-xs font-semibold text-red-600">{slideUploadError}</p>}
+            {slideUploadError && <p className="mt-2 text-xs font-semibold text-red-300">{slideUploadError}</p>}
           </div>
         )}
 
@@ -4174,13 +4168,13 @@ export function SlideshowStudio({
                 {/* Campaign + schedule header */}
                 <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-black uppercase tracking-[0.12em] text-muted">Campaign</p>
+                    <p className="text-xs font-bold text-muted">Campaign</p>
                     <h3 className="text-xl font-black text-ink">{campaignName || "Untitled campaign"}</h3>
                   </div>
                   <div className="flex items-center gap-2 rounded-xl border border-line bg-page/60 px-3 py-2">
                     <Icon name="calendar" size={16} className="text-primary-deep" />
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.12em] text-muted">Scheduled</p>
+                      <p className="text-[10px] font-bold text-muted">Scheduled</p>
                       <p className="text-sm font-bold text-ink">{publishedLabel}</p>
                     </div>
                   </div>
@@ -4193,7 +4187,7 @@ export function SlideshowStudio({
                     `${slideCount} slides`,
                     selectedCategory.name,
                   ].map((fact) => (
-                    <span key={fact} className="rounded-full border border-line bg-white px-3 py-1">
+                    <span key={fact} className="rounded-full border border-line bg-surface px-3 py-1">
                       {fact}
                     </span>
                   ))}
@@ -4221,7 +4215,7 @@ export function SlideshowStudio({
                             className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-bold transition-colors ${
                               isActive
                                 ? "border-primary bg-primary-soft/50 text-primary-deep"
-                                : "border-line bg-white text-muted hover:text-ink"
+                                : "border-line bg-surface text-muted hover:text-ink"
                             }`}
                           >
                             <PlatformIcon id={pid} size={16} />
@@ -4235,7 +4229,7 @@ export function SlideshowStudio({
                     </div>
 
                     {/* Post preview */}
-                    <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+                    <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
                       {/* Account + time header */}
                       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
                         <div className="flex items-center gap-2.5">
@@ -4295,7 +4289,7 @@ export function SlideshowStudio({
                               disabled={downloadingSlide !== null}
                               title={`Download slide ${i + 1} (${activeAspectInfo.name}, ${activeAspectInfo.px})`}
                               aria-label={`Download slide ${i + 1}`}
-                              className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-md bg-ink/70 text-white transition-colors hover:bg-ink/90 disabled:opacity-50"
+                              className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-md bg-black/70 text-white transition-colors hover:bg-black/90 disabled:opacity-50"
                             >
                               {downloadingSlide === i ? (
                                 <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-transparent" />
@@ -4310,12 +4304,12 @@ export function SlideshowStudio({
                       {/* Caption for this platform */}
                       <div className="border-t border-line px-4 py-3">
                         <div className="flex items-center justify-between">
-                          <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.1em] text-muted">
+                          <p className="flex items-center gap-1.5 text-xs font-bold text-muted">
                             <Icon name="type" size={12} /> Caption
                           </p>
                           <span
                             className={`text-xs font-semibold ${
-                              activeCaption.length > activeMax ? "text-red-600" : "text-muted"
+                              activeCaption.length > activeMax ? "text-red-300" : "text-muted"
                             }`}
                           >
                             {activeCaption.length}/{activeMax}
@@ -4334,7 +4328,7 @@ export function SlideshowStudio({
                 )}
 
                 {/* Collapsible post details */}
-                <details className="group mt-4 rounded-xl border border-line bg-white">
+                <details className="group mt-4 rounded-xl border border-line bg-surface">
                   <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-bold text-ink">
                     <span className="flex items-center gap-1.5">
                       <Icon name="type" size={14} /> Post details
@@ -4351,13 +4345,13 @@ export function SlideshowStudio({
                       ["AI model", selectedModel.name],
                     ].map(([label, value]) => (
                       <div key={label} className="rounded-xl border border-line bg-page/60 p-3">
-                        <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted">{label}</p>
+                        <p className="text-[11px] font-bold text-muted">{label}</p>
                         <p className="mt-0.5 text-sm font-bold text-ink">{value}</p>
                       </div>
                     ))}
                   </div>
                   <div className="border-t border-line px-4 py-3">
-                    <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted">Context</p>
+                    <p className="text-[11px] font-bold text-muted">Context</p>
                     <p className="mt-1 whitespace-pre-wrap text-sm text-ink">{context}</p>
                   </div>
                 </details>
@@ -4367,7 +4361,7 @@ export function SlideshowStudio({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteDraft(true)}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 transition-colors hover:text-red-700"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-300 transition-colors hover:text-red-300"
                     >
                       <Icon name="trash" size={14} />
                       Delete draft
@@ -4379,7 +4373,7 @@ export function SlideshowStudio({
           })()}
 
         {finishError && (
-          <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{finishError}</p>
+          <p className="mt-4 rounded-lg bg-red-400/10 px-3 py-2 text-sm font-semibold text-red-300">{finishError}</p>
         )}
 
         <div className="mt-8 flex items-center justify-between border-t border-line pt-5" data-edit-guard-exempt>
@@ -4428,8 +4422,8 @@ export function SlideshowStudio({
       {draftStatusPill && <div className="mt-4 flex justify-center">{draftStatusPill}</div>}
 
       {pendingUploadScope && (
-        <div className="fixed inset-0 z-[140] flex items-center justify-center bg-ink/55 p-4" role="dialog" aria-modal="true" aria-label="Choose image scope">
-          <div className="card w-full max-w-md p-5 shadow-[0_24px_60px_rgba(6,63,59,0.26)]">
+        <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-label="Choose image scope">
+          <div className="card w-full max-w-md p-5 shadow-[0_24px_60px_rgba(0,0,0,0.57)]">
             <p className="text-lg font-extrabold text-ink">Where should this image appear?</p>
             <p className="mt-1.5 text-sm text-muted">
               Choose the scope first. You’ll set the crop for each selected platform right after this.
