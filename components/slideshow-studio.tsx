@@ -325,7 +325,7 @@ const QUICK_TEMPLATES: QuickTemplate[] = [
   { id: "recipe", title: "Step-by-Step Recipe", desc: "A cookbook-style tutorial people save.", category: "tutorial", slides: 5, emoji: "🍳", tone: "from-orange-400/15 via-surface to-primary-soft" },
   { id: "launch", title: "Product Launch", desc: "Announce a drop with a clear call to action.", category: "promo", slides: 4, emoji: "🚀", tone: "from-violet-400/15 via-surface to-primary-soft" },
   { id: "case-study", title: "Case Study Breakdown", desc: "Show the result, then how you got there.", category: "case_study", slides: 6, emoji: "📈", tone: "from-emerald-400/15 via-surface to-primary-soft" },
-  { id: "habits", title: "Daily Habits", desc: "Small habits, one per slide.", category: "educational", slides: 7, emoji: "🌱", tone: "from-lime-400/15 via-surface to-primary-soft" },
+  { id: "habits", title: "Daily Habits", desc: "Small habits, one per slide.", category: "educational", slides: 7, emoji: "🌱", tone: "from-emerald-400/15 via-surface to-primary-soft" },
   { id: "budget-travel", title: "Travel on a Budget", desc: "Destination tips that feel aspirational.", category: "listicle", slides: 5, emoji: "🌍", tone: "from-cyan-400/15 via-surface to-primary-soft" },
 ];
 
@@ -377,7 +377,7 @@ function Popover({
           // z-50: must clear the slide grid's own absolutely-positioned buttons
           // (z-30) — same z-index would fall back to DOM order, and this
           // popover's trigger sits above the grid in markup, so it'd lose.
-          className={`absolute z-50 ${width} overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.35)] ${
+          className={`absolute z-50 ${width} overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.14)] ${
             up ? "bottom-[calc(100%+0.5rem)]" : "top-[calc(100%+0.5rem)]"
           } ${align === "right" ? "right-0" : "left-0"}`}
         >
@@ -589,7 +589,7 @@ function AspectLegendPopover() {
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: pos.top, left: pos.left }}
-            className="z-40 w-[20rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+            className="z-40 w-[20rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(0,0,0,0.14)]"
           >
             <p className="px-1.5 py-1 text-xs font-bold text-muted">Recommended photo format by placement</p>
             {PHOTO_PRESETS.map((preset) => (
@@ -696,7 +696,7 @@ function SlideSourceControl({
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: pos.top, left: pos.left }}
-            className="z-40 w-64 overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+            className="z-40 w-64 overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.14)]"
           >
             {SLIDE_SOURCES.map((s) => (
               <MenuRow
@@ -962,12 +962,14 @@ function LayeredSlideFrame({
           style={{ objectPosition: `${(uploadedImage.crop?.x ?? DEFAULT_CROP.x) * 100}% ${(uploadedImage.crop?.y ?? DEFAULT_CROP.y) * 100}%` }}
         />
       ) : (
-        // Empty slot: a mid green, so both the white and the "Dark" text styles
-        // stay readable on it before a photo is added.
+        // Empty slot; drawSlidePlaceholder paints the same thing on export.
         <div className="flex h-full flex-col items-center justify-center gap-2 p-4">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#3d925b] to-[#2f7a4a]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#f5f5f3] via-[#ffffff] to-[#ffe6ef]" />
           <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-surface/80 text-primary shadow-sm ring-1 ring-primary/10">
             <Icon name="image" size={18} />
+          </span>
+          <span className="relative z-10 text-[10px] font-bold text-primary-deep/40">
+            Post Train
           </span>
         </div>
       )}
@@ -1054,7 +1056,7 @@ function ImageCropModal({
   if (!mounted) return null;
   return createPortal(
     <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-label="Reposition image crop">
-      <div className="card w-full max-w-2xl p-5 shadow-[0_24px_60px_rgba(0,0,0,0.57)]">
+      <div className="card w-full max-w-2xl p-5 shadow-[0_24px_60px_rgba(0,0,0,0.23)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-lg font-extrabold text-ink">Reposition crop</p>
@@ -1181,7 +1183,7 @@ function SlideExpandModal({
             onDeleteLayer(id);
             setSelectedId(null);
           }}
-          className="shadow-[0_30px_90px_rgba(0,0,0,0.5)]"
+          className="shadow-[0_30px_90px_rgba(0,0,0,0.2)]"
         />
         <div className="flex w-full items-center justify-between gap-2">
           <button
@@ -1377,15 +1379,15 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 // wordmark, instead of the old dark rotated "POST TRAIN" fill.
 function drawSlidePlaceholder(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const g = ctx.createLinearGradient(0, 0, w, h);
-  g.addColorStop(0, "#e7f6f4"); // primary-soft
+  g.addColorStop(0, "#f5f5f3");
   g.addColorStop(0.55, "#ffffff");
-  g.addColorStop(1, "#dcefe9");
+  g.addColorStop(1, "#ffe6ef");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 
   const glow = ctx.createRadialGradient(w * 0.25, h * 0.18, 0, w * 0.25, h * 0.18, w * 0.55);
-  glow.addColorStop(0, "rgba(82,227,106,0.12)");
-  glow.addColorStop(1, "rgba(82,227,106,0)");
+  glow.addColorStop(0, "rgba(224,36,107,0.12)");
+  glow.addColorStop(1, "rgba(224,36,107,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
 
@@ -1398,7 +1400,7 @@ function drawSlidePlaceholder(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.fillStyle = "rgba(255,255,255,0.8)";
   ctx.fill();
   ctx.lineWidth = Math.max(1, w * 0.0015);
-  ctx.strokeStyle = "rgba(82,227,106,0.12)";
+  ctx.strokeStyle = "rgba(224,36,107,0.12)";
   ctx.stroke();
 
   const iconPath = new Path2D(
@@ -1407,7 +1409,7 @@ function drawSlidePlaceholder(ctx: CanvasRenderingContext2D, w: number, h: numbe
   const scale = (iconSize * 0.6) / 24;
   ctx.translate(cx - 12 * scale, cy - 12 * scale);
   ctx.scale(scale, scale);
-  ctx.strokeStyle = "#0e8177"; // primary
+  ctx.strokeStyle = "#b81558"; // primary-deep
   ctx.globalAlpha = 0.55;
   ctx.lineWidth = 1.8 / scale;
   ctx.lineJoin = "round";
@@ -1415,7 +1417,7 @@ function drawSlidePlaceholder(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.stroke(iconPath);
   ctx.restore();
 
-  ctx.fillStyle = "rgba(10,95,89,0.4)"; // primary-deep
+  ctx.fillStyle = "rgba(184,21,88,0.4)"; // primary-deep
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `900 ${w * 0.028}px -apple-system, 'Segoe UI', Roboto, sans-serif`;
@@ -1537,7 +1539,7 @@ function ModeCard({
     <button
       type="button"
       onClick={onClick}
-      className="group relative flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_18px_40px_rgba(0,0,0,0.31)]"
+      className="group relative flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_18px_40px_rgba(0,0,0,0.12)]"
     >
       {badge && (
         <span className="absolute right-4 top-4 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-black uppercase tracking-wide text-primary-deep">
@@ -1643,7 +1645,7 @@ function ConfirmDialog({
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-[0_30px_90px_rgba(0,0,0,0.35)]">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-[0_30px_90px_rgba(0,0,0,0.14)]">
         <h2 className="text-lg font-black text-ink">{title}</h2>
         <p className="mt-2 text-sm text-muted">{message}</p>
         <div className="mt-5 flex justify-end gap-2">
@@ -1877,7 +1879,7 @@ function CopySlideshowModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_90px_rgba(0,0,0,0.35)]">
+      <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_90px_rgba(0,0,0,0.14)]">
         <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-contrast">
@@ -4423,7 +4425,7 @@ export function SlideshowStudio({
 
       {pendingUploadScope && (
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-label="Choose image scope">
-          <div className="card w-full max-w-md p-5 shadow-[0_24px_60px_rgba(0,0,0,0.57)]">
+          <div className="card w-full max-w-md p-5 shadow-[0_24px_60px_rgba(0,0,0,0.23)]">
             <p className="text-lg font-extrabold text-ink">Where should this image appear?</p>
             <p className="mt-1.5 text-sm text-muted">
               Choose the scope first. You’ll set the crop for each selected platform right after this.

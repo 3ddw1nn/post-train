@@ -529,7 +529,7 @@ function TrendMosaicCard({
         <button
           type="button"
           onClick={() => onOpen(item)}
-          className={`group flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-[0_7px_14px_rgba(0,0,0,0.31)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_22px_rgba(0,0,0,0.48)] ${
+          className={`group flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-[0_7px_14px_rgba(0,0,0,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_22px_rgba(0,0,0,0.19)] ${
             isMosaic ? "h-full" : ""
           }`}
         >
@@ -572,7 +572,7 @@ function TrendMosaicCard({
       <button
         type="button"
         onClick={() => onOpen(item)}
-        className={`group w-full overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-[0_7px_14px_rgba(0,0,0,0.31)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_22px_rgba(0,0,0,0.48)] ${
+        className={`group w-full overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-[0_7px_14px_rgba(0,0,0,0.12)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_22px_rgba(0,0,0,0.19)] ${
           isMosaic ? "flex h-full flex-col" : "block"
         }`}
       >
@@ -616,7 +616,7 @@ function SavedCard({ item, onOpen }: { item: TrendItem; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="group w-40 shrink-0 overflow-hidden rounded-xl border-2 border-primary/25 bg-surface text-left shadow-[0_2px_8px_rgba(0,0,0,0.13)] transition hover:border-primary hover:shadow-[0_6px_16px_rgba(0,0,0,0.31)]"
+      className="group w-40 shrink-0 overflow-hidden rounded-xl border-2 border-primary/25 bg-surface text-left shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition hover:border-primary hover:shadow-[0_6px_16px_rgba(0,0,0,0.12)]"
     >
       <div className="relative aspect-square overflow-hidden bg-page">
         {item.thumbnail && !imgFailed ? (
@@ -962,7 +962,7 @@ function TrendDetail({
                 onClick={() => onSelect(item)}
                 className={`w-[calc(50%-0.375rem)] overflow-hidden rounded-xl border bg-surface text-left transition ${
                   item.id === selected.id
-                    ? "border-primary shadow-[0_0_0_2px_rgba(24,177,136,0.18)]"
+                    ? "border-primary shadow-[0_0_0_2px_rgba(224,36,107,0.2)]"
                     : "border-line hover:border-primary"
                 }`}
               >
@@ -1256,7 +1256,7 @@ function FilterPanel({
   if (!open) return null;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_10px_24px_rgba(0,0,0,0.22)]">
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_10px_24px_rgba(0,0,0,0.09)]">
       <div className="flex items-center justify-between">
         <p className="text-xs font-bold text-muted">Refine</p>
         <button type="button" onClick={onReset} className="text-sm font-bold text-primary-deep hover:underline">
@@ -1891,7 +1891,7 @@ export function TrendFinder() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_8px_18px_rgba(0,0,0,0.18)]">
+      <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_8px_18px_rgba(0,0,0,0.07)]">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <div className="relative flex-1">
             <Icon
@@ -2109,7 +2109,7 @@ export function TrendFinder() {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="fixed left-1/2 top-20 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 font-bold text-ink shadow-[0_8px_24px_rgba(0,0,0,0.4)] transition hover:shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
+            className="fixed left-1/2 top-20 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 font-bold text-ink shadow-[0_8px_24px_rgba(0,0,0,0.16)] transition hover:shadow-[0_12px_32px_rgba(0,0,0,0.2)]"
             aria-label="Back to top"
           >
             <Icon name="chevronUp" size={16} />

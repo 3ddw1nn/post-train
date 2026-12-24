@@ -42,11 +42,8 @@ function featureTip(feature: string): string | null {
 }
 
 export function PlanPicker({
-  mode,
   currentPlan,
 }: {
-  /** checkout → /checkout links (in-app); marketing → /create-account */
-  mode: "checkout" | "marketing";
   currentPlan?: string;
 }) {
   const [interval, setInterval] = useState<"month" | "year">("year");
@@ -82,10 +79,7 @@ export function PlanPicker({
           const savings = plan.monthly * 12 - plan.yearly;
           const featured = key === "creator";
           const isCurrent = currentPlan === key;
-          const href =
-            mode === "marketing"
-              ? "/create-account"
-              : `/checkout?plan=${key}&interval=${interval}`;
+          const href = `/checkout?plan=${key}&interval=${interval}`;
           return (
             <div
               key={key}

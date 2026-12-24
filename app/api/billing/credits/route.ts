@@ -1,7 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { getSubscription, createCreditPackCheckout, createCustomCreditCheckout } from "@/lib/billing";
 import { CREDIT_MIN_DOLLARS, CREDIT_MAX_DOLLARS } from "@/lib/billing-data";
-import { entitled } from "@/lib/entitlements";
+import { entitled, isBetaTester } from "@/lib/entitlements";
 import { DomainError } from "@/lib/posts";
 import { jsonError } from "@/lib/api-auth";
 
@@ -14,7 +14,9 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     // Credits only top up a plan's allowance — without a subscription there's
     // nothing to top up, and buying them would strand the purchase.
-    if (!entitled(await getSubscription(user.id))) {
+    const sub = await getSubscription(user.id);
+    if (isBetaTester(sub)) throw new DomainError(400, "Beta testers don't pay. Your AI credits refill on the 1st.");
+    if (!entitled(sub)) {
       throw new DomainError(400, "Credit top-ups require an active subscription.", "paywall");
     }
     const origin = new URL(req.url).origin;

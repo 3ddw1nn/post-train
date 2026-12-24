@@ -70,7 +70,7 @@ export function MediaFilterBar({
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       {hasType && (
         <div
-          className="flex items-center gap-1 rounded-lg border border-line bg-surface p-1"
+          className="flex items-center gap-1 rounded-full border border-line bg-surface p-1"
           role="tablist"
           aria-label="Media type"
         >
@@ -81,9 +81,9 @@ export function MediaFilterBar({
               role="tab"
               aria-selected={filter.type === t.key}
               onClick={() => onChange({ ...filter, type: t.key })}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors ${
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
                 filter.type === t.key
-                  ? "bg-primary-soft text-primary-deep"
+                  ? "bg-ink text-page"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -95,7 +95,7 @@ export function MediaFilterBar({
       )}
 
       {hasPlatform && (
-        <label className="flex items-center gap-1.5 rounded-lg border border-line bg-surface py-1 pl-2.5 pr-1 text-xs font-bold text-muted">
+        <label className="flex items-center gap-1.5 rounded-full border border-line bg-surface py-1.5 pl-3.5 pr-2.5 text-xs font-bold text-muted">
           {filter.platform ? (
             <PlatformIcon id={filter.platform} size={14} />
           ) : (
@@ -118,7 +118,7 @@ export function MediaFilterBar({
       )}
 
       {hasTemplate && (
-        <label className="flex items-center gap-1.5 rounded-lg border border-line bg-surface py-1 pl-2.5 pr-1 text-xs font-bold text-muted">
+        <label className="flex items-center gap-1.5 rounded-full border border-line bg-surface py-1.5 pl-3.5 pr-2.5 text-xs font-bold text-muted">
           <Icon name="wand" size={13} />
           <span className="sr-only">Filter by studio</span>
           <select

@@ -8,8 +8,9 @@ import { AccountAvatar } from "./platform-icon";
 import { Icon } from "./icons";
 import { PostActions } from "./post-actions";
 import { PostsListShell } from "./posts-list-shell";
+import { PostArt } from "./post-art";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 12;
 
 const EMPTY: Record<string, { title: string; subtitle: React.ReactNode }> = {
   all: { title: "No posts", subtitle: "Get started by creating a post" },
@@ -108,20 +109,13 @@ export async function PostsListPage({
     <PostsListShell>
       <TimeBucketTabs buckets={timeBuckets} active={query.period} filter={filter} query={query} />
       {groups.map((group) => (
-        <section key={group.key} className="flex flex-col gap-3">
-          <h2 className="px-1 text-lg font-bold">
-            {group.label}
-          </h2>
-          {group.items.map(({ post, dests, results, thumb }) => (
-            <PostRowCard
-              key={post.id}
-              post={post}
-              dests={dests}
-              results={results}
-              thumb={thumb}
-              user={user}
-            />
-          ))}
+        <section key={group.key}>
+          <h2 className="text-lg font-bold">{group.label}</h2>
+          <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 xl:grid-cols-4">
+            {group.items.map(({ post, dests, results, thumb }, i) => (
+              <PostCard key={post.id} post={post} dests={dests} results={results} thumb={thumb} user={user} tone={i} />
+            ))}
+          </div>
         </section>
       ))}
       <PostsPagination page={page} pageCount={pageCount} total={searched.posts.length} filter={filter} query={query} />
@@ -284,15 +278,16 @@ function TimeBucketTabs({
 }) {
   if (buckets.length <= 1) return null;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex gap-4 overflow-x-auto text-sm">
       {buckets.map((bucket) => (
         <Link
           key={bucket.key}
           href={postsHref(filter, query, { period: bucket.key, page: 1 })}
-          className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
+          aria-current={(active || "all") === bucket.key || undefined}
+          className={`whitespace-nowrap py-1 font-semibold transition-colors ${
             (active || "all") === bucket.key
-              ? "border-primary bg-primary-soft text-primary-deep"
-              : "border-line bg-surface text-muted hover:text-ink"
+              ? "text-ink underline decoration-2 underline-offset-8"
+              : "text-muted hover:text-ink"
           }`}
         >
           {bucket.label}
@@ -317,7 +312,7 @@ function PostsPagination({
 }) {
   if (pageCount <= 1) return null;
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm font-semibold text-muted">
         Page {page} of {pageCount} · {total} posts
       </p>
@@ -354,133 +349,94 @@ function PostsPagination({
   );
 }
 
-function PostRowCard({
+/** A post the way followers see it: the picture first, details under it. */
+function PostCard({
   post,
   dests,
   results,
   thumb,
   user,
+  tone,
 }: {
   post: PostRow;
   dests: DestRow[];
   results: ResultRow[];
   thumb: { id: string; kind: string } | null;
   user: User;
+  tone: number;
 }) {
-  const editable = ["draft", "scheduled"].includes(post.status);
   const when = post.posted_at ?? post.scheduled_at;
-  const dateLabel = when
-    ? formatInTz(when, user.timezone, { month: "short", day: "numeric" })
-    : null;
-  const timeLabel = when
-    ? formatInTz(when, user.timezone, {
+  const whenLabel = when
+    ? `${formatInTz(when, user.timezone, { month: "short", day: "numeric" })}, ${formatInTz(when, user.timezone, {
         hour: user.pref_24h_time ? "2-digit" : "numeric",
         minute: "2-digit",
         hour12: !user.pref_24h_time,
-      })
-    : null;
-
-  const resultSummary =
-    results.length > 0
-      ? `${results.filter((r) => r.success).length}/${results.length} platforms published`
-      : post.status === "scheduled"
-        ? "Scheduled for publishing"
-        : post.is_draft
-          ? "Caption saved, no publish time yet"
-          : "";
+      })}`
+    : "No time set";
+  const hasArt = thumb?.kind === "image" || thumb?.kind === "video";
+  const worked = results.filter((r) => r.success).length;
 
   return (
-    <div className="card overflow-visible p-4">
-      <div className="flex items-center gap-4">
-        {thumb ? (
-          thumb.kind === "video" ? (
-            <video src={`/api/media-file/${thumb.id}`} className="h-20 w-[60px] shrink-0 rounded-xl object-cover" muted />
-          ) : thumb.kind === "pdf" ? (
-            <span className="flex h-20 w-[60px] shrink-0 items-center justify-center rounded-xl bg-page text-muted">
-              <Icon name="file" size={18} />
-            </span>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={`/api/media-file/${thumb.id}`}
-              alt=""
-              className="h-20 w-[60px] shrink-0 rounded-xl object-cover"
-            />
-          )
-        ) : (
-          <span className="flex h-20 w-[60px] shrink-0 items-center justify-center rounded-xl bg-page text-muted">
-            <Icon name="type" size={18} />
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 font-medium">
-            {post.caption || <span className="italic text-muted">No caption</span>}
-          </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            {dests.slice(0, 6).map((d) => (
-              <span key={d.social_account_id} title={`@${d.username} · ${platformOf(d.platform)?.name}`}>
-                <AccountAvatar
-                  username={d.username}
-                  platformId={d.platform}
-                  avatarUrl={d.avatar_url}
-                  size={24}
-                />
-              </span>
-            ))}
-            {dests.length > 6 && (
-              <span className="text-xs text-muted">+{dests.length - 6} more</span>
-            )}
-            {resultSummary && <span className="text-xs text-muted">{resultSummary}</span>}
-            {when && (
-              <span className="flex items-center gap-1 text-xs text-muted lg:hidden">
-                <Icon name={post.posted_at ? "send" : "clock"} size={12} /> {dateLabel},{" "}
-                {timeLabel}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
+    <article className="min-w-0">
+      <Link
+        href={`/dashboard/create/${post.id}`}
+        aria-label={`Open post: ${post.caption || "no caption"}`}
+        className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-page"
+      >
+        <PostArt thumb={thumb} caption={post.caption} tone={tone} />
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-white">
           <StatusPill status={post.is_draft ? "draft" : post.status} />
-          {when && (
-            <span className="hidden items-center gap-1 text-xs text-muted lg:flex">
-              <Icon name={post.posted_at ? "send" : "clock"} size={12} /> {dateLabel}, {timeLabel}
-            </span>
-          )}
-        </div>
-        <PostActions postId={post.id} caption={post.caption} editable={editable} />
+        </span>
+        <span className="pointer-events-none absolute inset-0 rounded-2xl ring-inset ring-ink/60 transition-shadow group-hover:ring-2" />
+      </Link>
+
+      <div className="mt-2.5 flex items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-sm font-bold tabular-nums">{whenLabel}</p>
+        <PostActions postId={post.id} caption={post.caption} editable={["draft", "scheduled"].includes(post.status)} />
       </div>
+      {hasArt && (
+        <p className="mt-0.5 line-clamp-2 text-sm text-muted">{post.caption || "No caption yet"}</p>
+      )}
+      {dests.length > 0 && (
+        <div className="mt-2 flex items-center -space-x-1.5">
+          {dests.slice(0, 6).map((d) => (
+            <span key={d.social_account_id} title={`@${d.username} · ${platformOf(d.platform)?.name}`}>
+              <AccountAvatar username={d.username} platformId={d.platform} avatarUrl={d.avatar_url} size={24} />
+            </span>
+          ))}
+          {dests.length > 6 && <span className="pl-3 text-xs text-muted">+{dests.length - 6}</span>}
+        </div>
+      )}
 
       {results.length > 0 && (
-        <details className="mt-3 border-t border-line pt-3">
-          <summary className="cursor-pointer text-xs font-bold text-muted hover:text-ink">
-            Per-platform results ({results.filter((r) => r.success).length}/{results.length}{" "}
-            succeeded)
+        <details className="mt-2 text-sm">
+          <summary
+            className={`cursor-pointer text-xs font-semibold hover:text-ink ${worked < results.length ? "text-danger" : "text-muted"}`}
+          >
+            {worked === results.length ? `Live on ${worked} ${worked === 1 ? "platform" : "platforms"}` : `${results.length - worked} of ${results.length} failed`}
           </summary>
-          <div className="mt-2 flex flex-col gap-1.5">
+          <ul className="mt-2 flex flex-col gap-2">
             {results.map((r, i) => (
-              <div key={i} className="flex items-center gap-2 text-sm">
-                <span
-                  className={`h-2 w-2 rounded-full ${r.success ? "bg-primary" : "bg-danger"}`}
-                />
+              <li key={i} className="flex flex-wrap items-center gap-x-2 text-xs">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${r.success ? "bg-emerald-500" : "bg-danger"}`} />
                 <span className="font-semibold">{platformOf(r.platform)?.name}</span>
-                <span className="text-muted">@{r.username}</span>
                 {r.success && r.share_url ? (
                   <a
                     href={r.share_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="ml-auto flex items-center gap-1 text-xs font-semibold text-primary-deep hover:underline"
+                    className="ml-auto flex items-center gap-1 font-semibold text-primary-deep hover:underline"
                   >
-                    View post <Icon name="external" size={11} />
+                    View <Icon name="external" size={11} />
                   </a>
                 ) : (
-                  <span className="ml-auto text-xs text-danger">{r.error_message}</span>
+                  <span className="w-full pl-4 text-danger">{r.error_message}</span>
                 )}
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </details>
       )}
-    </div>
+    </article>
   );
 }

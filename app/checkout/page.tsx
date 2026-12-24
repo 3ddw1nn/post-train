@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { PLANS, type PaidPlan } from "@/lib/billing-data";
 import { getSubscription, createCheckoutSession } from "@/lib/billing";
-import { entitled } from "@/lib/entitlements";
+import { entitled, isBetaTester } from "@/lib/entitlements";
 import { LogoMark } from "@/components/logo";
 import { ConfirmChangeButton } from "./confirm-button";
 
@@ -22,6 +22,7 @@ export default async function CheckoutPage({
   const p = PLANS[plan];
   const amount = interval === "year" ? p.yearly : p.monthly;
   const sub = await getSubscription(user.id);
+  if (isBetaTester(sub)) redirect("/dashboard/settings/billing");
   const live = entitled(sub);
 
   // New subscribers go straight to Stripe's hosted Checkout — no in-app card form needed.

@@ -467,119 +467,43 @@ export function BatchScheduler({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-3xl font-bold text-ink">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-contrast">
-              <Icon name="stack" size={18} />
-            </span>
-            Batch Scheduler
-          </h1>
-          <p className="mt-1.5 max-w-xl text-sm text-muted">
-            Turn a pile of finished assets into a filled calendar. Pull from your Library or
-            drop in new files, pick where they go, and schedule up to {MAX_BATCH} posts at once.
-          </p>
-        </div>
-      </div>
+      <h1 className="text-3xl font-bold">Batch Scheduler</h1>
+      <p className="mt-1 max-w-xl text-sm text-muted">
+        Drop in a pile of photos and videos and fill your calendar in one go, up to {MAX_BATCH} posts.
+      </p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* ── Content ─────────────────────────────────────────────────── */}
         <div className="min-w-0">
-          <div>
-            <p className="text-xs font-bold text-muted">Post to</p>
-            {accounts.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">
-                No accounts connected —{" "}
-                <Link href="/dashboard/connections" className="font-semibold text-primary-deep hover:underline">
-                  connect one first
-                </Link>
-                .
-              </p>
-            ) : (
-              <>
-                <div className="mt-3 flex items-center justify-between">
-                  <button
-                    type="button"
-                    className="flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink"
-                    onClick={() => setShowAccountSearch((v) => !v)}
-                  >
-                    Search &amp; Filter <Icon name="chevronDown" size={14} />
-                  </button>
-                  <label className="flex items-center gap-2 text-xs font-semibold text-muted">
-                    Remember
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={rememberAccounts}
-                      className="pt-toggle scale-90"
-                      data-on={rememberAccounts}
-                      onClick={() => setRememberAccounts((v) => !v)}
-                    >
-                      <span />
-                    </button>
-                  </label>
-                </div>
-                {showAccountSearch && (
-                  <input
-                    className="input mt-2"
-                    placeholder="Filter accounts by handle or platform…"
-                    value={accountSearch}
-                    onChange={(e) => setAccountSearch(e.target.value)}
-                  />
-                )}
-                <div className="mt-3 flex flex-wrap gap-2.5">
-                  {filteredEligible.map((a) => (
-                    <button
-                      key={a.id}
-                      type="button"
-                      title={`@${a.username} · ${platformOf(a.platform)?.name}`}
-                      onClick={() =>
-                        setSelected((s) => {
-                          const next = new Set(s);
-                          if (next.has(a.id)) next.delete(a.id);
-                          else next.add(a.id);
-                          return next;
-                        })
-                      }
-                    >
-                      <AccountAvatar
-                        username={a.username}
-                        platformId={a.platform}
-                        avatarUrl={a.avatar_url}
-                        size={40}
-                        selected={selected.has(a.id)}
-                      />
-                    </button>
-                  ))}
-                </div>
-                {kinds.length > 1 && (
-                  <p className="mt-2.5 text-xs text-muted">
-                    Showing accounts that support both images and video, since your batch mixes
-                    the two.
-                  </p>
-                )}
-                {rows.length > 0 && eligible.length === 0 && (
-                  <p className="mt-2.5 text-xs font-semibold text-danger">
-                    None of your accounts support every media type in this batch.
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-
-          <div className="mt-6 border-t border-line pt-5">
+          <section>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs font-bold text-muted">Content</p>
-              <span className="text-xs font-semibold text-muted">
-                {rows.length}/{MAX_BATCH}
+              <h2 className="text-lg font-bold">1. Add your files</h2>
+              <span className="text-sm tabular-nums text-muted">
+                {rows.length} of {MAX_BATCH}
               </span>
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (e.dataTransfer.files.length) void addFiles(e.dataTransfer.files);
+              }}
+              className={`mt-3 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed border-line ${
+                rows.length === 0 ? "flex-col justify-center px-6 py-14 text-center" : "p-4"
+              }`}
+            >
+              {rows.length === 0 && (
+                <div className="mb-3">
+                  <p className="text-lg font-bold">Drop photos and videos here</p>
+                  <p className="mt-1 text-sm text-muted">Each file becomes its own post.</p>
+                </div>
+              )}
+              <div className="flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 onClick={() => setPickerOpen((v) => !v)}
-                className={pickerOpen ? "btn-primary" : "btn-subtle"}
+                className={pickerOpen ? "btn-dark" : "btn-subtle"}
                 aria-expanded={pickerOpen}
               >
                 <Icon name="folder" size={15} /> From Library
@@ -591,6 +515,7 @@ export function BatchScheduler({
               >
                 <Icon name="upload" size={15} /> Upload files
               </button>
+              </div>
               {uploading > 0 && (
                 <span className="flex items-center gap-2 text-sm font-semibold text-primary-deep">
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -625,7 +550,7 @@ export function BatchScheduler({
                       {library?.length ? "Everything here is already in the batch." : "Your Library is empty."}
                     </p>
                     <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
-                      Finished videos and images from Content Studio show up here automatically.
+                      What you finish in Studio shows up here.
                     </p>
                     {!library?.length && (
                       <Link href="/dashboard/content-studio" className="btn-subtle mt-3">
@@ -638,7 +563,7 @@ export function BatchScheduler({
                     <p className="text-xs font-semibold text-muted">Tap to add.</p>
                     <div className="mt-2.5 flex flex-wrap items-center gap-2">
                       <div
-                        className="flex items-center gap-1 rounded-lg border border-line bg-surface p-1"
+                        className="flex items-center gap-1 rounded-full bg-page p-1"
                         role="tablist"
                         aria-label="Content source"
                       >
@@ -655,9 +580,9 @@ export function BatchScheduler({
                             role="tab"
                             aria-selected={origin === t.key}
                             onClick={() => setOrigin(t.key)}
-                            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
                               origin === t.key
-                                ? "bg-primary-soft text-primary-deep"
+                                ? "bg-ink text-page"
                                 : "text-muted hover:text-ink"
                             }`}
                           >
@@ -747,11 +672,100 @@ export function BatchScheduler({
                 )}
               </div>
             )}
+          </section>
 
+          <section className="mt-10">
+            <h2 className="text-lg font-bold">2. Pick your channels</h2>
+            {accounts.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">
+                No channels yet,{" "}
+                <Link href="/dashboard/connections" className="font-semibold text-primary-deep hover:underline">
+                  connect one first
+                </Link>
+                .
+              </p>
+            ) : (
+              <>
+                <div className="mt-3 flex items-center justify-between">
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink"
+                    onClick={() => setShowAccountSearch((v) => !v)}
+                  >
+                    Find a channel <Icon name="chevronDown" size={14} />
+                  </button>
+                  <label className="flex items-center gap-2 text-xs font-semibold text-muted">
+                    Remember these
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={rememberAccounts}
+                      className="pt-toggle scale-90"
+                      data-on={rememberAccounts}
+                      onClick={() => setRememberAccounts((v) => !v)}
+                    >
+                      <span />
+                    </button>
+                  </label>
+                </div>
+                {showAccountSearch && (
+                  <input
+                    className="input mt-2"
+                    placeholder="Name or platform"
+                    value={accountSearch}
+                    onChange={(e) => setAccountSearch(e.target.value)}
+                  />
+                )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {filteredEligible.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      aria-pressed={selected.has(a.id)}
+                      title={`@${a.username} · ${platformOf(a.platform)?.name}`}
+                      className={`flex items-center gap-2 rounded-full border-2 py-1 pl-1 pr-3.5 text-sm font-semibold transition-colors ${
+                        selected.has(a.id) ? "border-ink bg-surface" : "border-transparent bg-page text-muted hover:text-ink"
+                      }`}
+                      onClick={() =>
+                        setSelected((s) => {
+                          const next = new Set(s);
+                          if (next.has(a.id)) next.delete(a.id);
+                          else next.add(a.id);
+                          return next;
+                        })
+                      }
+                    >
+                      <AccountAvatar
+                        username={a.username}
+                        platformId={a.platform}
+                        avatarUrl={a.avatar_url}
+                        size={32}
+                      />
+                      <span className="max-w-32 truncate">{a.username}</span>
+                    </button>
+                  ))}
+                </div>
+                {kinds.length > 1 && (
+                  <p className="mt-2.5 text-xs text-muted">
+                    Showing accounts that support both images and video, since your batch mixes
+                    the two.
+                  </p>
+                )}
+                {rows.length > 0 && eligible.length === 0 && (
+                  <p className="mt-2.5 text-xs font-semibold text-danger">
+                    None of your accounts support every media type in this batch.
+                  </p>
+                )}
+              </>
+            )}
+          </section>
+
+          <div>
             {/* Caption workspace — the brief every Auto-fill reads from, and
                 one tab per destination so each platform gets its own text. */}
             {rows.length > 0 && (
-              <div className="mt-6 border-t border-line pt-5">
+              <div className="mt-10">
+                <h2 className="mb-3 text-lg font-bold">3. Write the captions</h2>
                 <CaptionBrief
                   value={brief}
                   onChange={setBrief}
@@ -764,7 +778,7 @@ export function BatchScheduler({
                   <p className="text-xs font-bold text-muted">Captions</p>
                   {destinationPlatforms.length > 0 && (
                     <div
-                      className="flex flex-wrap items-center gap-1 rounded-lg border border-line bg-surface p-1"
+                      className="flex flex-wrap items-center gap-1 rounded-2xl bg-page p-1"
                       role="tablist"
                       aria-label="Caption platform"
                     >
@@ -778,11 +792,11 @@ export function BatchScheduler({
                             role="tab"
                             aria-selected={active}
                             onClick={() => setPickedPlatform(platformId)}
-                            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                              active ? "bg-primary-soft text-primary-deep" : "text-muted hover:text-ink"
+                            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                              active ? "bg-ink text-page" : "text-muted hover:text-ink"
                             }`}
                           >
-                            <PlatformIcon id={platformId} size={14} />
+                            <PlatformIcon id={platformId} size={14} colored={!active} />
                             {platformOf(platformId)?.name ?? platformId}
                             {problems > 0 && (
                               <span
@@ -813,18 +827,7 @@ export function BatchScheduler({
             )}
 
             {/* Selected items */}
-            {rows.length === 0 ? (
-              <div className="mt-5 rounded-2xl border-2 border-dashed border-line bg-surface px-6 py-10 text-center">
-                <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-page text-muted">
-                  <Icon name="stack" size={20} />
-                </span>
-                <p className="mt-3 font-bold text-ink">Nothing queued yet</p>
-                <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
-                  Add finished content from your Library, or upload a folder of videos. Each item
-                  becomes its own post, scheduled across the days ahead.
-                </p>
-              </div>
-            ) : (
+            {rows.length > 0 && (
               <div className="mt-5 flex flex-col gap-3">
                 {rows.map((row, i) => {
                   const source = sourceLabel(row.media);
@@ -924,7 +927,7 @@ export function BatchScheduler({
                             </div>
                           ) : (
                             <p className="mt-2 rounded-lg border border-dashed border-line px-3 py-2.5 text-xs text-muted">
-                              Pick a destination under <span className="font-semibold">Post to</span> to write captions.
+                              Pick a channel above to write captions.
                             </p>
                           )}
                           {mode === "spread" && (
@@ -954,69 +957,13 @@ export function BatchScheduler({
         </div>
 
         {/* ── Rail ────────────────────────────────────────────────────── */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-20">
           <div className="card p-5">
-            <p className="text-xs font-bold text-muted">Same caption everywhere</p>
-            <p className="mt-1 text-xs text-muted">
-              A shortcut for when one line works on every platform. Overwrites what&apos;s in the tabs.
-            </p>
-            <div className="relative mt-3">
-              <textarea
-                className="input h-20 resize-y"
-                value={bulkCaption}
-                maxLength={shortestCaptionMax}
-                onChange={(e) => setBulkCaption(e.target.value)}
-                placeholder="One caption for every post…"
-              />
-              <span
-                className={`absolute bottom-1.5 right-2.5 text-[10px] ${
-                  bulkCaption.length >= shortestCaptionMax ? "font-bold text-danger" : "text-muted"
-                }`}
-              >
-                {bulkCaption.length}/{shortestCaptionMax}
-              </span>
-            </div>
-            {destinationPlatforms.length > 1 && (
-              <p className="mt-1 text-[11px] text-muted">
-                Capped at {shortestCaptionMax} — the tightest limit among your destinations
-                ({platformOf(tightestPlatform ?? "")?.name}).
-              </p>
-            )}
-            <button
-              type="button"
-              className="btn-subtle mt-2 w-full"
-              disabled={!bulkCaption.trim() || pending === 0 || destinationPlatforms.length === 0}
-              onClick={() =>
-                setRows((r) =>
-                  r.map((x) =>
-                    x.status === "done"
-                      ? x
-                      : {
-                          ...x,
-                          captions: {
-                            ...x.captions,
-                            ...Object.fromEntries(
-                              destinationPlatforms.map((platformId) => [
-                                platformId,
-                                bulkCaption.slice(0, captionMaxFor(platformId)),
-                              ])
-                            ),
-                          },
-                        }
-                  )
-                )
-              }
-            >
-              Apply to all {pending} item{pending === 1 ? "" : "s"}
-            </button>
-          </div>
-
-          <div className="card p-5">
-            <p className="text-xs font-bold text-muted">Timing</p>
+            <h2 className="font-bold">When they go out</h2>
             <div className="mt-3 flex flex-col gap-2">
               <label
-                className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors ${
-                  mode === "queue" ? "border-primary bg-primary-soft/40" : "border-line hover:bg-raised"
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border-2 p-3 transition-colors ${
+                  mode === "queue" ? "border-ink" : "border-line hover:bg-page"
                 } ${!hasQueue ? "cursor-not-allowed opacity-55" : ""}`}
               >
                 <input
@@ -1046,8 +993,8 @@ export function BatchScheduler({
               </label>
 
               <label
-                className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors ${
-                  mode === "spread" ? "border-primary bg-primary-soft/40" : "border-line hover:bg-raised"
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border-2 p-3 transition-colors ${
+                  mode === "spread" ? "border-ink" : "border-line hover:bg-page"
                 }`}
               >
                 <input
@@ -1134,7 +1081,7 @@ export function BatchScheduler({
                 {summary.ok} scheduled
                 {summary.failed > 0 && `, ${summary.failed} failed`}.{" "}
                 {summary.failed === 0 && (
-                  <Link href="/dashboard/calendar" className="underline">
+                  <Link href="/dashboard/posts/calendar" className="underline">
                     See the calendar
                   </Link>
                 )}
@@ -1172,6 +1119,64 @@ export function BatchScheduler({
               </p>
             )}
           </div>
+
+          {pending > 0 && (
+            <div className="card p-5">
+              <h2 className="font-bold">Same caption everywhere</h2>
+              <p className="mt-1 text-xs text-muted">
+                A shortcut for when one line works on every platform. Overwrites what&apos;s in the tabs.
+              </p>
+              <div className="relative mt-3">
+                <textarea
+                  className="input h-20 resize-y"
+                  value={bulkCaption}
+                  maxLength={shortestCaptionMax}
+                  onChange={(e) => setBulkCaption(e.target.value)}
+                  placeholder="One caption for every post…"
+                />
+                <span
+                  className={`absolute bottom-1.5 right-2.5 text-[10px] ${
+                    bulkCaption.length >= shortestCaptionMax ? "font-bold text-danger" : "text-muted"
+                  }`}
+                >
+                  {bulkCaption.length}/{shortestCaptionMax}
+                </span>
+              </div>
+              {destinationPlatforms.length > 1 && (
+                <p className="mt-1 text-[11px] text-muted">
+                  Capped at {shortestCaptionMax}, the shortest limit among your channels
+                  ({platformOf(tightestPlatform ?? "")?.name}).
+                </p>
+              )}
+              <button
+                type="button"
+                className="btn-subtle mt-2 w-full"
+                disabled={!bulkCaption.trim() || pending === 0 || destinationPlatforms.length === 0}
+                onClick={() =>
+                  setRows((r) =>
+                    r.map((x) =>
+                      x.status === "done"
+                        ? x
+                        : {
+                            ...x,
+                            captions: {
+                              ...x.captions,
+                              ...Object.fromEntries(
+                                destinationPlatforms.map((platformId) => [
+                                  platformId,
+                                  bulkCaption.slice(0, captionMaxFor(platformId)),
+                                ])
+                              ),
+                            },
+                          }
+                    )
+                  )
+                }
+              >
+                Apply to all {pending} item{pending === 1 ? "" : "s"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

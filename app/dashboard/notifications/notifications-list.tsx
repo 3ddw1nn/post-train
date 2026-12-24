@@ -17,6 +17,11 @@ const TYPE_LABEL: Record<string, string> = {
   storage: "Storage",
 };
 
+const dayLabel = (iso: string) => {
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 86_400_000);
+  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : "Earlier";
+};
+
 export function NotificationsList({ initial }: { initial: NotificationItem[] }) {
   const router = useRouter();
   const [items, setItems] = useState(initial);
@@ -51,11 +56,11 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
   }
 
   return (
-    <div className="fade-up">
+    <div className="fade-up mx-auto max-w-3xl">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Notifications</h1>
-          <p className="mt-1 text-sm text-muted">Renders, publishing, storage, and account activity.</p>
+          <p className="mt-1 text-sm text-muted">What went out, what finished, and what needs you.</p>
         </div>
         {unread > 0 && (
           <button type="button" className="btn-subtle" onClick={markAllRead}>
@@ -86,53 +91,55 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
         ))}
       </div>
 
-      <div className="card mt-4 overflow-hidden p-0">
-        {visible.length === 0 ? (
-          <div className="px-6 py-16 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-page text-muted">
-              <Icon name="bell" size={22} />
-            </span>
-            <p className="mt-3 text-lg font-bold">
-              {filter === "unread" ? "Nothing unread" : "All quiet for now"}
-            </p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
-              {filter === "unread"
-                ? "You're caught up. Switch to All to see everything from the past few days."
-                : "Render, publishing, storage, and account updates will show up here."}
-            </p>
-          </div>
-        ) : (
-          visible.map((item) => (
-            <div
-              key={item.id}
-              className={`group flex items-start gap-3 border-b border-line/70 px-5 py-4 last:border-0 hover:bg-page ${
-                !item.read_at ? "bg-primary-soft/25" : ""
-              }`}
-            >
-              <StatusIcon status={item.status} />
-              <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open(item)}>
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-ink">{item.title}</span>
-                  <span className="pill bg-raised text-muted">{TYPE_LABEL[item.type] ?? item.type}</span>
-                  {!item.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
-                </span>
-                <span className="mt-1 block text-sm leading-6 text-muted">{item.message}</span>
-                <span className="mt-1 block text-xs font-medium text-muted">{relativeTime(item.updated_at)}</span>
-              </button>
-              <button
-                type="button"
-                aria-label={`Dismiss: ${item.title}`}
-                className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted opacity-0 transition-opacity hover:bg-line/60 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
-                onClick={() => dismiss(item)}
-              >
-                <Icon name="x" size={15} />
-              </button>
-            </div>
-          ))
-        )}
-      </div>
+      {visible.length === 0 ? (
+        <div className="mt-6 rounded-2xl bg-page px-6 py-16 text-center">
+          <Icon name="bell" size={26} className="mx-auto text-muted" />
+          <p className="mt-3 text-lg font-bold">{filter === "unread" ? "Nothing unread" : "All quiet for now"}</p>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
+            {filter === "unread"
+              ? "You're caught up. Switch to All to see the past few days."
+              : "When a post goes out, a video finishes or an account needs you, it shows up here."}
+          </p>
+        </div>
+      ) : (
+        ["Today", "Yesterday", "Earlier"].map((day) => {
+          const rows = visible.filter((item) => dayLabel(item.updated_at) === day);
+          return rows.length > 0 && (
+            <section key={day} className="mt-8">
+              <h2 className="text-lg font-bold">{day}</h2>
+              <div className="mt-2">
+                {rows.map((item) => (
+                  <div
+                    key={item.id}
+                    className="group -mx-3 flex items-start gap-3 rounded-2xl px-3 py-3.5 hover:bg-page"
+                  >
+                    <StatusIcon status={item.status} />
+                    <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open(item)}>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-ink">{item.title}</span>
+                        <span className="pill bg-raised text-muted">{TYPE_LABEL[item.type] ?? item.type}</span>
+                        {!item.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-primary-deep" />}
+                      </span>
+                      <span className="mt-1 block text-sm leading-6 text-muted">{item.message}</span>
+                      <span className="mt-1 block text-xs font-medium text-muted">{relativeTime(item.updated_at)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Dismiss: ${item.title}`}
+                      className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted opacity-0 transition-opacity max-sm:opacity-100 hover:bg-line/60 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
+                      onClick={() => dismiss(item)}
+                    >
+                      <Icon name="x" size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })
+      )}
 
-      <p className="mt-3 text-xs text-muted">
+      <p className="mt-8 text-sm text-muted">
         Showing your most recent activity.{" "}
         <Link href="/dashboard/settings" className="font-semibold text-primary-deep hover:underline">
           Email notification settings

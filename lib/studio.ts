@@ -25,7 +25,7 @@ import {
 } from "./ffmpeg";
 import { MOCK_OUTPUT_URL, studioMock, type ProviderJobState } from "./creatify";
 import { cancelAvatarJob, DEFAULT_VOICE, imageDataUri, pollAvatarJob, replicateEnabled, stockPersonaImage, submitAvatarJob, VOICES } from "./replicate-avatar";
-import { creditsForSeconds, monthStartIso, studioAiMonthlyCredits } from "./entitlements";
+import { creditsForSeconds, isBetaTester, monthStartIso, studioAiMonthlyCredits } from "./entitlements";
 import { getSubscription } from "./billing";
 import { VIDEO_PRESETS, normalizeVideoFps, videoAspectById, videoPresetById } from "./video-render-settings";
 import { DEFAULT_TRANSITION_DURATION, DEFAULT_TRANSITION_ID, clampTransitionDuration, isTransitionId } from "./transitions";
@@ -155,11 +155,13 @@ export type AiUsage = {
   cap: number;
   /** Purchased top-up credits still banked; spent only after the allowance. */
   purchased: number;
+  /** Beta testers can't buy more; they wait for the monthly refill. */
+  beta: boolean;
 };
 
 export async function aiUsageThisMonth(workspaceId: string): Promise<AiUsage> {
   const workspace = await convexQuery<{ owner_id: string } | null>(api.workspaces.getById, { id: workspaceId });
-  if (!workspace) return { used: 0, cap: 0, purchased: 0 };
+  if (!workspace) return { used: 0, cap: 0, purchased: 0, beta: false };
   const subscription = await getSubscription(workspace.owner_id);
   const cap = studioAiMonthlyCredits(subscription);
   // One query resolves the owner's workspaces, their allowance usage, and
@@ -169,7 +171,7 @@ export async function aiUsageThisMonth(workspaceId: string): Promise<AiUsage> {
     api.credits.balanceForOwner,
     { owner_id: workspace.owner_id, allowance: cap, since: monthStartIso() },
   );
-  return { used: balance.allowance_used, cap, purchased: balance.purchased };
+  return { used: balance.allowance_used, cap, purchased: balance.purchased, beta: isBetaTester(subscription) };
 }
 
 export async function createStudioJob(
@@ -186,6 +188,7 @@ export async function createStudioJob(
   // Metered templates set these; the ffmpeg-only ones cost us nothing per run.
   let jobCredits: number | undefined;
   let creditOwnerId: string | undefined;
+  let beta = false;
   let creditAllowance: number | undefined;
   if (typeof input.output_platform_id === "string") {
     params.output_platform_id = input.output_platform_id.slice(0, 64);
@@ -410,7 +413,9 @@ export async function createStudioJob(
     jobCredits = creditsForScript(script.length);
     const workspace = await convexQuery<{ owner_id: string } | null>(api.workspaces.getById, { id: workspaceId });
     creditOwnerId = workspace?.owner_id;
-    creditAllowance = studioAiMonthlyCredits(await getSubscription(workspace?.owner_id ?? ""));
+    const subscription = await getSubscription(workspace?.owner_id ?? "");
+    creditAllowance = studioAiMonthlyCredits(subscription);
+    beta = isBetaTester(subscription);
   }
 
   const id = `sjob_${randomBytes(8).toString("hex")}`;
@@ -435,7 +440,7 @@ export async function createStudioJob(
           }),
     });
   } catch (e) {
-    throw asStudioLimitError(e);
+    throw asStudioLimitError(e, beta);
   }
 }
 
@@ -445,16 +450,17 @@ export async function createStudioJob(
  * the API layer already speaks, so the client sees a `studio_limit` code and
  * can offer credits instead of a generic 500.
  */
-function asStudioLimitError(e: unknown): unknown {
+function asStudioLimitError(e: unknown, beta: boolean): unknown {
   const data = e instanceof ConvexError ? (e.data as Record<string, unknown> | undefined) : undefined;
   if (!data || data.code !== "studio_limit") return e;
   const needed = Number(data.needed ?? 0);
   const available = Number(data.allowance_left ?? 0) + Number(data.purchased ?? 0);
+  const more = beta ? "wait for your refill on the 1st" : "buy a top-up, or upgrade your plan";
   return new DomainError(
     403,
     available === 0
-      ? `You're out of AI credits. Buy a top-up or upgrade your plan to keep generating.`
-      : `This video needs ${needed} AI credits and you have ${available} left. Shorten the script, buy a top-up, or upgrade your plan.`,
+      ? `You're out of AI credits. To keep generating, ${more}.`
+      : `This video needs ${needed} AI credits and you have ${available} left. Shorten the script, or ${more}.`,
     "studio_limit",
   );
 }

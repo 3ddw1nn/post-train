@@ -250,7 +250,7 @@ export function TransferOwnership({ admins }: { admins: { userId: string; name: 
   }
 
   return (
-    <div className="card mt-3 p-5">
+    <div className="card mt-10 p-5">
       <div className="flex items-center gap-2">
         <Icon name="shield" size={16} className="text-muted" />
         <p className="text-sm font-bold">Transfer ownership</p>
@@ -317,10 +317,10 @@ export function DeleteWorkspace({ workspaceId, workspaceName }: { workspaceId: s
   }
 
   return (
-    <div className="card mt-3 border-red-400/30 bg-red-400/10 p-5">
+    <div className="mt-4 rounded-2xl border border-red-400/30 p-5">
       <div className="flex items-center gap-2">
         <Icon name="trash" size={16} className="text-danger" />
-        <p className="text-sm font-bold text-danger">Danger zone</p>
+        <p className="text-sm font-bold text-danger">Delete this workspace</p>
       </div>
       <p className="mt-1 text-sm text-muted">
         Deleting this workspace removes every member and permanently erases all posts, connections,

@@ -10,6 +10,7 @@ export function SyncButton({ platform }: { platform?: string }) {
   return (
     <button
       className="btn-subtle"
+      aria-label={platform ? `Sync ${platform}` : undefined}
       disabled={busy}
       onClick={async () => {
         setBusy(true);
@@ -23,7 +24,7 @@ export function SyncButton({ platform }: { platform?: string }) {
       }}
     >
       <Icon name="refresh" size={14} className={busy ? "animate-spin" : ""} />
-      {busy ? "Syncing…" : platform ? `Sync ${platform}` : "Sync all"}
+      {busy ? "Syncing…" : platform ? "Sync" : "Sync all"}
     </button>
   );
 }

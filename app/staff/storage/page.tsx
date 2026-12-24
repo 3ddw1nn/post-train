@@ -4,10 +4,9 @@ import { getR2BucketUsage, listR2Objects, R2_FREE_TIER_BYTES } from "@/lib/r2";
 import { listRecords } from "@/lib/db";
 import { formatBytes } from "@/lib/format";
 import { Icon } from "@/components/icons";
-import { Pill } from "@/components/ui";
 import { StorageFileRow } from "@/components/staff-storage";
 
-export const metadata = { title: "Staff — R2 Storage" };
+export const metadata = { title: "Admin: R2 Storage" };
 
 type WorkspaceRow = { id: string; name: string };
 
@@ -49,27 +48,35 @@ export default async function StaffStoragePage({
 
   return (
     <div className="fade-up">
-      <h1 className="text-3xl font-bold">R2 storage</h1>
-
-      <div className="card mt-4 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 text-sm font-semibold">
-            <Pill tone="neutral">R2 bucket</Pill>
-            {formatBytes(usage.bytes)} of {formatBytes(R2_FREE_TIER_BYTES)} used
-          </span>
-          <span className="text-xs font-semibold text-muted">
-            {usedPct.toFixed(1)}% · {usage.objectCount} object{usage.objectCount === 1 ? "" : "s"}
-          </span>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <h1 className="text-3xl font-bold">Storage</h1>
+          <p className="mt-1 text-sm text-muted">Every file in the Cloudflare R2 bucket.</p>
         </div>
-        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-page">
+        <div className="w-full sm:w-80">
+          <p className="flex justify-between text-sm text-muted">
+            <span>
+              <span className="font-bold text-ink">{formatBytes(usage.bytes)}</span> of {formatBytes(R2_FREE_TIER_BYTES)} free
+            </span>
+            <span>{usage.objectCount.toLocaleString()} {usage.objectCount === 1 ? "file" : "files"}</span>
+          </p>
           <div
-            className={`h-full rounded-full ${usedPct >= 80 ? "bg-amber-500" : "bg-primary"}`}
-            style={{ width: `${Math.max(usedPct, usage.bytes > 0 ? 1 : 0)}%` }}
-          />
+            className="mt-2 h-2.5 overflow-hidden rounded-full bg-raised"
+            role="progressbar"
+            aria-label="Free storage used"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(usedPct)}
+          >
+            <div
+              className={`h-full rounded-full ${usedPct >= 80 ? "bg-danger" : "bg-ink"}`}
+              style={{ width: `${Math.max(usedPct, usage.bytes > 0 ? 1 : 0)}%` }}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1 text-sm text-muted">
+      <div className="mt-8 flex flex-wrap items-center gap-1 text-sm text-muted">
         {crumbs.map((c, i) => (
           <span key={c.prefix} className="flex items-center gap-1">
             {i > 0 && <Icon name="chevronRight" size={12} />}
@@ -85,12 +92,12 @@ export default async function StaffStoragePage({
       </div>
 
       {listing.folders.length > 0 && (
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {listing.folders.map((folder) => (
             <Link
               key={folder}
               href={`/staff/storage?prefix=${encodeURIComponent(folder)}`}
-              className="card flex items-center gap-2 p-3 text-sm font-semibold hover:bg-raised"
+              className="flex items-center gap-3 rounded-2xl bg-page p-4 text-sm font-semibold hover:bg-raised"
             >
               <Icon name="folder" size={18} className="text-muted" />
               <span className="truncate">{folderName(folder, prefix, nameById)}</span>
@@ -101,12 +108,12 @@ export default async function StaffStoragePage({
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-page/50 text-left text-xs font-bold text-muted">
+          <thead className="text-left text-muted">
             <tr>
-              <th className="px-4 py-2">File</th>
-              <th className="px-4 py-2">Size</th>
-              <th className="px-4 py-2">Last modified</th>
-              <th className="px-4 py-2" />
+              <th className="px-5 py-3 font-semibold">File</th>
+              <th className="px-5 py-3 font-semibold">Size</th>
+              <th className="px-5 py-3 font-semibold">Last modified</th>
+              <th className="px-5 py-3 font-semibold" />
             </tr>
           </thead>
           <tbody>
@@ -128,7 +135,7 @@ export default async function StaffStoragePage({
             {listing.folders.length === 0 && listing.files.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-4 py-6 text-center text-muted">
-                  Empty.
+                  Nothing in this folder.
                 </td>
               </tr>
             )}

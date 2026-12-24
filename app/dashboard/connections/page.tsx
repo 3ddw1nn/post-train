@@ -6,7 +6,7 @@ import { entitled, maxAccounts } from "@/lib/entitlements";
 import { DemoConnectionsPanel } from "@/components/dashboard-preview";
 import { ConnectionsPanel } from "./connections-panel";
 
-export const metadata = { title: "Connections" };
+export const metadata = { title: "Channels" };
 
 export default async function ConnectionsPage({
   searchParams,

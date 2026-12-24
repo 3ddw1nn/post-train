@@ -6,7 +6,8 @@ import { currentWorkspace } from "@/lib/workspaces";
 import { postsInRange, type PostRow, relatedToPosts } from "@/lib/posts";
 import { formatInTz, wallTimeToUtc } from "@/lib/tz";
 import { Icon } from "@/components/icons";
-import { AccountAvatar } from "@/components/platform-icon";
+import { PlatformIcon } from "@/components/platform-icon";
+import { PostArt } from "@/components/post-art";
 import { DemoCalendarGrid, PreviewBanner } from "@/components/dashboard-preview";
 import { PlatformFilter } from "./platform-filter";
 import { MonthPicker } from "./month-picker";
@@ -34,7 +35,7 @@ export default async function CalendarPage({
   const sub = await getSubscription(user.id);
   const hasAccess = user.is_staff || entitled(sub);
   const params = await searchParams;
-  const view = params.view === "week" ? "week" : "month";
+  const view = params.view === "month" ? "month" : "week";
   const tz = user.timezone || "UTC";
 
   // Anchor calendar date (in the user's tz)
@@ -102,80 +103,74 @@ export default async function CalendarPage({
   const currentPeriodHref = `/dashboard/posts/calendar?view=${view}&date=${todayYmd}${platformQ(params.platform)}`;
 
   return (
-    <div className="fade-up lg:relative lg:left-1/2 lg:w-[calc(78vw-var(--pt-sidebar-width,232px)*0.12-2.3rem)] lg:max-w-[1410px] lg:-translate-x-1/2">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="text-3xl font-bold">Calendar</h1>
-        <p className="text-sm text-muted">
-          Every scheduled and published post, in your local timezone.
-        </p>
+    <div className="fade-up lg:relative lg:left-1/2 lg:w-[calc(100vw-var(--pt-sidebar-width,232px)-4rem)] lg:max-w-[1500px] lg:-translate-x-1/2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <h1 className="mr-4 text-3xl font-bold max-sm:w-full">Calendar</h1>
+          <Link
+            href={hasAccess ? nav(-1) : PREVIEW_PAYWALL_HREF}
+            className="btn-subtle !px-2 !py-1.5"
+            aria-label={view === "week" ? "Previous week" : "Previous month"}
+          >
+            <Icon name="chevronLeft" size={16} />
+          </Link>
+          <MonthPicker
+            label={label}
+            year={ay}
+            month={am}
+            day={ad}
+            view={view}
+            platform={params.platform}
+            previewLocked={!hasAccess}
+          />
+          <Link
+            href={hasAccess ? nav(1) : PREVIEW_PAYWALL_HREF}
+            className="btn-subtle !px-2 !py-1.5"
+            aria-label={view === "week" ? "Next week" : "Next month"}
+          >
+            <Icon name="chevronRight" size={16} />
+          </Link>
+          <Link
+            href={hasAccess ? currentPeriodHref : PREVIEW_PAYWALL_HREF}
+            className="btn-subtle whitespace-nowrap !px-3 !py-1.5 text-sm"
+          >
+            {view === "week" ? "This week" : "This month"}
+          </Link>
+        </div>
+        <div className="flex items-center gap-2">
+          <PlatformFilter value={params.platform ?? ""} previewLocked={!hasAccess} />
+          <div className="inline-flex rounded-full border border-line bg-surface p-0.5">
+            {(["month", "week"] as const).map((v) => (
+              <Link
+                key={v}
+                href={
+                  hasAccess
+                    ? `/dashboard/posts/calendar?view=${v}&date=${params.date ?? fmtDate(new Date())}${platformQ(params.platform)}`
+                    : PREVIEW_PAYWALL_HREF
+                }
+                className={`rounded-full px-3 py-1 text-sm font-semibold capitalize ${
+                  view === v ? "bg-ink text-page" : "text-muted hover:text-ink"
+                }`}
+              >
+                {v}
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
 
       {!hasAccess && <PreviewBanner feature="calendar" />}
 
       <div className="card relative mt-5 overflow-hidden">
         <CalendarPendingOverlay view={view} />
-        {/* Attached toolbar — navigation and filters live with the grid, not above it */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-3 py-2.5">
-          <div className="flex items-center gap-1.5">
-            <Link
-              href={hasAccess ? nav(-1) : PREVIEW_PAYWALL_HREF}
-              className="btn-subtle !px-2 !py-1.5"
-              aria-label={view === "week" ? "Previous week" : "Previous month"}
-            >
-              <Icon name="chevronLeft" size={16} />
-            </Link>
-            <MonthPicker
-              label={label}
-              year={ay}
-              month={am}
-              day={ad}
-              view={view}
-              platform={params.platform}
-              previewLocked={!hasAccess}
-            />
-            <Link
-              href={hasAccess ? nav(1) : PREVIEW_PAYWALL_HREF}
-              className="btn-subtle !px-2 !py-1.5"
-              aria-label={view === "week" ? "Next week" : "Next month"}
-            >
-              <Icon name="chevronRight" size={16} />
-            </Link>
-            <Link
-              href={hasAccess ? currentPeriodHref : PREVIEW_PAYWALL_HREF}
-              className="btn-subtle whitespace-nowrap !px-3 !py-1.5 text-sm"
-            >
-              {view === "week" ? "This week" : "This month"}
-            </Link>
-          </div>
-          <div className="flex items-center gap-2">
-            <PlatformFilter value={params.platform ?? ""} previewLocked={!hasAccess} />
-            <div className="inline-flex rounded-full border border-line bg-surface p-0.5">
-              {(["month", "week"] as const).map((v) => (
-                <Link
-                  key={v}
-                  href={
-                    hasAccess
-                      ? `/dashboard/posts/calendar?view=${v}&date=${params.date ?? fmtDate(new Date())}${platformQ(params.platform)}`
-                      : PREVIEW_PAYWALL_HREF
-                  }
-                  className={`rounded-full px-3 py-1 text-sm font-semibold capitalize ${
-                    view === v ? "bg-ink text-page" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {v}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-7 border-b border-line bg-page/50">
+        <div className={`grid-cols-7 border-b border-line bg-page/50 ${view === "month" ? "grid" : "hidden sm:grid"}`}>
           {DAY_LABELS.map((d) => (
             <div key={d} className="px-2 py-2 text-center text-xs font-bold text-muted">
               {d}
             </div>
           ))}
         </div>
-        <div className={`grid grid-cols-7 ${view === "month" ? "" : "min-h-[486px]"}`}>
+        <div className={`grid ${view === "month" ? "grid-cols-7" : "sm:min-h-[60vh] sm:grid-cols-7"}`}>
           {!hasAccess ? (
             <DemoCalendarGrid days={days} activeMonth={am} view={view} todayYmd={todayYmd} />
           ) : days.map((day, i) => {
@@ -189,10 +184,10 @@ export default async function CalendarPage({
               <div
                 key={i}
                 className={`group relative border-b border-r border-line p-1.5 ${
-                  view === "month" ? "min-h-[113px]" : "min-h-[486px]"
+                  view === "month" ? "min-h-[128px]" : "sm:min-h-[60vh]"
                 } ${
                   isToday
-                    ? "z-10 bg-primary-soft/70 ring-2 ring-inset ring-primary/60"
+                    ? "bg-primary-soft/50"
                     : isPastDay
                       ? "bg-page/70"
                       : muted
@@ -213,6 +208,7 @@ export default async function CalendarPage({
                     >
                       {day.d}
                     </span>
+                    {view === "week" && <span className="text-xs font-bold text-muted sm:hidden">{DAY_LABELS[i]}</span>}
                     {isToday && (
                       <span className="hidden rounded-full border border-primary/25 bg-surface/70 sm:inline px-2 py-0.5 text-[10px] font-bold text-primary-deep">
                         Today
@@ -235,71 +231,71 @@ export default async function CalendarPage({
                     )}
                   </span>
                 </div>
-                {dayPosts.length === 0 ? (
-                  view === "month" ? (
-                    <p className="mt-2 hidden text-center text-[10px] text-muted/50 sm:block">No posts</p>
-                  ) : (
-                    <p className="mt-4 text-center text-xs text-muted/50">No posts</p>
-                  )
-                ) : (
-                  <div className="mt-1 flex flex-col gap-1">
-                    {dayPosts.slice(0, view === "month" ? 3 : 20).map((p) => {
-                      const firstLink = mediaLinks
-                        .filter((m) => m.post_id === p.id)
-                        .sort((a, b) => a.sort_order - b.sort_order)[0];
-                      const thumb = firstLink ? mediaRows.find((m) => m.id === firstLink.media_id) : undefined;
-                      const firstDest = destRows.find((d) => d.post_id === p.id);
-                      const dest = firstDest
-                        ? accounts.find((a) => a.id === firstDest.social_account_id)
-                        : undefined;
-                      const when = p.scheduled_at ?? p.posted_at!;
+                <div className={`mt-1.5 grid gap-1.5 ${view === "week" ? "grid-cols-2 sm:grid-cols-1" : ""}`}>
+                  {dayPosts.slice(0, view === "month" ? 3 : 20).map((p, n) => {
+                    const firstLink = mediaLinks
+                      .filter((m) => m.post_id === p.id)
+                      .sort((a, b) => a.sort_order - b.sort_order)[0];
+                    const thumb = firstLink ? mediaRows.find((m) => m.id === firstLink.media_id) : undefined;
+                    const dests = destRows
+                      .filter((d) => d.post_id === p.id)
+                      .flatMap((d) => accounts.find((a) => a.id === d.social_account_id) ?? []);
+                    const time = formatInTz(p.scheduled_at ?? p.posted_at!, tz, {
+                      hour: user.pref_24h_time ? "2-digit" : "numeric",
+                      minute: "2-digit",
+                      hour12: !user.pref_24h_time,
+                    });
+                    const status = p.status === "posted" ? "check" : p.status === "failed" ? "warningTriangle" : null;
+                    if (view === "month")
                       return (
                         <Link
                           key={p.id}
                           href={`/dashboard/create/${p.id}`}
-                          className="flex items-center gap-1.5 overflow-hidden rounded-lg border border-line bg-surface p-1 text-[11px] shadow-sm transition-colors hover:border-primary max-sm:flex-col sm:px-1.5"
+                          title={p.caption}
+                          className="flex items-center gap-1.5 overflow-hidden rounded-lg border border-line bg-surface p-1 text-[11px] transition-colors hover:border-ink/40 max-sm:flex-col"
                         >
-                          {thumb &&
-                            (thumb.kind === "image" ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={`/api/media-file/${thumb.id}`}
-                                alt=""
-                                className="h-6 w-6 shrink-0 rounded object-cover"
-                              />
-                            ) : (
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-page text-muted">
-                                <Icon name={thumb.kind === "video" ? "video" : "file"} size={11} />
-                              </span>
-                            ))}
-                          <span className="shrink-0 whitespace-nowrap font-bold text-ink max-sm:text-[9px]">
-                            {formatInTz(when, tz, {
-                              hour: user.pref_24h_time ? "2-digit" : "numeric",
-                              minute: "2-digit",
-                              hour12: !user.pref_24h_time,
-                            })}
+                          <span className="h-9 w-7 shrink-0 overflow-hidden rounded-md">
+                            <PostArt thumb={thumb} caption="" tone={n} small />
                           </span>
-                          {dest && (
-                            <span className="hidden shrink-0 sm:block">
-                              <AccountAvatar
-                                username={dest.username}
-                                platformId={dest.platform}
-                                avatarUrl={dest.avatar_url}
-                                size={16}
-                              />
-                            </span>
-                          )}
-                          <span className={view === "month" ? "hidden min-w-0 truncate text-muted 2xl:block" : "min-w-0 truncate text-muted"}>{p.caption}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block whitespace-nowrap font-bold tabular-nums max-sm:text-[9px]">{time}</span>
+                            <span className="hidden truncate text-muted sm:block">{p.caption || "No caption"}</span>
+                          </span>
                         </Link>
                       );
-                    })}
-                    {view === "month" && dayPosts.length > 3 && (
-                      <p className="text-center text-[10px] font-semibold text-muted">
-                        +{dayPosts.length - 3} more
-                      </p>
-                    )}
-                  </div>
-                )}
+                    return (
+                      <Link
+                        key={p.id}
+                        href={`/dashboard/create/${p.id}`}
+                        className="overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-ink/40"
+                      >
+                        <span className="flex items-center gap-1 px-2.5 py-2 text-xs font-bold tabular-nums">
+                          {time}
+                          {status && (
+                            <span className={`ml-auto ${p.status === "failed" ? "text-danger" : "text-muted"}`} title={p.status}>
+                              <Icon name={status} size={14} />
+                              <span className="sr-only">{p.status}</span>
+                            </span>
+                          )}
+                        </span>
+                        <span className="block aspect-[4/5] overflow-hidden">
+                          <PostArt thumb={thumb} caption={p.caption} tone={n + i} />
+                        </span>
+                        <span className="block p-2.5">
+                          {thumb && <span className="line-clamp-2 text-xs leading-snug">{p.caption || "No caption yet"}</span>}
+                          <span className={`flex flex-wrap items-center gap-1.5 ${thumb ? "mt-2" : ""}`}>
+                            {[...new Set(dests.map((d) => d.platform))].map((id) => (
+                              <PlatformIcon key={id} id={id} size={14} />
+                            ))}
+                          </span>
+                        </span>
+                      </Link>
+                    );
+                  })}
+                  {view === "month" && dayPosts.length > 3 && (
+                    <p className="text-center text-[10px] font-semibold text-muted">+{dayPosts.length - 3} more</p>
+                  )}
+                </div>
               </div>
             );
           })}

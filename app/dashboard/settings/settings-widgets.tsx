@@ -65,7 +65,7 @@ export function ChangeEmailButton({ current }: { current: string }) {
   return (
     <>
       <button className="btn-subtle" onClick={() => setOpen(true)}>
-        Change Email Address
+        Change email
       </button>
       {open && (
         <FormDialog
@@ -108,7 +108,7 @@ export function ChangePasswordControls() {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
         <button className="btn-subtle" onClick={() => setOpen(true)}>
-          Change Password
+          Change password
         </button>
         <button
           className="btn-subtle"
@@ -118,10 +118,10 @@ export function ChangePasswordControls() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ email: "self" }),
             });
-            setMsg("Reset link created — check the server console in this local build.");
+            setMsg("Check your email for the reset link.");
           }}
         >
-          Forgot Password? Send Reset Link
+          Send a reset link
         </button>
       </div>
       {msg && <p className="text-xs font-medium text-muted">{msg}</p>}
@@ -155,7 +155,7 @@ export function SignOutAllButton() {
       confirmTone="default"
       redirectTo="/signin"
     >
-      Sign Out All Devices
+      Sign out everywhere
     </ActionButton>
   );
 }
@@ -177,9 +177,9 @@ export function WeeklyGoalForm({ initial }: { initial: number }) {
         }}
         aria-label="Weekly posting goal"
       />
-      <span className="text-sm text-muted">posts per week</span>
+      <span className="whitespace-nowrap text-sm text-muted">a week</span>
       <button
-        className="btn-primary ml-auto"
+        className="btn-primary"
         disabled={goal === initial && !saved}
         onClick={async () => {
           await fetch("/api/app/settings", {

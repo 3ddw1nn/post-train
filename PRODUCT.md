@@ -14,22 +14,22 @@ Post Train is a social cross-posting and scheduling tool: film it once, post it 
 
 ## Brand Personality
 
-The green room: the calm space backstage where talent gets ready before going out. Confident, warm, organised. The train mark stays: your content rides a reliable line to every destination.
+A bright, tidy studio: white space, black type, bold blocks of colour, and the creator's own work front and centre. Confident, quick, playful. The train mark stays: your content rides a reliable line to every destination.
 
 ## Anti-references
 
 - Post Bridge (post-bridge.com): the product this was derived from. Must NOT share its trade dress: no pastel green (#66cc8a), no light pastel look, no diagonal-rails logo motif.
 - Generic SaaS gradient-purple templates.
-- "Black with a green accent" dark mode. Our surfaces are themselves green.
+- Lime, neon or mint green anywhere in the interface. The owner dislikes it.
 
 ## Design Principles
 
 1. **What goes out next**: every main screen answers it first.
 2. **Content is the picture**: show posts in the frame they will appear in, portrait first.
-3. **One vivid green**: reserved for things you can act on or that are live.
+3. **Content brings the colour**: the interface stays black and white, pink marks what is selected, colour blocks mark formats and text posts.
 4. **Boring reliability**: no motion or flourish that slows down a daily scheduling workflow.
 5. **Phone and desktop equally**: the main actions sit in thumb reach.
 
 ## Accessibility & Inclusion
 
-WCAG AA minimum. Dark theme only. Text on the vivid green is always near-black green, never white. Status is never carried by colour alone.
+WCAG AA minimum. One theme: light, with dark areas for the footer and media editors. Text on colour blocks is near-black. Status is never carried by colour alone.

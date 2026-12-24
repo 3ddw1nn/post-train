@@ -29,23 +29,17 @@ export function ConnectedApps({ apps }: { apps: ConnectedApp[] }) {
   }
 
   return (
-    <section className="card mt-4 overflow-hidden">
-      <div className="flex items-center justify-between border-b border-line bg-page/50 px-4 py-2.5">
-        <h2 className="text-sm font-bold">Connected apps</h2>
-        <span className="text-xs font-semibold text-muted">
-          {apps.length} app{apps.length === 1 ? "" : "s"}
-        </span>
-      </div>
-
+    <section>
+      <h2 className="text-lg font-bold">Connected apps</h2>
       {apps.length === 0 ? (
-        <p className="px-4 py-6 text-sm text-muted">
-          Nothing connected yet. Add Post Train as a custom connector in Claude using the MCP URL
-          above, and it&apos;ll appear here once you approve it.
+        <p className="mt-3 rounded-2xl bg-page p-6 text-sm text-muted">
+          Nothing connected yet. Add Post Train to Claude and it shows up here once you approve it.{" "}
+          <a href="/mcp" className="font-semibold text-primary-deep hover:underline">How to connect</a>
         </p>
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="card mt-3 divide-y divide-line">
           {apps.map((app) => (
-            <li key={app.client_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <li key={app.client_id} className="flex flex-wrap items-center gap-3 px-5 py-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{app.client_name}</p>
                 <p className="text-xs text-muted">

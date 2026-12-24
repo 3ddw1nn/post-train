@@ -39,7 +39,7 @@ export function StatusIcon({ status, size = 16 }: { status: NotificationItem["st
   const style = tone[status];
   return (
     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${style.shell} ${style.iconClass}`}>
-      <Icon name={style.icon} size={size} className={status === "processing" ? "animate-spin" : undefined} />
+      <Icon name={style.icon} size={size} />
     </span>
   );
 }
@@ -92,7 +92,8 @@ export function Notifications() {
     }
   }, []);
 
-  const working = items.some((item) => item.status === "processing");
+  // A job that died leaves its row on "processing" forever, so old ones don't count.
+  const working = items.some((item) => item.status === "processing" && Date.now() - Date.parse(item.updated_at) < 30 * 60_000);
 
   /**
    * Poll fast only while something is actually running, and not at all while
@@ -199,14 +200,7 @@ export function Notifications() {
           onClick={() => setOpen((value) => !value)}
         >
           <Icon name="bell" size={18} />
-          {/* A spinner beats a count while work is in flight: "something is
-              still running" is the question people open this for. */}
-          {working && (
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-surface">
-              <span className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            </span>
-          )}
-          {unread > 0 && !working && (
+          {unread > 0 && (
             <span className="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-contrast ring-2 ring-surface">
               {unread > 9 ? "9+" : unread}
             </span>
@@ -214,7 +208,7 @@ export function Notifications() {
         </button>
 
         {open && (
-          <section ref={panel} id="notifications-panel" className="absolute right-0 top-11 z-50 w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-surface shadow-[0_14px_40px_rgba(0,0,0,0.35)]" aria-label="Notifications">
+          <section ref={panel} id="notifications-panel" className="absolute right-0 top-11 z-50 max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-surface shadow-[0_14px_40px_rgba(0,0,0,0.14)]" aria-label="Notifications">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <div>
                 <h2 className="font-bold">Notifications</h2>
@@ -273,7 +267,7 @@ export function Notifications() {
 
       <div className="pointer-events-none fixed right-4 top-[calc(3.5rem+0.75rem)] z-[80] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite" aria-atomic="false">
         {toasts.map((item) => (
-          <div key={`${item.id}:${item.updated_at}`} className="pointer-events-auto flex gap-3 rounded-xl border border-line bg-surface p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.4)] fade-up">
+          <div key={`${item.id}:${item.updated_at}`} className="pointer-events-auto flex gap-3 rounded-xl border border-line bg-surface p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.16)] fade-up">
             <StatusIcon status={item.status} />
             <button type="button" className="min-w-0 flex-1 text-left" onClick={() => void openItem(item)}>
               <span className="block text-sm font-bold">{item.title}</span>

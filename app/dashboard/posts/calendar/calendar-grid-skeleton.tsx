@@ -4,30 +4,18 @@ const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function CalendarGridSkeleton({ view }: { view: "month" | "week" }) {
   const cellCount = view === "week" ? 7 : 42;
-  const cellHeight = view === "week" ? "min-h-[486px]" : "min-h-[113px]";
+  const cellHeight = view === "week" ? "sm:min-h-[60vh]" : "min-h-[128px]";
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-3 py-2.5">
-        <div className="flex items-center gap-1.5">
-          <SkeletonBlock className="h-8 w-8" />
-          <SkeletonBlock className="h-8 w-40" />
-          <SkeletonBlock className="h-8 w-8" />
-          <SkeletonBlock className="h-8 w-24" />
-        </div>
-        <div className="flex items-center gap-2">
-          <SkeletonBlock className="h-9 w-36" />
-          <SkeletonBlock className="h-9 w-32" />
-        </div>
-      </div>
-      <div className="grid grid-cols-7 border-b border-line bg-page/50">
+      <div className={`grid-cols-7 border-b border-line bg-page/50 ${view === "month" ? "grid" : "hidden sm:grid"}`}>
         {DAY_LABELS.map((day) => (
           <div key={day} className="px-2 py-2 text-center text-xs font-bold text-muted">
             {day}
           </div>
         ))}
       </div>
-      <div className={`grid grid-cols-7 ${view === "week" ? "min-h-[486px]" : ""}`}>
+      <div className={`grid ${view === "week" ? "sm:min-h-[60vh] sm:grid-cols-7" : "grid-cols-7"}`}>
         {Array.from({ length: cellCount }).map((_, index) => (
           <div
             key={index}

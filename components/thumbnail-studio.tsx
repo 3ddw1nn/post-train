@@ -413,7 +413,7 @@ function ThumbnailFormatInfoPopover() {
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: pos.top, left: pos.left }}
-            className="z-50 w-[20rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+            className="z-50 w-[20rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(0,0,0,0.14)]"
           >
             <p className="px-1.5 py-1 text-xs font-bold text-muted">Recommended cover format by placement</p>
             {THUMBNAIL_PRESETS.map((preset) => (

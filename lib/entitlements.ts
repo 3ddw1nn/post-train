@@ -11,9 +11,16 @@ export type Subscription = {
   plan: string;
   status: string;
   cancel_at_period_end: number;
+  id?: string;
+  stripe_subscription_id?: string | null;
 };
 
 export const FREE_ACCOUNT_CAP = 3; // small free cap [SPEC]
+
+/** Invited during the closed beta: a free Pro plan with no Stripe subscription behind it. */
+export const BETA_SUB_PREFIX = "beta-";
+export const isBetaTester = (sub: Pick<Subscription, "id" | "stripe_subscription_id"> | null): boolean =>
+  !!sub?.id?.startsWith(BETA_SUB_PREFIX) && !sub.stripe_subscription_id;
 
 export function entitled(sub: Subscription | null): boolean {
   if (!sub) return false;
@@ -129,6 +136,7 @@ export function studioAiMonthlyCredits(sub: Subscription | null): number {
 }
 
 export function planLabel(sub: Subscription | null): string | null {
+  if (isBetaTester(sub)) return "Beta";
   const plan = planOf(sub);
   return plan === "free" ? null : `${plan.charAt(0).toUpperCase()}${plan.slice(1)} Plan`;
 }

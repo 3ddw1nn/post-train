@@ -1,9 +1,11 @@
 import { requireStaffUser } from "@/lib/auth";
 import { listRecords } from "@/lib/db";
-import { Icon } from "@/components/icons";
-import { TrendChart, PlanMixBars } from "@/components/staff-charts";
+import { isBetaTester } from "@/lib/entitlements";
+import { StaffHeader, StatRow } from "@/components/staff-ui";
+import { LineChart } from "@/components/charts";
+import { PlanMixBars } from "@/components/staff-charts";
 
-export const metadata = { title: "Staff — Analytics" };
+export const metadata = { title: "Admin: Analytics" };
 
 type UserRow = { id: string; created_at: string };
 type WorkspaceRow = { id: string; created_at: string };
@@ -33,16 +35,14 @@ function bucketByDay(dates: (string | null)[], days: number): { date: string; co
   return [...buckets.entries()].map(([date, count]) => ({ date, count }));
 }
 
-function StatTile({ icon, label, value }: { icon: string; label: string; value: string | number }) {
+function Trend({ label, data }: { label: string; data: { date: string; count: number }[] }) {
   return (
-    <div className="card flex items-center gap-3 p-4">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-deep">
-        <Icon name={icon} size={18} />
-      </span>
-      <div>
-        <p className="text-xs font-semibold text-muted">{label}</p>
-        <p className="mt-0.5 text-2xl font-bold">{value}</p>
-      </div>
+    <div className="mt-3">
+      <LineChart
+        series={[{ id: label, label, color: "var(--color-ink)", points: data.map((d) => d.count) }]}
+        labels={data.map((d) => new Date(`${d.date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }))}
+        height={200}
+      />
     </div>
   );
 }
@@ -57,7 +57,7 @@ export default async function StaffAnalyticsPage() {
   ]);
 
   const publishedPosts = posts.filter((p) => p.status === "posted" && p.is_draft === 0);
-  const activeSubs = subscriptions.filter((s) => s.status === "active" || s.status === "trialing");
+  const activeSubs = subscriptions.filter((s) => (s.status === "active" || s.status === "trialing") && !isBetaTester(s));
   const payingUserIds = new Set(activeSubs.map((s) => s.user_id));
 
   const since30 = daysAgo(TREND_DAYS).toISOString();
@@ -70,47 +70,40 @@ export default async function StaffAnalyticsPage() {
 
   const planCounts = new Map<string, number>();
   for (const s of activeSubs) planCounts.set(s.plan, (planCounts.get(s.plan) ?? 0) + 1);
-  planCounts.set("free", users.length - payingUserIds.size);
+  planCounts.set("beta", subscriptions.filter(isBetaTester).length);
+  planCounts.set("free", users.length - payingUserIds.size - planCounts.get("beta")!);
 
   return (
     <div className="fade-up">
-      <h1 className="text-3xl font-bold">Analytics</h1>
+      <StaffHeader title="Analytics" desc={`How Post Train is doing. Charts cover the last ${TREND_DAYS} days.`} />
+      <StatRow
+        stats={[
+          { label: "Users", value: users.length, note: `${newUsers30d} new` },
+          { label: "Workspaces", value: workspaces.length, note: `${newWorkspaces30d} new` },
+          { label: "Posts published", value: publishedPosts.length, note: `${posts30d} in the last ${TREND_DAYS} days` },
+          {
+            label: "Paying",
+            value: activeSubs.filter((s) => s.status === "active").length,
+            note: `${activeSubs.filter((s) => s.status === "trialing").length} on a trial, ${planCounts.get("beta")} free testers`,
+          },
+        ]}
+      />
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile icon="users" label="Total users" value={users.length} />
-        <StatTile icon="folder" label="Total workspaces" value={workspaces.length} />
-        <StatTile icon="send" label="Posts published" value={publishedPosts.length} />
-        <StatTile icon="card" label="Paying subscriptions" value={activeSubs.length} />
-      </div>
-
-      <div className="mt-6 flex items-center gap-1.5">
-        <Icon name="calendar" size={12} className="text-muted" />
-        <p className="text-xs font-bold text-muted">Last {TREND_DAYS} days</p>
-      </div>
-      <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatTile icon="users" label="New users" value={newUsers30d} />
-        <StatTile icon="folder" label="New workspaces" value={newWorkspaces30d} />
-        <StatTile icon="send" label="Posts published" value={posts30d} />
-      </div>
-
-      <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <div className="card p-4">
-          <p className="text-xs font-semibold text-muted">Signups per day</p>
-          <TrendChart data={signupTrend} />
-        </div>
-        <div className="card p-4">
-          <p className="text-xs font-semibold text-muted">Posts published per day</p>
-          <TrendChart data={postTrend} />
-        </div>
+      <div className="mt-10 grid gap-x-8 gap-y-10 lg:grid-cols-2">
+        <section>
+          <h2 className="text-lg font-bold">New users a day</h2>
+          <Trend label="New users" data={signupTrend} />
+        </section>
+        <section>
+          <h2 className="text-lg font-bold">Posts published a day</h2>
+          <Trend label="Posts" data={postTrend} />
+        </section>
       </div>
 
-      <div className="mt-6 flex items-center gap-1.5">
-        <Icon name="chart" size={12} className="text-muted" />
-        <p className="text-xs font-bold text-muted">Plan mix</p>
-      </div>
-      <div className="card mt-2 p-4">
+      <section className="mt-10 max-w-2xl">
+        <h2 className="text-lg font-bold">Who is on what</h2>
         <PlanMixBars counts={planCounts} total={users.length} />
-      </div>
+      </section>
     </div>
   );
 }

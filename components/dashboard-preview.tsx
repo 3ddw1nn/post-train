@@ -310,10 +310,10 @@ export function DemoCalendarGrid({
           <div
             key={`${day.y}-${day.m}-${day.d}`}
             className={`group relative border-b border-r border-line p-1.5 ${
-              view === "month" ? "min-h-[113px]" : "min-h-[486px]"
+              view === "month" ? "min-h-[128px]" : "sm:min-h-[60vh]"
             } ${
               isToday
-                ? "z-10 bg-primary-soft/70 ring-2 ring-inset ring-primary/60"
+                ? "bg-primary-soft/50"
                 : isPastDay
                   ? "bg-page/70"
                   : muted

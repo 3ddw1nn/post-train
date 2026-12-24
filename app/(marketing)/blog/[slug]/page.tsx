@@ -27,8 +27,8 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       </div>
       <div className="card mt-10 bg-primary-soft p-6 text-center">
         <p className="font-bold text-primary-dark">Put this into practice</p>
-        <Link href="/create-account" className="btn-primary mt-3">
-          Try Post Train free
+        <Link href="/signin" className="btn-primary mt-3">
+          Log in
         </Link>
       </div>
     </article>

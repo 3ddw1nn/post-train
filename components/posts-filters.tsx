@@ -37,10 +37,9 @@ export function PostsFilters({
   }
 
   return (
-    <div className="mt-6">
-      <div className="grid gap-3 lg:grid-cols-[minmax(260px,1fr)_180px_170px_220px] lg:items-end">
-        <label className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-xs font-medium text-muted">Search</span>
+      <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
+        <label className="w-full min-w-0 sm:w-64">
+          <span className="sr-only">Search posts</span>
           <span className="relative block">
             <Icon
               name="search"
@@ -48,9 +47,9 @@ export function PostsFilters({
               className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
             />
             <input
-              className="h-11 w-full rounded-xl border border-line bg-surface py-2 pl-11 pr-3 text-sm font-semibold text-ink outline-none transition-colors placeholder:text-muted/75 focus:border-primary focus:ring-2 focus:ring-primary/15"
+              className="h-10 w-full rounded-full border border-line bg-page py-2 pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-muted/75 focus:border-primary focus:ring-2 focus:ring-primary/15"
               defaultValue={searchParams.get("q") ?? ""}
-              placeholder="Search captions, accounts, or post content"
+              placeholder="Search posts"
               onKeyDown={(e) => {
                 if (e.key === "Enter") setParam("q", e.currentTarget.value.trim());
               }}
@@ -80,7 +79,6 @@ export function PostsFilters({
             hrefFor={(value) => hrefFor("platform", value)}
           />
       </div>
-    </div>
   );
 }
 
@@ -101,15 +99,15 @@ function FilterDropdown({
   useEffect(() => setOptimisticValue(value), [value]);
   const selected = options.find((option) => option.value === optimisticValue) ?? options[0];
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-xs font-medium text-muted">{label}</span>
+    <div className="min-w-0">
       <Dropdown
         align="right"
         width={220}
         trigger={
           <button
             type="button"
-            className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 text-left text-sm font-bold text-ink shadow-[0_1px_1px_rgba(0,0,0,0.066)] transition-colors hover:bg-raised"
+            aria-label={`${label}: ${selected.label}`}
+            className={`btn-subtle h-10 max-w-44 ${selected !== options[0] ? "!border-ink" : ""}`}
           >
             <span className="flex min-w-0 items-center gap-2">
               {selected.platformId && <PlatformIcon id={selected.platformId} size={16} />}

@@ -49,7 +49,7 @@ export function MonthPicker({
       trigger={
         <button
           type="button"
-          className="flex items-center justify-center gap-2 rounded-full px-2 py-2 sm:min-w-40 sm:px-3 text-center font-bold hover:bg-raised"
+          className="flex items-center justify-center gap-2 rounded-full px-2 py-2 text-sm sm:text-base sm:min-w-40 sm:px-3 text-center font-bold hover:bg-raised"
           aria-label={view === "week" ? "Pick calendar week" : "Pick calendar month"}
         >
           <span>{label}</span>

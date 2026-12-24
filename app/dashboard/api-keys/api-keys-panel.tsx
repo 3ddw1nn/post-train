@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
@@ -15,10 +15,12 @@ type KeyRow = {
   created_at: string;
 };
 
-export function ApiKeysPanel({ hasAccess, keys }: { hasAccess: boolean; keys: KeyRow[] }) {
+export function ApiKeysPanel({ hasAccess, keys, children }: { hasAccess: boolean; keys: KeyRow[]; children: React.ReactNode }) {
   const router = useRouter();
   const [freshKey, setFreshKey] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
   const [createError, setCreateError] = useState<string | null>(null);
 
   async function createKey(name: string) {
@@ -44,7 +46,7 @@ export function ApiKeysPanel({ hasAccess, keys }: { hasAccess: boolean; keys: Ke
         <div>
           <h1 className="text-3xl font-bold">API Keys</h1>
           <p className="mt-1 text-sm text-muted">
-            Post programmatically — same engine, no dashboard required.
+            Post from your own code, or from Claude.
           </p>
         </div>
         <button
@@ -53,17 +55,16 @@ export function ApiKeysPanel({ hasAccess, keys }: { hasAccess: boolean; keys: Ke
           onClick={() => setCreating(true)}
           title={hasAccess ? undefined : "Included with any paid plan"}
         >
-          <Icon name="plus" size={15} /> Create API Key
+          <Icon name="plus" size={15} /> Create key
         </button>
       </div>
 
       {!hasAccess && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-warning-bg p-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-bg p-5">
           <div>
             <p className="font-bold text-warning-ink">Paid plan required</p>
             <p className="text-sm text-warning-ink/90">
-              The REST API and MCP server are included with every paid plan — Creator,
-              Growth, and Pro. Upgrade to create keys and connect Claude.
+              The API comes with every paid plan. Upgrade to create keys and connect Claude.
             </p>
           </div>
           <Link href="/dashboard/settings/billing" className="btn-warning">
@@ -73,9 +74,9 @@ export function ApiKeysPanel({ hasAccess, keys }: { hasAccess: boolean; keys: Ke
       )}
 
       {freshKey && (
-        <div className="card mt-4 border-primary bg-primary-soft p-4">
+        <div className="mt-5 rounded-2xl bg-primary-soft p-5">
           <p className="text-sm font-bold text-primary-dark">
-            Here&apos;s your new key — copy it now, it won&apos;t be shown again.
+            Here&apos;s your new key. Copy it now, it won&apos;t be shown again.
           </p>
           <div className="mt-2">
             <CopyField value={freshKey} />
@@ -83,32 +84,21 @@ export function ApiKeysPanel({ hasAccess, keys }: { hasAccess: boolean; keys: Ke
         </div>
       )}
 
-      <section className="card mt-4 overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line bg-page/50 px-4 py-2.5">
-          <h2 className="text-sm font-bold">Active keys</h2>
-          <span className="text-xs font-semibold text-muted">
-            {keys.length} key{keys.length === 1 ? "" : "s"}
-          </span>
-        </div>
+      <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-10">
+      <section>
+        <h2 className="text-lg font-bold">Your keys</h2>
         {keys.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-page text-muted">
-              <Icon name="key" size={22} />
-            </span>
-            <p className="font-bold">No API keys yet</p>
-            <p className="text-sm text-muted">
-              Create your first API key to start posting programmatically.
-            </p>
-            <button className="btn-primary" disabled={!hasAccess} onClick={() => setCreating(true)}>
-              <Icon name="plus" size={15} /> Create your first API Key
-            </button>
+          <div className="mt-3 rounded-2xl bg-page p-8">
+            <p className="font-bold">No keys yet</p>
+            <p className="mt-1 text-sm text-muted">Create one and use it in the request on this page.</p>
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-line">
+          <div className="card mt-3 divide-y divide-line">
             {keys.map((k) => (
-              <div key={k.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+              <div key={k.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{k.name}</p>
+                  <p className="truncate font-semibold">{k.name}</p>
                   <p className="text-xs text-muted">
                     created {new Date(k.created_at).toLocaleDateString()}
                     {k.last_used_at
@@ -133,6 +123,19 @@ export function ApiKeysPanel({ hasAccess, keys }: { hasAccess: boolean; keys: Ke
           </div>
         )}
       </section>
+      {children}
+      </div>
+
+      <aside className="rounded-2xl bg-stage p-5 lg:sticky lg:top-20">
+        <h2 className="font-bold">Your first request</h2>
+        <pre className="mt-3 overflow-x-auto rounded-xl bg-page p-4 font-mono text-xs leading-6">{`curl ${origin}/api/v1/posts \\
+  -H "Authorization: Bearer pt_live_…"`}</pre>
+        <p className="mt-3 text-sm text-muted">Lists your posts. Anyone holding a key can post to your channels, so keep it out of public code.</p>
+        <Link href="/docs/api" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold hover:underline">
+          API docs <Icon name="external" size={14} />
+        </Link>
+      </aside>
+      </div>
       {creating && (
         <FormDialog
           title="Create API key"

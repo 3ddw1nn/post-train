@@ -35,8 +35,8 @@ export default function AgentsPage() {
         </ul>
       </div>
       <div className="mt-10 text-center">
-        <Link href="/create-account" className="btn-primary !px-8 !py-3">
-          Try it for free
+        <Link href="/signin" className="btn-primary !px-8 !py-3">
+          Log in
         </Link>
       </div>
     </section>

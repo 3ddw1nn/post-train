@@ -64,8 +64,8 @@ export default async function GrowthPlaybookSectionPage({
               two hours of making things — not an hour a day of posting them.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link href="/create-account" className="btn-primary">
-                Start free
+              <Link href="/signin" className="btn-primary">
+                Log in
               </Link>
               <Link href="/docs/api" className="btn-subtle">
                 Automate it with the API

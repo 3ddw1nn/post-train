@@ -9,33 +9,33 @@
 //
 // The palette is validated, not eyeballed — see PALETTE below.
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { niceMax } from "@/lib/analytics-shape";
 
 /* ── Palette ──────────────────────────────────────────────────────────────
- * Dark steps of the dataviz reference palette, validated against the card surface:
- *   validate_palette.js "#3987e5,#d95926,#199e70" --mode dark \
- *     --surface "#143024" --pairs all   → all checks pass
+ * Light steps of the dataviz reference palette, validated against the card surface:
+ *   validate_palette.js "#2a78d6,#c2410c,#0f8a5f" --mode light \
+ *     --surface "#ffffff" --pairs all   → all checks pass
  * CVD separation lands in the 8–10 band, so every chart using these also ships
  * direct value labels plus a table view. Do not re-order or re-step without
  * re-running the validator.
  *
- * The brand green is deliberately NOT a categorical slot (it means "act here" or
- * "live"). It is the single-series/sequential hue, where identity isn't at stake.
+ * The brand pink is deliberately NOT a categorical slot. It is the
+ * single-series/sequential hue, where identity isn't at stake.
  */
-export const SERIES = ["#3987e5", "#d95926", "#199e70"] as const;
+export const SERIES = ["#2a78d6", "#c2410c", "#0f8a5f"] as const;
 
-/** Brand green, ordinal-safe steps, dim to bright. Validated with --ordinal on
- *  the card surface: monotone lightness, dim end 2.18:1, hue spread 4°. */
-export const GREEN_RAMP = ["#1f6b38", "#2b9a4c", "#3fc95c", "#8df09b"] as const;
-export const ACCENT = "#52e36a";
+/** Brand pink, ordinal-safe steps, light to dark. Validated with --ordinal on
+ *  the card surface: monotone lightness, light end above 2:1. */
+export const HEAT_RAMP = ["#f07fa9", "#dd4680", "#b01c57", "#740c37"] as const;
+export const ACCENT = "#e0246b";
 /** Sequential-only step for "near zero" heat cells — allowed to recede toward
  *  the surface because on a continuous scale that IS the meaning. */
-export const GREEN_ZERO = "#1e4233";
+export const HEAT_ZERO = "#ebebe8";
 
-const GRID = "#2c5544";
-const AXIS_TEXT = "#a3c0b0";
-const SURFACE = "#143024";
+const GRID = "#e3e3df";
+const AXIS_TEXT = "#62625e";
+const SURFACE = "#ffffff";
 
 /* ── Formatting ─────────────────────────────────────────────────────────── */
 
@@ -118,7 +118,13 @@ export function LineChart({
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
-  const w = 720;
+  // Drawn at its real width, so text never scales and the crosshair lands under the pointer.
+  const [w, setW] = useState(720);
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setW(Math.max(240, e.contentRect.width)));
+    if (wrap.current) ro.observe(wrap.current);
+    return () => ro.disconnect();
+  }, []);
   const padL = 44;
   const padR = 12;
   const padT = 10;
@@ -126,14 +132,16 @@ export function LineChart({
   const plotW = w - padL - padR;
   const plotH = height - padT - padB;
 
-  const max = niceMax(Math.max(1, ...series.flatMap((s) => s.points)));
+  // Small counts round up to a multiple of 4 so the gridlines land on whole numbers.
+  const top = Math.max(1, ...series.flatMap((s) => s.points));
+  const max = top <= 40 ? Math.ceil(top / 4) * 4 : niceMax(top);
   const n = labels.length;
   const x = (i: number) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
   const y = (v: number) => padT + plotH - (v / max) * plotH;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max);
 
   // Show at most ~6 x labels so they never collide.
-  const labelEvery = Math.max(1, Math.ceil(n / 6));
+  const labelEvery = Math.max(1, Math.ceil(n / Math.min(6, Math.floor(plotW / 60))));
 
   return (
     <div ref={wrap} className="relative">
@@ -160,8 +168,8 @@ export function LineChart({
           </g>
         ))}
         {labels.map((l, i) =>
-          i % labelEvery === 0 || i === n - 1 ? (
-            <text key={i} x={x(i)} y={height - 8} textAnchor="middle" fontSize={11} fill={AXIS_TEXT}>
+          (i % labelEvery === 0 && n - 1 - i >= labelEvery) || i === n - 1 ? (
+            <text key={i} x={x(i)} y={height - 8} textAnchor={i === n - 1 ? "end" : "middle"} fontSize={11} fill={AXIS_TEXT}>
               {l}
             </text>
           ) : null
@@ -277,7 +285,7 @@ export function Donut({
     <div className="flex flex-wrap items-center gap-5">
       <div className="relative shrink-0">
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-labelledby={titleId}>
-          <title id={titleId}>{centerLabel} split by platform</title>
+          <title id={titleId}>{`${centerLabel} breakdown`}</title>
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={GRID} strokeWidth={18} />
           {slices.map((s) => {
             const frac = total > 0 ? s.value / total : 0;
@@ -303,7 +311,7 @@ export function Donut({
             offset += frac * c;
             return el;
           })}
-          <text x={size / 2} y={size / 2 - 2} textAnchor="middle" fontSize={22} fontWeight={700} fill="#ecf6ef">
+          <text x={size / 2} y={size / 2 - 2} textAnchor="middle" fontSize={22} fontWeight={700} fill="#141414">
             {compact(total)}
           </text>
           <text x={size / 2} y={size / 2 + 16} textAnchor="middle" fontSize={11} fill={AXIS_TEXT}>
@@ -311,12 +319,12 @@ export function Donut({
           </text>
         </svg>
       </div>
-      <ul className="flex min-w-0 flex-1 flex-col gap-2">
+      <ul className="flex min-w-40 flex-1 flex-col gap-2">
         {slices.map((s) => (
           <li
             key={s.id}
             className="flex items-center gap-2 rounded-lg px-1.5 py-1 transition-colors"
-            style={{ background: hover === s.id ? "#1e4233" : undefined }}
+            style={{ background: hover === s.id ? "#ebebe8" : undefined }}
             onPointerEnter={() => setHover(s.id)}
             onPointerLeave={() => setHover(null)}
           >
@@ -397,9 +405,9 @@ export function Heatmap({
   const [hover, setHover] = useState<{ d: number; b: number } | null>(null);
   const max = Math.max(1, ...cells.flat());
   const color = (v: number) => {
-    if (v <= 0) return GREEN_ZERO;
+    if (v <= 0) return HEAT_ZERO;
     const t = v / max;
-    return GREEN_RAMP[Math.min(GREEN_RAMP.length - 1, Math.floor(t * GREEN_RAMP.length))];
+    return HEAT_RAMP[Math.min(HEAT_RAMP.length - 1, Math.floor(t * HEAT_RAMP.length))];
   };
 
   return (
@@ -436,7 +444,7 @@ export function Heatmap({
       </div>
       <div className="mt-3 flex items-center gap-2">
         <span className="text-[11px] text-muted">Less</span>
-        {[GREEN_ZERO, ...GREEN_RAMP].map((c) => (
+        {[HEAT_ZERO, ...HEAT_RAMP].map((c) => (
           <span key={c} className="h-3 w-5 rounded-sm" style={{ background: c }} />
         ))}
         <span className="text-[11px] text-muted">More</span>
@@ -478,19 +486,21 @@ export function StatTile({
   return (
     <Tag
       {...(onClick ? { type: "button" as const, onClick, "aria-pressed": active } : {})}
-      className={`flex w-full flex-col px-4 py-3.5 text-left transition-colors ${
-        onClick ? "cursor-pointer hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary" : ""
-      } ${active ? "bg-primary-soft/50" : ""}`}
+      className={`flex w-full flex-col px-5 py-4 text-left transition-colors ${
+        onClick ? "cursor-pointer hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary" : ""
+      } ${active ? "bg-surface shadow-[inset_0_3px_0_var(--color-ink)]" : ""}`}
     >
       <span className="flex items-center gap-1.5 text-xs font-bold text-muted">
         {icon} {label}
       </span>
       <span className="mt-1 flex items-end justify-between gap-2">
         {/* Proportional figures — tabular-nums makes a big number look loose. */}
-        <span className="text-2xl font-bold tracking-tight text-ink">
+        <span className="text-3xl font-bold tracking-tight text-ink">
           {suffix ? `${value.toFixed(1)}${suffix}` : compact(value)}
         </span>
-        <Sparkline points={spark} color={active ? ACCENT : "#83a091"} />
+        <span className="max-sm:hidden">
+          <Sparkline points={spark} color={active ? ACCENT : "#9a9a94"} />
+        </span>
       </span>
       {delta !== null && (
         <span className={`mt-1 flex items-center gap-1 text-[11px] font-bold ${up ? "text-primary-deep" : "text-danger"}`}>
@@ -531,10 +541,10 @@ export function Meter({ value, target, label }: { value: number; target: number;
           {value} / {target}
         </p>
       </div>
-      <div className="mt-2 h-2.5 overflow-hidden rounded-full" style={{ background: GREEN_ZERO }}>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full" style={{ background: HEAT_ZERO }}>
         <div
           className="h-full rounded-full transition-[width] duration-700 ease-out"
-          style={{ width: `${pct * 100}%`, background: hit ? ACCENT : GREEN_RAMP[1] }}
+          style={{ width: `${pct * 100}%`, background: hit ? ACCENT : HEAT_RAMP[1] }}
         />
       </div>
     </div>

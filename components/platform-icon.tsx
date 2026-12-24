@@ -1,17 +1,10 @@
 import { platform } from "@/lib/platforms";
 
-/** Brand marks too dark to read on our green surfaces, lifted to a light-on-dark
- *  step. Everything else uses its real brand hex. */
-const ON_DARK: Record<string, string> = {
-  twitter: "#ffffff",
-  tiktok: "#ffffff",
-  threads: "#ffffff",
-  tumblr: "#ffffff",
-  linkedin: "#4c9fe8",
-  facebook: "#4595ff",
-  mastodon: "#8f90ff",
-  pinterest: "#ff4d5e",
-};
+/** Black marks follow the text colour; the rest are lifted on dark areas, which
+ *  set --brand-lift (globals.css). */
+const MONOCHROME = ["twitter", "tiktok", "threads", "tumblr"];
+const brandFill = (id: string, hex: string) =>
+  MONOCHROME.includes(id) ? "var(--color-ink)" : `color-mix(in srgb, white var(--brand-lift, 0%), ${hex})`;
 
 export function PlatformIcon({
   id,
@@ -37,7 +30,7 @@ export function PlatformIcon({
     >
       <path
         d={p.path}
-        fill={colored ? (ON_DARK[id] ?? p.hex) : "currentColor"}
+        fill={colored ? brandFill(id, p.hex) : "currentColor"}
       />
     </svg>
   );
@@ -101,7 +94,7 @@ export function AccountAvatar({
         <span
           className="flex h-full w-full items-center justify-center rounded-full text-white font-bold"
           style={{
-            background: `hsl(${hue} 45% 55%)`,
+            background: `hsl(${hue} 35% 42%)`,
             fontSize: size * 0.42,
           }}
         >

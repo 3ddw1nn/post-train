@@ -253,7 +253,7 @@ function Popover({
       {open && (
         <div
           role="menu"
-          className={`absolute z-50 ${width} overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.35)] ${
+          className={`absolute z-50 ${width} overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.14)] ${
             up ? "bottom-[calc(100%+0.5rem)]" : "top-[calc(100%+0.5rem)]"
           } ${align === "right" ? "right-0" : "left-0"}`}
         >
@@ -591,7 +591,7 @@ function AspectLegendPopover() {
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: pos.top, left: pos.left }}
-            className="z-40 w-[22rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+            className="z-40 w-[22rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(0,0,0,0.14)]"
           >
             <p className="px-1.5 py-1 text-xs font-bold text-muted">Recommended video format by placement</p>
             {VIDEO_PRESETS.map((preset) => (

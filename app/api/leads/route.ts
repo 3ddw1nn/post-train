@@ -1,7 +1,5 @@
 import { insertRecord, findRecord, patchRecord, now, uid } from "@/lib/db";
 import { resolveChatSessionKey } from "@/lib/chat-session";
-import { queueEmailToAddress } from "@/lib/emails";
-import { waitlistConfirmationEmail } from "@/lib/email-templates";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -9,8 +7,6 @@ type LeadRow = { id: string; name: string; status: string };
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
-  // Name is optional: the marketing chat lead form collects it, but the
-  // waitlist form (source "waitlist") only asks for an email.
   const name = typeof body?.name === "string" ? body.name.trim().slice(0, 200) : "";
   const emailRaw = typeof body?.email === "string" ? body.email.trim() : "";
   const message = typeof body?.message === "string" ? body.message.trim().slice(0, 2000) || null : null;
@@ -56,13 +52,6 @@ export async function POST(req: Request) {
       created_at: timestamp,
       updated_at: timestamp,
     });
-    // Confirmation only on a genuinely new waitlist signup — not on a
-    // resubmit (handled above as a patch) and not for other lead sources
-    // (the marketing chat's contact form), which don't promise a reply here.
-    if (source === "waitlist") {
-      const { subject, body: emailBody } = waitlistConfirmationEmail();
-      await queueEmailToAddress(email, "waitlist_confirmation", subject, emailBody);
-    }
   }
 
   return Response.json({ ok: true });

@@ -1,12 +1,14 @@
-import Link from "next/link";
 import { requireStaffUser } from "@/lib/auth";
 import { getSubscription } from "@/lib/billing";
 import { planLabel } from "@/lib/entitlements";
 import { listRecords } from "@/lib/db";
-import { Icon } from "@/components/icons";
 import { Pill } from "@/components/ui";
+import { UserAvatar } from "@/components/avatar-menu";
+import { SplitRow, SplitView, StaffHeader } from "@/components/staff-ui";
+import { AccountAvatar } from "@/components/platform-icon";
+import { platform as platformOf } from "@/lib/platforms";
 
-export const metadata = { title: "Staff — Users" };
+export const metadata = { title: "Admin: Users" };
 
 type UserRow = { id: string; email: string; display_name: string; is_staff?: number; created_at: string };
 type WorkspaceRow = { id: string; name: string; owner_id: string };
@@ -20,7 +22,7 @@ export default async function StaffUsersPage({
 }) {
   await requireStaffUser();
   const { q, userId } = await searchParams;
-  const allUsers = await listRecords<UserRow>("users");
+  const allUsers = (await listRecords<UserRow>("users")).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
   const query = (q ?? "").trim().toLowerCase();
   // ponytail: naive full-table scan/filter — fine at this user count; upgrade to a
   // Convex search index (or paginate) once the user base grows past a few hundred.
@@ -56,98 +58,84 @@ export default async function StaffUsersPage({
     }
   }
 
+  const date = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
   return (
     <div className="fade-up">
-      <h1 className="text-3xl font-bold">Users</h1>
-      <form className="mt-4 flex gap-2" action="/staff">
-        <input
-          type="text"
-          name="q"
-          defaultValue={q}
-          placeholder="Search by email or name"
-          className="input"
-        />
-        <button className="btn-primary" type="submit">
-          Search
-        </button>
-      </form>
-
-      <div className="card mt-4 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-page/50 text-left text-xs font-bold text-muted">
-            <tr>
-              <th className="px-4 py-2">Email</th>
-              <th className="px-4 py-2">Name</th>
-              <th className="px-4 py-2">Joined</th>
-              <th className="px-4 py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {results.map((u) => (
-              <tr key={u.id} className="border-t border-line">
-                <td className="px-4 py-2">{u.email}</td>
-                <td className="px-4 py-2">
-                  <span className="flex items-center gap-2">
-                    {u.display_name || "—"}
-                    {!!u.is_staff && <Pill tone="success">Staff</Pill>}
-                  </span>
-                </td>
-                <td className="px-4 py-2">{new Date(u.created_at).toLocaleDateString()}</td>
-                <td className="px-4 py-2 text-right">
-                  <Link
-                    href={`/staff?q=${encodeURIComponent(q ?? "")}&userId=${u.id}`}
-                    className="btn-subtle !px-2 !py-1 text-xs"
-                  >
-                    View
-                  </Link>
-                </td>
-              </tr>
-            ))}
-            {results.length === 0 && (
-              <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-muted">
-                  No users found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {detail && (
-        <div className="card mt-4 p-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-bold">{detail.user.display_name || detail.user.email}</p>
-              <p className="text-sm text-muted">{detail.user.email}</p>
-            </div>
-            <Pill tone={detail.sub ? "success" : "neutral"}>{planLabel(detail.sub)}</Pill>
-          </div>
-          <div className="mt-4 flex flex-col gap-3">
-            {detail.workspaces.length === 0 && <p className="text-sm text-muted">No workspaces.</p>}
-            {detail.workspaces.map(({ workspace, role, accounts }) => (
-              <div key={workspace.id} className="rounded-xl border border-line p-3">
-                <div className="flex items-center gap-2">
-                  <Icon name="home" size={14} className="text-muted" />
-                  <p className="font-semibold">{workspace.name}</p>
-                  <span className="pill bg-raised capitalize text-muted">{role}</span>
+      <StaffHeader
+        title="Users"
+        desc={`${allUsers.length} ${allUsers.length === 1 ? "person has" : "people have"} an account.`}
+        search={{ q, placeholder: "Name or email" }}
+      />
+      <SplitView
+        empty="Pick someone to see their plan, workspaces and channels."
+        list={
+          results.length === 0 ? (
+            <li className="rounded-2xl bg-page p-8 text-center text-sm text-muted">Nobody matches that.</li>
+          ) : (
+            results.map((u) => (
+              <SplitRow
+                key={u.id}
+                href={`/staff?${new URLSearchParams({ ...(q ? { q } : {}), userId: u.id })}`}
+                active={u.id === userId}
+                icon={<UserAvatar name={u.display_name || u.email} size={40} />}
+                title={u.display_name || u.email}
+                sub={u.email}
+                right={u.is_staff ? <Pill tone="neutral">Admin</Pill> : <span className="text-xs text-muted">{date(u.created_at)}</span>}
+              />
+            ))
+          )
+        }
+        detail={
+          detail && (
+            <>
+              <div className="flex items-center gap-4">
+                <UserAvatar name={detail.user.display_name || detail.user.email} size={56} />
+                <div className="min-w-0">
+                  <h2 className="truncate text-xl font-bold">{detail.user.display_name || detail.user.email}</h2>
+                  <p className="truncate text-sm text-muted">{detail.user.email}</p>
                 </div>
-                {accounts.length === 0 ? (
-                  <p className="mt-2 text-xs text-muted">No connected accounts.</p>
-                ) : (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {accounts.map((a, i) => (
-                      <span key={i} className="pill bg-page text-xs">
-                        {a.platform}: {a.username} ({a.status})
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
-            ))}
-          </div>
-        </div>
-      )}
+              <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <dt className="text-muted">Plan</dt>
+                  <dd className="mt-0.5 font-bold">{detail.user.is_staff ? "Admin" : planLabel(detail.sub) ?? "None"}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted">Joined</dt>
+                  <dd className="mt-0.5 font-bold">{date(detail.user.created_at)}</dd>
+                </div>
+              </dl>
+              {detail.workspaces.length === 0 && <p className="mt-6 text-sm text-muted">No workspaces yet.</p>}
+              {detail.workspaces.map(({ workspace, role, accounts }) => (
+                <section key={workspace.id} className="mt-6 border-t border-line pt-5">
+                  <h3 className="flex items-baseline justify-between gap-3 font-bold">
+                    <span className="truncate">{workspace.name}</span>
+                    <span className="text-sm font-medium capitalize text-muted">{role}</span>
+                  </h3>
+                  {accounts.length === 0 ? (
+                    <p className="mt-2 text-sm text-muted">No channels connected.</p>
+                  ) : (
+                    <ul className="mt-3 flex flex-col gap-2.5">
+                      {accounts.map((a, i) => (
+                        <li key={i} className="flex items-center gap-3 text-sm">
+                          <AccountAvatar username={a.username} platformId={a.platform} size={30} />
+                          <span className="min-w-0 flex-1 truncate font-semibold">{a.username}</span>
+                          {a.status === "active" ? (
+                            <span className="text-muted">{platformOf(a.platform)?.name}</span>
+                          ) : (
+                            <Pill tone="warning">{a.status === "needs_reauth" ? "Needs reconnecting" : a.status}</Pill>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </>
+          )
+        }
+      />
     </div>
   );
 }

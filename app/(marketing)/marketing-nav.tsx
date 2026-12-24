@@ -1,16 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Logo } from "@/components/logo";
 import { Icon } from "@/components/icons";
-import { Dropdown, Countdown } from "@/components/interactive";
+import { Dropdown } from "@/components/interactive";
 import { AvatarMenu } from "@/components/avatar-menu";
 
 type NavUser = { name: string; isStaff: boolean };
 
 const LINKS = [
-  { label: "Pricing", href: "/#pricing" },
   { label: "Features", href: "/#features" },
   { label: "Platforms", href: "/#platforms" },
   { label: "FAQ", href: "/#faq" },
@@ -19,39 +18,9 @@ const LINKS = [
 
 export function MarketingNav({ user }: { user: NavUser | null }) {
   const [open, setOpen] = useState(false);
-  const [promo, setPromo] = useState(false);
-  const promoEnd = (() => {
-    const d = new Date();
-    d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7)); // next Sunday
-    d.setHours(23, 59, 59, 0);
-    return d.toISOString();
-  })();
-
-  useEffect(() => {
-    setPromo(localStorage.getItem("pt_promo_dismissed") !== "1");
-  }, []);
-
   return (
     <>
-      {promo && (
-        <div className="relative bg-stage px-4 py-2 text-center text-sm font-semibold text-white">
-          Launch week: 20% off any plan with code{" "}
-          <code className="rounded bg-white/15 px-1.5 py-0.5 font-mono">ALLABOARD</code> ·{" "}
-          <Countdown until={promoEnd} className="font-mono text-primary-dark" />
-          <button
-            type="button"
-            aria-label="Dismiss promo"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white"
-            onClick={() => {
-              setPromo(false);
-              localStorage.setItem("pt_promo_dismissed", "1");
-            }}
-          >
-            <Icon name="x" size={15} />
-          </button>
-        </div>
-      )}
-      <header className="sticky top-0 z-50 border-b border-line bg-page">
+      <header className="sticky top-0 z-50 border-b border-line bg-surface">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
           <Link href="/">
             <Logo size={26} />
@@ -88,14 +57,9 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
                 <AvatarMenu name={user.name} isStaff={user.isStaff} />
               </>
             ) : (
-              <>
-                <Link href="/signin" className="btn-subtle !py-1.5">
-                  Login
+              <Link href="/signin" className="btn-primary !py-1.5">
+                  Log in
                 </Link>
-                <Link href="/create-account" className="btn-primary !py-1.5">
-                  Try it for free
-                </Link>
-              </>
             )}
           </nav>
           <div className="lg:hidden">
@@ -111,7 +75,7 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
         </div>
       </header>
       {open && (
-        <div className="fixed inset-0 z-[60] overflow-y-auto bg-page p-6 lg:hidden">
+        <div className="fixed inset-0 z-[60] overflow-y-auto bg-surface p-6 lg:hidden">
           <div className="flex items-center justify-between">
             <Logo size={26} />
             <button
@@ -135,7 +99,7 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
             {user ? (
               <>
                 {user.isStaff && (
-                  <Link href="/staff" onClick={() => setOpen(false)}>Staff Dashboard</Link>
+                  <Link href="/staff" onClick={() => setOpen(false)}>Admin</Link>
                 )}
                 <button
                   type="button"
@@ -149,12 +113,9 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
                 </Link>
               </>
             ) : (
-              <>
-                <Link href="/signin" onClick={() => setOpen(false)}>Login</Link>
-                <Link href="/create-account" className="btn-primary mt-2 w-full" onClick={() => setOpen(false)}>
-                  Try it for free
+              <Link href="/signin" className="btn-primary mt-2 w-full" onClick={() => setOpen(false)}>
+                  Log in
                 </Link>
-              </>
             )}
           </nav>
         </div>

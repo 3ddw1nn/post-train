@@ -13,11 +13,11 @@ export type EmailBody = {
   html?: string;
 };
 
-async function sendViaBrevo(to: { email: string; name?: string }, subject: string, body: EmailBody, kind: string) {
+async function sendViaBrevo(to: { email: string; name?: string }, subject: string, body: EmailBody, kind: string): Promise<boolean> {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
     console.log(`[email:${kind}] (dev, not sent) to ${to.email}: ${subject}`);
-    return;
+    return false;
   }
   try {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -34,9 +34,11 @@ async function sendViaBrevo(to: { email: string; name?: string }, subject: strin
     if (!res.ok) {
       console.error(`[email:${kind}] Brevo ${res.status}: ${await res.text()}`);
     }
+    return res.ok;
   } catch (e) {
     // Email failure must never break the calling flow (signup, publish, etc.)
     console.error(`[email:${kind}] send failed`, e);
+    return false;
   }
 }
 
@@ -60,8 +62,8 @@ export async function queueEmail(userId: string, kind: string, subject: string, 
 }
 
 /**
- * Email an address with no account behind it — a waitlist signup, an
- * unconverted lead. Same outbox + Brevo path as queueEmail, keyed by
+ * Email an address with no account behind it, such as a beta invite. Returns
+ * whether it was sent. Same outbox + Brevo path as queueEmail, keyed by
  * to_email instead of user_id since there's no user row to look up.
  */
 export async function queueEmailToAddress(email: string, kind: string, subject: string, body: string | EmailBody) {
@@ -73,5 +75,5 @@ export async function queueEmailToAddress(email: string, kind: string, subject: 
     subject,
     body: content.text,
   });
-  await sendViaBrevo({ email }, subject, content, kind);
+  return await sendViaBrevo({ email }, subject, content, kind);
 }

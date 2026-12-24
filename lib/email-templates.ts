@@ -5,11 +5,11 @@
 import type { EmailBody } from "./emails";
 
 const BRAND = {
-  primary: "#0e8177",
-  ink: "#1c1c1e",
-  muted: "#6b7280",
-  page: "#f4f6f6",
-  line: "#e3e8e7",
+  primary: "#141414",
+  ink: "#141414",
+  muted: "#62625e",
+  page: "#f5f5f3",
+  line: "#e3e3df",
 };
 
 function layout(bodyHtml: string): string {
@@ -32,7 +32,7 @@ function layout(bodyHtml: string): string {
             </tr>
           </table>
           <p style="max-width:480px;margin:16px 0 0 0;font-size:12px;color:${BRAND.muted};">
-            Post Train &middot; you&rsquo;re receiving this because you joined our waitlist.
+            Post Train &middot; you&rsquo;re receiving this because someone at Post Train invited you.
           </p>
         </td>
       </tr>
@@ -41,27 +41,28 @@ function layout(bodyHtml: string): string {
 </html>`;
 }
 
-export function waitlistConfirmationEmail(): { subject: string; body: EmailBody } {
-  const subject = "You're on the Post Train waitlist";
+export function inviteEmail(link: string): { subject: string; body: EmailBody } {
+  const subject = "You're invited to the Post Train beta";
   const text = [
-    "You're on the list!",
+    "You're invited to the Post Train beta.",
     "",
-    "We're still finishing Post Train — one caption, tuned and scheduled across every " +
-      "platform you post to. We'll email you the moment a spot opens up.",
+    "Film it once, post it everywhere: Post Train schedules your content to every platform you use, from one place.",
     "",
-    "— The Post Train team",
+    `Create your account: ${link}`,
+    "",
+    "This link is just for you and works once.",
+    "",
+    "The Post Train team",
   ].join("\n");
   const html = layout(`
-    <h1 style="margin:0 0 4px 0;font-size:20px;font-weight:800;">You&rsquo;re on the list</h1>
-    <p style="margin:0 0 16px 0;font-size:14px;line-height:22px;color:${BRAND.muted};">
-      We&rsquo;ll email you the moment a spot opens up &mdash; no need to do anything else.
+    <h1 style="margin:0 0 12px 0;font-size:24px;font-weight:800;">You&rsquo;re in</h1>
+    <p style="margin:0 0 24px 0;font-size:15px;line-height:23px;">
+      You&rsquo;re invited to the Post Train beta. Film it once, post it everywhere: schedule your
+      content to every platform you use, from one place.
     </p>
-    <p style="margin:0 0 20px 0;font-size:14px;line-height:22px;">
-      Post Train turns one caption into a post tuned for every platform you use, then ships
-      it out on schedule &mdash; no more copy-pasting the same update six times.
-    </p>
-    <p style="margin:0;font-size:13px;line-height:20px;color:${BRAND.muted};">
-      &mdash; The Post Train team
+    <a href="${link}" style="display:inline-block;padding:13px 24px;border-radius:999px;background:${BRAND.primary};color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">Create your account</a>
+    <p style="margin:24px 0 0 0;font-size:13px;line-height:20px;color:${BRAND.muted};">
+      This link is just for you and works once.
     </p>
   `);
   return { subject, body: { text, html } };

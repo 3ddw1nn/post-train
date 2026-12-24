@@ -8,6 +8,7 @@ import { PlatformIconRow } from "@/components/platform-icon";
 
 export const metadata = { title: "Content Studio" };
 
+const BLOCKS = ["bg-block-butter", "bg-block-pink", "bg-block-sky", "bg-block-butter"];
 const CREATORS = ["maya", "leo", "priya", "jordan"];
 
 const TEMPLATES: {
@@ -62,7 +63,7 @@ const TEMPLATES: {
           <span
             key={label}
             className={`flex h-28 w-[72px] items-center justify-center rounded-xl text-xs font-bold ${
-              i === 0 ? "bg-primary text-primary-contrast" : "bg-raised text-primary-dark"
+              i === 0 ? "bg-primary text-primary-contrast" : "bg-white"
             }`}
           >
             {label}
@@ -102,11 +103,11 @@ export default async function StudioPage() {
 
       <Link
         href={href("ai-ugc")}
-        className="group mt-8 grid overflow-hidden rounded-[var(--radius-card)] bg-stage transition-colors hover:bg-primary-soft md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+        className="group mt-8 grid overflow-hidden rounded-[var(--radius-card)] bg-block-lilac text-[#141414] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
       >
         <span className="flex flex-col items-start p-6 sm:p-8">
           <span className="font-display text-2xl font-bold sm:text-3xl">AI UGC Video Studio</span>
-          <span className="mt-2 max-w-sm text-primary-dark">
+          <span className="mt-2 max-w-sm">
             Pick an AI creator, write the hook, add your CTA clip. Get a talking video back.
           </span>
           <span className="mt-4">
@@ -125,13 +126,13 @@ export default async function StudioPage() {
       </Link>
 
       <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-        {TEMPLATES.map((t) => (
+        {TEMPLATES.map((t, i) => (
           <li key={t.id}>
             <Link
               href={href(t.id)}
-              className="card flex h-full flex-col overflow-hidden transition-colors hover:border-primary/60 hover:bg-raised"
+              className="card flex h-full flex-col overflow-hidden transition-colors hover:border-ink/30"
             >
-              <span className="flex h-44 items-center justify-center bg-page px-6">{t.preview}</span>
+              <span className={`flex h-52 items-center justify-center px-6 text-[#141414] ${BLOCKS[i]}`}>{t.preview}</span>
               <span className="flex flex-1 flex-col p-5">
                 <span className="flex items-center gap-2 font-display text-lg font-bold">
                   {t.title}

@@ -1,9 +1,12 @@
-import Link from "next/link";
 import { requireStaffUser } from "@/lib/auth";
 import { listRecords } from "@/lib/db";
+import { isBetaTester } from "@/lib/entitlements";
+import { PLANS, type PaidPlan } from "@/lib/billing-data";
 import { Pill } from "@/components/ui";
+import { UserAvatar } from "@/components/avatar-menu";
+import { FilterPills, StaffHeader, StatRow } from "@/components/staff-ui";
 
-export const metadata = { title: "Staff — Billing" };
+export const metadata = { title: "Admin: Billing" };
 
 type UserRow = { id: string; email: string; display_name: string };
 type SubscriptionRow = {
@@ -40,7 +43,15 @@ export default async function StaffBillingPage({
 
   // ponytail: naive full-table scan/filter — fine at this subscription count; upgrade to a
   // Convex search index (or paginate) once it grows past a few hundred.
-  const results = subs
+  const paid = subs.filter((s) => !isBetaTester(s));
+  const count = (st: string) => paid.filter((s) => s.status === st).length;
+  const monthly = paid
+    .filter((s) => s.status === "active" && s.plan in PLANS)
+    .reduce((sum, s) => {
+      const plan = PLANS[s.plan as PaidPlan];
+      return sum + (s.interval === "year" ? plan.yearly / 12 : plan.monthly);
+    }, 0);
+  const results = paid
     .filter((s) => !status || s.status === status)
     .filter((s) => {
       if (!query) return true;
@@ -59,41 +70,30 @@ export default async function StaffBillingPage({
 
   return (
     <div className="fade-up">
-      <h1 className="text-3xl font-bold">Billing</h1>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <form className="flex gap-2" action="/staff/billing">
-          {status && <input type="hidden" name="status" value={status} />}
-          <input type="text" name="q" defaultValue={q} placeholder="Search name or email…" className="input" />
-          <button className="btn-primary" type="submit">
-            Search
-          </button>
-        </form>
-        <div className="ml-auto flex flex-wrap gap-1.5">
-          <Link href={qs({ status: undefined })} className={`pill ${!status ? "bg-primary-soft text-primary-deep" : "bg-raised text-muted"}`}>
-            All
-          </Link>
-          {Object.keys(STATUS_TONE).map((s) => (
-            <Link
-              key={s}
-              href={qs({ status: s })}
-              className={`pill capitalize ${status === s ? "bg-primary-soft text-primary-deep" : "bg-raised text-muted"}`}
-            >
-              {s.replace("_", " ")}
-            </Link>
-          ))}
-        </div>
-      </div>
+      <StaffHeader title="Billing" desc="Paid plans only. Beta testers are free and aren't counted." search={{ q, placeholder: "Name or email", keep: { status } }} />
+      <StatRow
+        stats={[
+          { label: "Monthly income", value: `$${Math.round(monthly).toLocaleString()}`, note: "Yearly plans split by month" },
+          { label: "Paying", value: count("active") },
+          { label: "On a trial", value: count("trialing") },
+          { label: "Free testers", value: subs.length - paid.length },
+        ]}
+      />
+      <FilterPills
+        items={[
+          { label: "All", href: qs({ status: undefined }), active: !status, count: paid.length },
+          ...Object.keys(STATUS_TONE).map((s) => ({ label: s.replace("_", " "), href: qs({ status: s }), active: status === s, count: count(s) })),
+        ]}
+      />
 
       <div className="card mt-4 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-page/50 text-left text-xs font-bold text-muted">
+        <table className="w-full min-w-[640px] text-sm">
+          <thead className="text-left text-muted">
             <tr>
-              <th className="px-4 py-2">User</th>
-              <th className="px-4 py-2">Plan</th>
-              <th className="px-4 py-2">Interval</th>
-              <th className="px-4 py-2">Status</th>
-              <th className="px-4 py-2">Renews / ends</th>
+              <th className="px-5 py-3 font-semibold">User</th>
+              <th className="px-5 py-3 font-semibold">Plan</th>
+              <th className="px-5 py-3 font-semibold">Status</th>
+              <th className="px-5 py-3 font-semibold">Renews or ends</th>
             </tr>
           </thead>
           <tbody>
@@ -101,14 +101,20 @@ export default async function StaffBillingPage({
               const u = userById.get(s.user_id);
               return (
                 <tr key={s.id} className="border-t border-line">
-                  <td className="px-4 py-2">{u ? u.display_name || u.email : s.user_id}</td>
-                  <td className="px-4 py-2 capitalize">{s.plan}</td>
-                  <td className="px-4 py-2 capitalize">{s.interval}</td>
-                  <td className="px-4 py-2">
-                    <Pill tone={STATUS_TONE[s.status] ?? "neutral"}>{s.status.replace("_", " ")}</Pill>
+                  <td className="px-5 py-3">
+                    <span className="flex items-center gap-3 font-semibold">
+                      <UserAvatar name={u?.display_name || u?.email || "?"} size={32} />
+                      {u ? u.display_name || u.email : s.user_id}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3">
+                    <span className="capitalize">{s.plan}</span>, {s.interval === "year" ? "yearly" : "monthly"}
+                  </td>
+                  <td className="px-5 py-3">
+                    <Pill tone={STATUS_TONE[s.status] ?? "neutral"}><span className="capitalize">{s.status.replace("_", " ")}</span></Pill>
                     {!!s.cancel_at_period_end && <span className="ml-1.5 text-xs text-muted">(cancels)</span>}
                   </td>
-                  <td className="px-4 py-2">
+                  <td className="px-5 py-3">
                     {s.current_period_end ? new Date(s.current_period_end).toLocaleDateString() : "—"}
                   </td>
                 </tr>
@@ -116,8 +122,8 @@ export default async function StaffBillingPage({
             })}
             {results.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-muted">
-                  No subscriptions found.
+                <td colSpan={4} className="px-4 py-12 text-center text-muted">
+                  {paid.length === 0 ? "Nobody is paying yet. Everyone is on the free beta." : "Nothing matches that."}
                 </td>
               </tr>
             )}

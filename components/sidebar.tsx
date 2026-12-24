@@ -5,12 +5,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo, LogoMark } from "./logo";
 import { Icon } from "./icons";
+import { AccountAvatar } from "./platform-icon";
+import { platform as platformOf } from "@/lib/platforms";
 import { ActionButton, Dropdown, FormDialog } from "./interactive";
 import { UserFooter } from "./avatar-menu";
 import { DevModeButton } from "./dev-mode-button";
 import { Notifications } from "./notifications";
 
 type WorkspaceLite = { id: string; name: string };
+type AccountLite = { id: number; platform: string; username: string; avatar_url: string | null; status: string };
 
 type NavItem = {
   label: string;
@@ -21,40 +24,22 @@ type NavItem = {
   exclude?: string[];
 };
 
-const SECTIONS: { label: string | null; items: NavItem[] }[] = [
-  {
-    label: null,
-    items: [
-      { label: "Home", href: "/dashboard", icon: "home", exact: true },
-      { label: "Calendar", href: "/dashboard/posts/calendar", icon: "calendar" },
-      {
-        label: "Posts",
-        href: "/dashboard/posts",
-        icon: "list",
-        exclude: ["/dashboard/posts/calendar"],
-      },
-      { label: "Analytics", href: "/dashboard/analytics", icon: "chart" },
-    ],
-  },
-  {
-    label: "Make",
-    items: [
-      { label: "Studio", href: "/dashboard/content-studio", icon: "sparkles" },
-      { label: "Library", href: "/dashboard/library", icon: "folder" },
-      { label: "Batch Scheduler", href: "/dashboard/batch-scheduler", icon: "stack" },
-      { label: "Tools", href: "/dashboard/tools", icon: "wrench" },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { label: "Connections", href: "/dashboard/connections", icon: "link" },
-      // Billing, usage, plans, queue and workspace are tabs inside Settings.
-      { label: "Settings", href: "/dashboard/settings", icon: "gear" },
-      { label: "API Keys", href: "/dashboard/api-keys", icon: "key" },
-      { label: "AI Image Keys", href: "/dashboard/ai-image-keys", icon: "image" },
-    ],
-  },
+const MAIN: NavItem[] = [
+  { label: "Home", href: "/dashboard", icon: "home", exact: true },
+  { label: "Calendar", href: "/dashboard/posts/calendar", icon: "calendar" },
+  { label: "Posts", href: "/dashboard/posts", icon: "list", exclude: ["/dashboard/posts/calendar"] },
+  { label: "Studio", href: "/dashboard/content-studio", icon: "sparkles" },
+  { label: "Library", href: "/dashboard/library", icon: "folder" },
+  { label: "Analytics", href: "/dashboard/analytics", icon: "chart" },
+];
+const CHANNELS: NavItem = { label: "Channels", href: "/dashboard/connections", icon: "link" };
+const MORE: NavItem[] = [
+  { label: "Batch Scheduler", href: "/dashboard/batch-scheduler", icon: "stack" },
+  { label: "Tools", href: "/dashboard/tools", icon: "wrench" },
+  { label: "API Keys", href: "/dashboard/api-keys", icon: "key" },
+  { label: "AI Image Keys", href: "/dashboard/ai-image-keys", icon: "image" },
+  // Billing, usage, plans, queue and workspace are tabs inside Settings.
+  { label: "Settings", href: "/dashboard/settings", icon: "gear" },
 ];
 
 /** The thumb-reach bar on phones. Create sits in the middle; "Menu" opens the drawer. */
@@ -173,7 +158,6 @@ function WorkspaceSwitcher({
             type="button"
             className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-left text-[13px] font-semibold hover:bg-raised"
           >
-            <Icon name="home" size={14} className="text-muted" />
             <span className="hidden max-w-[130px] truncate sm:inline">{current?.name}</span>
             <Icon name="chevronsUpDown" size={12} className="text-muted" />
           </button>
@@ -285,6 +269,7 @@ export function Sidebar({
   planLabel,
   workspaces,
   currentWorkspaceId,
+  accounts,
   isStaff,
   showDevMode,
 }: {
@@ -292,6 +277,7 @@ export function Sidebar({
   planLabel: string | null;
   workspaces: WorkspaceLite[];
   currentWorkspaceId: string;
+  accounts: AccountLite[];
   isStaff?: boolean;
   showDevMode?: boolean;
 }) {
@@ -347,11 +333,29 @@ export function Sidebar({
   });
 
   const showCompactRail = railCompact && !drawerOpen;
+  const navGroup = (items: NavItem[]) => (
+    <div className={`flex flex-col gap-0.5 ${showCompactRail ? "items-center" : ""}`}>
+      {items.map((item) => (
+        <Link
+          key={item.label}
+          {...linkProps(item.href)}
+          title={showCompactRail ? item.label : undefined}
+          aria-label={showCompactRail ? item.label : undefined}
+          aria-current={isActive(item, activePath) ? "page" : undefined}
+          className={`nav-item ${showCompactRail ? "h-10 w-10 justify-center !p-0" : ""}`}
+          data-active={isActive(item, activePath)}
+        >
+          <Icon name={item.icon} size={17} />
+          {!showCompactRail && <span className="flex-1">{item.label}</span>}
+        </Link>
+      ))}
+    </div>
+  );
   const railNav = (
     <nav
       aria-label="Main"
       className={`flex h-full flex-col overflow-y-auto ${
-        showCompactRail ? "items-center gap-4 px-2.5 py-4" : "gap-5 p-4"
+        showCompactRail ? "items-center gap-4 px-2.5 py-4" : "gap-5 px-3 py-4"
       }`}
     >
       <div
@@ -367,7 +371,7 @@ export function Sidebar({
             type="button"
             aria-label={showCompactRail ? "Expand sidebar" : "Collapse sidebar"}
             title={showCompactRail ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink lg:flex"
+            className="hidden h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-raised hover:text-ink lg:flex"
             onClick={() => setRailCompact((v) => !v)}
           >
             <Icon name="sidebarPanel" size={17} />
@@ -383,27 +387,40 @@ export function Sidebar({
         <Icon name="plus" size={showCompactRail ? 20 : 17} strokeWidth={2.5} />
         {!showCompactRail && "Create post"}
       </Link>
-      {SECTIONS.map((section, i) => (
-        <div key={section.label ?? i} className={`flex flex-col gap-0.5 ${showCompactRail ? "items-center" : ""}`}>
-          {section.label && !showCompactRail && (
-            <p className="mb-1 px-3 text-xs font-medium text-muted">{section.label}</p>
-          )}
-          {section.items.map((item) => (
+      {navGroup(MAIN)}
+      {showCompactRail ? (
+        navGroup([CHANNELS])
+      ) : (
+        <div className="flex flex-col gap-0.5">
+          <Link
+            {...linkProps(CHANNELS.href)}
+            aria-current={isActive(CHANNELS, activePath) ? "page" : undefined}
+            data-active={isActive(CHANNELS, activePath)}
+            className="nav-item justify-between"
+          >
+            {CHANNELS.label}
+            <Icon name="plus" size={15} />
+          </Link>
+          {accounts.slice(0, 8).map((a) => (
             <Link
-              key={item.label}
-              {...linkProps(item.href)}
-              title={showCompactRail ? item.label : undefined}
-              aria-label={showCompactRail ? item.label : undefined}
-              aria-current={isActive(item, activePath) ? "page" : undefined}
-              className={`nav-item ${showCompactRail ? "h-10 w-10 justify-center !p-0" : ""}`}
-              data-active={isActive(item, activePath)}
+              key={a.id}
+              {...linkProps(a.status === "needs_reauth" ? CHANNELS.href : `/dashboard/posts?platform=${a.platform}`)}
+              title={`@${a.username} on ${platformOf(a.platform)?.name}`}
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-muted hover:bg-raised hover:text-ink"
             >
-              <Icon name={item.icon} size={18} />
-              {!showCompactRail && <span className="flex-1">{item.label}</span>}
+              <AccountAvatar username={a.username} platformId={a.platform} avatarUrl={a.avatar_url} size={24} />
+              <span className="min-w-0 flex-1 truncate">{a.username}</span>
+              {a.status === "needs_reauth" && <span className="pill bg-warning-bg text-warning-ink">Reconnect</span>}
             </Link>
           ))}
+          {accounts.length > 8 && (
+            <Link {...linkProps(CHANNELS.href)} className="px-2.5 py-1 text-xs text-muted hover:text-ink">
+              {accounts.length - 8} more
+            </Link>
+          )}
         </div>
-      ))}
+      )}
+      {navGroup(MORE)}
       {!showCompactRail && (
         <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-4">
           <FeedbackItem />
@@ -422,13 +439,13 @@ export function Sidebar({
   );
 
   const tabClass =
-    "flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted data-[active=true]:text-primary-deep";
+    "flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted data-[active=true]:font-bold data-[active=true]:text-ink";
 
   return (
     <>
       {/* Sidebar: full height, front layer — brand + nav live here */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden border-r border-line bg-page transition-[width] duration-200 lg:block ${
+        className={`fixed inset-y-0 left-0 z-40 hidden bg-page transition-[width] duration-200 lg:block ${
           railCompact ? "w-[72px]" : "w-[232px]"
         }`}
       >
@@ -436,7 +453,7 @@ export function Sidebar({
       </aside>
 
       {/* Content-area bar: starts beside the sidebar (behind it, not over it) — workspace + account only */}
-      <header className="fixed left-0 right-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-page px-4 lg:left-[var(--pt-sidebar-width,232px)]">
+      <header className="fixed left-0 right-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 lg:absolute lg:left-[var(--pt-sidebar-width,232px)] lg:right-2 lg:top-2 lg:h-12 lg:rounded-t-2xl lg:border lg:border-line">
         <Link href="/dashboard" className="shrink-0 lg:hidden" aria-label="Post Train home">
           <LogoMark size={20} />
         </Link>
@@ -451,7 +468,7 @@ export function Sidebar({
       {/* Phones: thumb-reach tab bar */}
       <nav
         aria-label="Quick navigation"
-        className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(4rem+env(safe-area-inset-bottom))] items-stretch border-t border-line bg-page px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(4rem+env(safe-area-inset-bottom))] items-stretch border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {MOBILE_TABS.slice(0, 2).map((item) => (
           <Link key={item.label} {...linkProps(item.href)} className={tabClass} data-active={isActive(item, activePath)}>

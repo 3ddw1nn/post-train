@@ -131,5 +131,11 @@ ok("base rate clears provider cost", CREDIT_BASE_RATE > USD_PER_CREDIT,
 ok("amounts under the cheapest pack use the base rate (no free discount)",
   creditsForDollars(CREDIT_PACKS[0].price - 1) <= (CREDIT_PACKS[0].price - 1) / CREDIT_BASE_RATE + 1e-9);
 
+// ── Closed beta: invited people get everything free ─────────────────────────
+const beta = { ...sub("pro"), id: "beta-u1", stripe_subscription_id: null };
+ok("beta tester has full access", E.isBetaTester(beta) && E.entitled(beta) && E.maxAccounts(beta) === Infinity && E.planLabel(beta) === "Beta");
+ok("a paying Pro is not a beta tester", !E.isBetaTester({ ...sub("pro"), id: "x", stripe_subscription_id: "sub_1" }));
+ok("a beta tester who later pays stops being one", !E.isBetaTester({ ...beta, stripe_subscription_id: "sub_1" }));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
