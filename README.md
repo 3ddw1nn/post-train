@@ -269,7 +269,7 @@ spent next — fixed packs or any custom amount from $2. Grid/fade-in/slideshow 
 | Variable | Purpose | Example |
 |----------|---------|---------|
 | `PT_SECRET` | Sessions + credential encryption | (64-hex from `openssl rand -hex 32`) |
-| `CONVEX_DEPLOYMENT_NAME` | Convex project URL | `basic-mole-538` |
+| `CONVEX_DEPLOYMENT_NAME` | Convex project URL | `your-deployment-123` |
 | `NEXT_PUBLIC_APP_URL` | Webhook + OAuth redirects | `https://yourdomain.com` |
 
 **OAuth (for testing):**
