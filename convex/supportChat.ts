@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { ConvexError } from "convex/values";
-import { mutation, query, internalMutation, internalQuery, internalAction } from "./_generated/server";
+import { internalMutation, internalQuery, internalAction } from "./_generated/server";
+import { mutation, query } from "./secured";
 import { internal } from "./_generated/api";
 
 const MAX_MESSAGE_LENGTH = 2000;

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { mutationGeneric as mutation, queryGeneric as query } from "convex/server";
+import { mutation, query } from "./secured";
 import { ConvexError, v } from "convex/values";
 import { byLegacyId, now } from "./model";
 import { allowanceUsedSince, purchasedBalance, reverseJobSpend, workspaceIdsForOwner } from "./credits";

@@ -3,7 +3,7 @@ import { currentWorkspace } from "@/lib/workspaces";
 import { getSubscription } from "@/lib/billing";
 import { ownedWorkspaceCap } from "@/lib/entitlements";
 import { memberRole, canManageWorkspace, type WorkspaceRole } from "@/lib/permissions";
-import { listRecords, findRecord, insertRecord, uid, now } from "@/lib/db";
+import { listRecords, findRecord, insertRecord, uid, now, recordById } from "@/lib/db";
 import { Icon } from "@/components/icons";
 import {
   RefreshButton,
@@ -41,11 +41,13 @@ export default async function WorkspaceSettingsPage({
     team = { id, workspace_id: ws.id };
   }
 
-  const [invites, workspaceMembers, users] = await Promise.all([
+  const [invites, workspaceMembers] = await Promise.all([
     listRecords<MemberRow_>("team_members", { team_id: team.id }),
     listRecords<{ workspace_id: string; user_id: string; role: string }>("workspace_members", { workspace_id: ws.id }),
-    listRecords<{ id: string; display_name: string; email: string }>("users"),
   ]);
+  const users = await Promise.all(
+    workspaceMembers.map((wm) => recordById<{ id: string; display_name: string; email: string }>("users", wm.user_id))
+  );
 
   // Roster = every real workspace_members row (source of truth — includes the
   // owner, who never went through the invite flow) plus any invite that's
@@ -53,7 +55,7 @@ export default async function WorkspaceSettingsPage({
   const ROLE_RANK: Record<string, number> = { owner: 0, admin: 1, member: 2 };
   const activeMembers = [
     ...workspaceMembers.map((wm) => {
-      const u = users.find((u) => u.id === wm.user_id);
+      const u = users.find((u) => u?.id === wm.user_id);
       const invite = invites.find((i) => i.user_id === wm.user_id);
       return {
         id: invite?.id ?? 0,

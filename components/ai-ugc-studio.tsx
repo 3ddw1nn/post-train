@@ -308,7 +308,7 @@ function DraftPreview({ draft }: { draft: StudioDraftRow }) {
       // eslint-disable-next-line @next/next/no-img-element
       return (
         <img
-          src={`/ai-personas/${slug}.png`}
+          src={`/ai-personas/${slug}.webp`}
           alt=""
           className="h-16 w-12 shrink-0 rounded-lg object-cover"
         />

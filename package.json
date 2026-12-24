@@ -12,7 +12,9 @@
     "check:analytics": "tsc -p scripts/tsconfig.checks.json && node scripts/check-analytics-shape.mjs",
     "check:aspect": "tsc -p scripts/tsconfig.checks.json && node scripts/check-platform-aspect.mjs",
     "check:credits": "tsc -p scripts/tsconfig.checks.json && node scripts/check-credits.mjs",
-    "check": "npm run check:filters && npm run check:analytics && npm run check:aspect && npm run check:notifications && npm run check:credits",
+    "check": "npm run check:filters && npm run check:analytics && npm run check:aspect && npm run check:notifications && npm run check:credits && npm run check:indexes && npm run check:convex-lock",
+    "check:indexes": "tsc -p scripts/tsconfig.checks.json && node scripts/check-indexes.mjs",
+    "check:convex-lock": "node scripts/check-convex-lock.mjs",
     "check:notifications": "tsc -p scripts/tsconfig.checks.json && node scripts/check-notification-rules.mjs"
   },
   "dependencies": {

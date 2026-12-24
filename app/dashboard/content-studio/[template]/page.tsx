@@ -8,11 +8,7 @@ import { aiUsageThisMonth, STUDIO_TEMPLATES, type StudioTemplate } from "@/lib/s
 import { PROVIDERS, providerConfigured, workspaceKeyConfigured } from "@/lib/image-gen-keys";
 import { getExploreItem, listExploreSlides } from "@/lib/explore";
 import { PaywallCard } from "@/components/paywall-card";
-import { VideoEditorStudio } from "@/components/studio";
-import { SlideshowStudio } from "@/components/slideshow-studio";
-import { GridStudio } from "@/components/grid-studio";
-import { AiUgcStudio } from "@/components/ai-ugc-studio";
-import { ThumbnailStudio } from "@/components/thumbnail-studio";
+import { AiUgcStudio, GridStudio, SlideshowStudio, ThumbnailStudio, VideoEditorStudio } from "@/components/studio-lazy";
 
 export const metadata = { title: "Content Studio" };
 
@@ -34,7 +30,6 @@ export default async function StudioTemplatePage({
   if (template !== "video-editor" && template !== "thumbnail" && !STUDIO_TEMPLATES.includes(template as StudioTemplate)) notFound();
   if (!studioAccess(await getSubscription(user.id))) return <PaywallCard />;
   const ws = await currentWorkspace(user);
-  const usage = await aiUsageThisMonth(ws.id);
 
   if (template === "thumbnail") {
     // BYOK-required — checks the workspace's own key only, no env fallback,
@@ -60,7 +55,7 @@ export default async function StudioTemplatePage({
   }
 
   if (template === "ai-ugc") {
-    const accounts = await accountsForWorkspace(ws.id);
+    const [accounts, usage] = await Promise.all([accountsForWorkspace(ws.id), aiUsageThisMonth(ws.id)]);
     return (
       <AiUgcStudio
         accounts={accounts.map((account) => ({

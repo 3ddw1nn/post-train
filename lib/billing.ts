@@ -2,6 +2,7 @@
 // cancellation) is driven by webhooks (app/api/webhooks/stripe/route.ts) —
 // this file only issues Stripe API calls and mirrors the immediate result
 // into Convex so the UI doesn't have to wait a round trip for the webhook.
+import { cache } from "react";
 import { convexMutation, convexQuery, now, uid } from "./db";
 import { PLANS, API_ADDON, TRIAL_DAYS, CREDIT_PACKS, creditsForDollars, type PaidPlan } from "./billing-data";
 import { stripe, planPriceId, addonPriceId, creditPackPriceId } from "./stripe";
@@ -27,9 +28,10 @@ export type Subscription = {
   updated_at: string;
 };
 
-export async function getSubscription(userId: string): Promise<Subscription | null> {
+/** Cached per page render; route handlers always read fresh. */
+export const getSubscription = cache(async (userId: string): Promise<Subscription | null> => {
   return await convexQuery<Subscription | null>(api.billing.getSubscription, { user_id: userId });
-}
+});
 
 function requireStripeSubscriptionId(sub: Subscription | null): string {
   if (!sub?.stripe_subscription_id) throw new Error("No active subscription found.");

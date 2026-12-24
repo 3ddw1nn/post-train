@@ -21,6 +21,8 @@
     "../lib/billing-data.ts",
     "../lib/analytics-shape.ts",
     "../lib/platform-aspect.ts",
-    "../convex/notificationRules.ts"
+    "../convex/notificationRules.ts",
+    "../convex/schema.ts",
+    "../convex/pickIndex.ts"
   ]
 }

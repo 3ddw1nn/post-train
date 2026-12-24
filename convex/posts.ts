@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { queryGeneric as query, mutationGeneric as mutation } from "convex/server";
+import { mutation, query } from "./secured";
 import { v } from "convex/values";
 import { byLegacyId, nextNumericId, now } from "./model";
 
@@ -20,6 +20,24 @@ const postArgs = {
   media_ids: v.array(v.string()),
   destinations: v.array(v.object({ social_account_id: v.number(), caption_override: v.union(v.string(), v.null()) })),
 };
+
+/** Ids of posts sent to any of these workspaces' accounts on one platform. */
+async function postIdsForPlatform(ctx, workspaceIds: string[], platform: string) {
+  const accounts = (await Promise.all(
+    workspaceIds.map((workspaceId) =>
+      ctx.db
+        .query("social_accounts")
+        .withIndex("by_workspace_platform", (q) => q.eq("workspace_id", workspaceId).eq("platform", platform))
+        .collect()
+    )
+  )).flat();
+  const dests = (await Promise.all(
+    accounts.map((a) =>
+      ctx.db.query("post_destinations").withIndex("by_account", (q) => q.eq("social_account_id", a.id)).collect()
+    )
+  )).flat();
+  return new Set(dests.map((d) => d.post_id));
+}
 
 export const getPost = query({
   args: { id: v.string() },
@@ -48,10 +66,7 @@ export const listPosts = query({
       rows = rows.filter((p) => status === "draft" ? p.is_draft === 1 : p.status === status && p.is_draft === 0);
     }
     if (args.platform) {
-      const matchingAccounts = await ctx.db.query("social_accounts").collect();
-      const accountIds = new Set(matchingAccounts.filter((a) => a.platform === args.platform).map((a) => a.id));
-      const dests = await ctx.db.query("post_destinations").collect();
-      const postIds = new Set(dests.filter((d) => accountIds.has(d.social_account_id)).map((d) => d.post_id));
+      const postIds = await postIdsForPlatform(ctx, args.workspace_ids, args.platform);
       rows = rows.filter((p) => postIds.has(p.id));
     }
     rows.sort((a, b) => (b.scheduled_at ?? b.created_at).localeCompare(a.scheduled_at ?? a.created_at));
@@ -70,15 +85,7 @@ export const postsInRange = query({
       return p.is_draft === 0 && !!when && when >= args.from && when < args.to;
     });
     if (args.platform) {
-      const accounts = await ctx.db
-        .query("social_accounts")
-        .withIndex("by_workspace_platform", (q) =>
-          q.eq("workspace_id", args.workspace_id).eq("platform", args.platform!)
-        )
-        .collect();
-      const accountIds = new Set(accounts.map((a) => a.id));
-      const dests = await ctx.db.query("post_destinations").collect();
-      const postIds = new Set(dests.filter((d) => accountIds.has(d.social_account_id)).map((d) => d.post_id));
+      const postIds = await postIdsForPlatform(ctx, [args.workspace_id], args.platform);
       rows = rows.filter((p) => postIds.has(p.id));
     }
     return rows.sort((a, b) => (a.scheduled_at ?? "").localeCompare(b.scheduled_at ?? ""));
@@ -104,6 +111,42 @@ export const getAccountIds = query({
       .withIndex("by_post", (q) => q.eq("post_id", args.post_id))
       .collect();
     return rows.map((r) => r.social_account_id);
+  },
+});
+
+/** Everything a post card or report joins onto its posts, in one round trip.
+ *  Accounts and media are trimmed to what callers show, so credentials never leave
+ *  Convex. lib/posts.ts's relatedToPosts batches ids to stay inside read limits. */
+export const relatedToPosts = query({
+  args: { post_ids: v.array(v.string()) },
+  handler: async (ctx, args) => {
+    const byPost = async (table: string) =>
+      (await Promise.all(
+        args.post_ids.map((id) => ctx.db.query(table).withIndex("by_post", (q) => q.eq("post_id", id)).collect())
+      )).flat();
+    const byIds = async (table: string, ids) =>
+      (await Promise.all([...new Set(ids)].map((id) => byLegacyId(ctx, table, id)))).filter(Boolean);
+    const [destinations, results, links] = await Promise.all([
+      byPost("post_destinations"),
+      byPost("post_results"),
+      byPost("post_media"),
+    ]);
+    const [accounts, media] = await Promise.all([
+      byIds("social_accounts", [...destinations, ...results].map((row) => row.social_account_id)),
+      byIds("media", links.map((link) => link.media_id)),
+    ]);
+    return {
+      destinations,
+      results,
+      links,
+      accounts: accounts.map(({ id, username, platform, avatar_url }) => ({ id, username, platform, avatar_url })),
+      media: media.map(({ id, kind, duration_s, studio_template }) => ({
+        id,
+        kind,
+        duration_s,
+        studio_template: studio_template ?? null,
+      })),
+    };
   },
 });
 

@@ -1,11 +1,7 @@
 // @ts-nocheck
-import { mutationGeneric as mutation, queryGeneric as query } from "convex/server";
+import { mutation, query } from "./secured";
 import { v } from "convex/values";
-import { byLegacyId, nextNumericId, now } from "./model";
-
-function matches(row: Record<string, unknown>, filters: Record<string, unknown>) {
-  return Object.entries(filters).every(([key, value]) => row[key] === value);
-}
+import { byLegacyId, nextNumericId, now, rowsWhere } from "./model";
 
 export const getByLegacyId = query({
   args: { table: v.string(), id: v.union(v.string(), v.number()) },
@@ -14,26 +10,17 @@ export const getByLegacyId = query({
 
 export const findOne = query({
   args: { table: v.string(), filters: v.any() },
-  handler: async (ctx, args) => {
-    const rows = await ctx.db.query(args.table).collect();
-    return rows.find((row) => matches(row, args.filters)) ?? null;
-  },
+  handler: async (ctx, args) => (await rowsWhere(ctx, args.table, args.filters))[0] ?? null,
 });
 
 export const list = query({
   args: { table: v.string(), filters: v.optional(v.any()) },
-  handler: async (ctx, args) => {
-    const rows = await ctx.db.query(args.table).collect();
-    return args.filters ? rows.filter((row) => matches(row, args.filters)) : rows;
-  },
+  handler: async (ctx, args) => await rowsWhere(ctx, args.table, args.filters),
 });
 
 export const count = query({
   args: { table: v.string(), filters: v.optional(v.any()) },
-  handler: async (ctx, args) => {
-    const rows = await ctx.db.query(args.table).collect();
-    return args.filters ? rows.filter((row) => matches(row, args.filters)).length : rows.length;
-  },
+  handler: async (ctx, args) => (await rowsWhere(ctx, args.table, args.filters)).length,
 });
 
 export const insert = mutation({
@@ -54,13 +41,9 @@ export const patchByLegacyId = mutation({
 export const patchWhere = mutation({
   args: { table: v.string(), filters: v.any(), patch: v.any() },
   handler: async (ctx, args) => {
-    const rows = await ctx.db.query(args.table).collect();
-    const changed = [];
-    for (const row of rows.filter((candidate) => matches(candidate, args.filters))) {
-      await ctx.db.patch(row._id, args.patch);
-      changed.push(row._id);
-    }
-    return changed.length;
+    const rows = await rowsWhere(ctx, args.table, args.filters);
+    for (const row of rows) await ctx.db.patch(row._id, args.patch);
+    return rows.length;
   },
 });
 
@@ -77,13 +60,9 @@ export const deleteByLegacyId = mutation({
 export const deleteWhere = mutation({
   args: { table: v.string(), filters: v.any() },
   handler: async (ctx, args) => {
-    const rows = await ctx.db.query(args.table).collect();
-    let count = 0;
-    for (const row of rows.filter((candidate) => matches(candidate, args.filters))) {
-      await ctx.db.delete(row._id);
-      count++;
-    }
-    return count;
+    const rows = await rowsWhere(ctx, args.table, args.filters);
+    for (const row of rows) await ctx.db.delete(row._id);
+    return rows.length;
   },
 });
 

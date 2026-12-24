@@ -6,6 +6,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { convexMutation, convexQuery, listRecords, uid } from "./db";
 import { ANALYTICS_PLATFORMS } from "./platforms";
 import { mediaFileUrl } from "./media";
+import { relatedToPosts } from "./posts";
 import { api } from "@/convex/_generated/api";
 
 export type AnalyticsRecord = {
@@ -51,16 +52,7 @@ export async function syncAnalytics(
     "posts",
     { workspace_id: workspaceId }
   );
-  const results = await listRecords<{
-    id: string;
-    post_id: string;
-    platform: string;
-    platform_post_id: string | null;
-    share_url: string | null;
-    success: number;
-  }>("post_results");
-  const postMedia = await listRecords<{ post_id: string; media_id: string; sort_order: number }>("post_media");
-  const media = await listRecords<{ id: string; kind: string; duration_s: number | null }>("media");
+  const { results, links: postMedia, media } = await relatedToPosts(posts.map((p) => p.id));
   for (const plat of platforms) {
     const rows = results
       .filter((r) => r.platform === plat && r.success === 1)
@@ -125,22 +117,19 @@ export type EnrichedAnalyticsRecord = AnalyticsRecord & {
  * Every analytics row for a workspace, joined to its post's type and the
  * Content Studio template that produced its media.
  *
- * ponytail: four full-table reads joined in memory, same as syncAnalytics
- * above. Fine at one workspace's scale; the upgrade path if a workspace ever
- * outgrows it is to denormalize post_type/studio_template onto
+ * ponytail: joins every post in the workspace in memory. The upgrade path if a
+ * workspace outgrows it is to denormalize post_type/studio_template onto
  * analytics_records at sync time and drop this join entirely.
  */
 export async function listAnalyticsEnriched(workspaceId: string): Promise<EnrichedAnalyticsRecord[]> {
-  const [{ data }, posts, results, postMedia, media] = await Promise.all([
+  const [{ data }, posts] = await Promise.all([
     listAnalytics(workspaceId, { timeframe: "all", limit: 5000 }),
     listRecords<{ id: string; type: string; workspace_id: string }>("posts", { workspace_id: workspaceId }),
-    listRecords<{ id: string; post_id: string }>("post_results"),
-    listRecords<{ post_id: string; media_id: string; sort_order: number }>("post_media"),
-    listRecords<{ id: string; studio_template?: string | null }>("media"),
   ]);
+  const { results, links: postMedia, media } = await relatedToPosts(posts.map((p) => p.id));
   const postById = new Map(posts.map((p) => [p.id, p]));
   const postIdByResult = new Map(results.map((r) => [r.id, r.post_id]));
-  const templateByMedia = new Map(media.map((m) => [m.id, m.studio_template ?? null]));
+  const templateByMedia = new Map(media.map((m) => [m.id, m.studio_template]));
   const templateByPost = new Map<string, string | null>();
   for (const link of [...postMedia].sort((a, b) => a.sort_order - b.sort_order)) {
     if (!templateByPost.get(link.post_id)) {

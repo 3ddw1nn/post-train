@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { listRecords } from "@/lib/db";
 import type { User } from "@/lib/auth";
-import { listPosts, type PostRow } from "@/lib/posts";
+import { listPosts, relatedToPosts, type PostRow } from "@/lib/posts";
 import { formatInTz } from "@/lib/tz";
 import { platform as platformOf } from "@/lib/platforms";
 import { EmptyState, StatusPill } from "./ui";
@@ -78,53 +77,18 @@ export async function PostsListPage({
     );
   }
 
-  const [destRows, accounts, resultRows, mediaLinks, mediaRows] = await Promise.all([
-    listRecords<{ post_id: string; social_account_id: number }>("post_destinations"),
-    listRecords<{ id: number; username: string; platform: string; avatar_url: string | null }>("social_accounts"),
-    listRecords<ResultRow & { post_id: string; social_account_id: number }>("post_results"),
-    listRecords<{ post_id: string; media_id: string; sort_order: number }>("post_media"),
-    listRecords<{ id: string; kind: string }>("media"),
-  ]);
-
-  const enriched = data.map((post) => {
-        const dests = destRows
-          .filter((d) => d.post_id === post.id)
-          .map((d) => {
-            const account = accounts.find((a) => a.id === d.social_account_id);
-            return account
-              ? {
-                  social_account_id: d.social_account_id,
-                  username: account.username,
-                  platform: account.platform,
-                  avatar_url: account.avatar_url,
-                }
-              : null;
-          })
-          .filter(Boolean) as DestRow[];
-        const results =
-          post.status === "posted" || post.status === "failed"
-            ? resultRows
-                .filter((r) => r.post_id === post.id)
-                .map((r) => ({
-                  platform: r.platform,
-                  success: r.success,
-                  share_url: r.share_url,
-                  error_message: r.error_message,
-                  username: accounts.find((a) => a.id === r.social_account_id)?.username ?? "",
-                }))
-            : [];
-        const firstLink = mediaLinks
-          .filter((m) => m.post_id === post.id)
-          .sort((a, b) => a.sort_order - b.sort_order)[0];
-        const thumb = firstLink ? mediaRows.find((m) => m.id === firstLink.media_id) : undefined;
-        return { post, dests, results, thumb: thumb ?? null };
-      });
-
-  const searched = applyPostFilters(enriched, query);
+  // Only a search or platform filter needs every post's accounts and results.
+  // Otherwise the joins are loaded for the one page being shown.
+  const filtersOnJoins = !!query.q.trim() || query.platform !== "all";
+  const searched = applyPostFilters(
+    filtersOnJoins ? await enrichPosts(data) : data.map((post) => ({ post, dests: [], results: [], thumb: null })),
+    query
+  );
   const timeBuckets = timeBucketOptions(searched.beforePeriod, query.period);
   const pageCount = Math.max(1, Math.ceil(searched.posts.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, Number.isFinite(query.page) ? query.page : 1), pageCount);
-  const pagePosts = searched.posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageRows = searched.posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pagePosts = filtersOnJoins ? pageRows : await enrichPosts(pageRows.map(({ post }) => post));
   const groups = groupByMonth(pagePosts);
 
   if (searched.posts.length === 0) {
@@ -163,6 +127,43 @@ export async function PostsListPage({
       <PostsPagination page={page} pageCount={pageCount} total={searched.posts.length} filter={filter} query={query} />
     </PostsListShell>
   );
+}
+
+async function enrichPosts(posts: PostRow[]): Promise<EnrichedPost[]> {
+  const { destinations, results, links, accounts, media } = await relatedToPosts(posts.map((p) => p.id));
+  const accountById = new Map(accounts.map((a) => [a.id, a]));
+  const mediaById = new Map(media.map((m) => [m.id, m]));
+  const destsByPost = Map.groupBy(destinations, (d) => d.post_id);
+  const resultsByPost = Map.groupBy(results, (r) => r.post_id);
+  const linksByPost = Map.groupBy(links, (l) => l.post_id);
+  return posts.map((post) => {
+    const firstLink = (linksByPost.get(post.id) ?? []).sort((a, b) => a.sort_order - b.sort_order)[0];
+    return {
+      post,
+      dests: (destsByPost.get(post.id) ?? []).flatMap((d) => {
+        const account = accountById.get(d.social_account_id);
+        return account
+          ? [{
+              social_account_id: d.social_account_id,
+              username: account.username,
+              platform: account.platform,
+              avatar_url: account.avatar_url,
+            }]
+          : [];
+      }),
+      results:
+        post.status === "posted" || post.status === "failed"
+          ? (resultsByPost.get(post.id) ?? []).map((r) => ({
+              platform: r.platform,
+              success: r.success,
+              share_url: r.share_url,
+              error_message: r.error_message,
+              username: accountById.get(r.social_account_id)?.username ?? "",
+            }))
+          : [],
+      thumb: (firstLink && mediaById.get(firstLink.media_id)) ?? null,
+    };
+  });
 }
 
 function applyPostFilters(posts: EnrichedPost[], query: PostQuery) {

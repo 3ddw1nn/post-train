@@ -196,7 +196,7 @@ async function main() {
   }
 
   const client = new ConvexHttpClient(required("NEXT_PUBLIC_CONVEX_URL"));
-  const result = await client.mutation(anyApi.explore.seedSampleItems, { items });
+  const result = await client.mutation(anyApi.explore.seedSampleItems, { items, server_secret: required("PT_CONVEX_SECRET") });
   console.log("Seed result:", result);
 }
 

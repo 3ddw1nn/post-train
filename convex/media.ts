@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { queryGeneric as query, mutationGeneric as mutation } from "convex/server";
+import { mutation, query } from "./secured";
 import { v } from "convex/values";
 import { byLegacyId, now } from "./model";
 
@@ -261,11 +261,11 @@ export const removeIfUnreferenced = mutation({
     if (postLinks.length > 0) return null;
     const [drafts, jobs, media] = await Promise.all([
       ctx.db.query("studio_drafts").withIndex("by_workspace", (q) => q.eq("workspace_id", args.workspace_id)).collect(),
-      ctx.db.query("studio_jobs").collect(),
+      ctx.db.query("studio_jobs").withIndex("by_workspace", (q) => q.eq("workspace_id", args.workspace_id)).collect(),
       ctx.db.query("media").withIndex("by_workspace_status", (q) => q.eq("workspace_id", args.workspace_id).eq("upload_status", "uploaded")).collect(),
     ]);
     if (drafts.some((draft) => draft.state.includes(args.id))) return null;
-    if (jobs.some((job) => job.workspace_id === args.workspace_id && (job.output_media_id === args.id || job.output_media_ids?.includes(args.id) || job.params.includes(args.id)))) return null;
+    if (jobs.some((job) => job.output_media_id === args.id || job.output_media_ids?.includes(args.id) || job.params.includes(args.id))) return null;
     if (media.some((candidate) => candidate.id !== args.id && candidate.thumbnail_media_id === args.id)) return null;
     await ctx.db.delete(row._id);
     return { id: row.id, kind: row.kind, name: row.name };

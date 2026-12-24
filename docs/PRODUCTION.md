@@ -27,11 +27,24 @@ Use this document for launch readiness. `TODO.md` holds product and platform wor
 ### 1. Verify the production environment end to end
 
 - [ ] Confirm `NEXT_PUBLIC_APP_URL=https://posttrain.app` in Vercel production
-- [ ] Confirm Vercel and Render both point at the intended **Convex production** deployment, not a development deployment
+- [x] Confirm Vercel and Render both point at the intended **Convex production** deployment, not a development deployment
 - [ ] Confirm production Convex environment variables, especially support-chat and signing keys
 - [ ] Confirm production R2 credentials are scoped to the Post Train bucket only
 - [ ] Confirm the deployed commit is the intended release candidate
 - [ ] Run the smoke-test checklist below against `posttrain.app`
+
+### 1b. Lock Convex to our own servers
+
+Every public Convex function needs `PT_CONVEX_SECRET` (`convex/secured.ts`). Do these in order; the site stays up throughout. The live site and Render use the Convex **production** deployment (`--prod`); local dev uses the separate dev deployment, which has its own secret in `.env.local`.
+
+- [x] Set the secret in Convex: `openssl rand -hex 32 | tr -d '\n' | npx convex env set PT_CONVEX_SECRET --prod`, then `npx convex env set PT_CONVEX_ALLOW_UNSIGNED 1 --prod`
+- [ ] Copy it (`npx convex env get PT_CONVEX_SECRET --prod | tr -d '\n' | pbcopy`) into `PT_CONVEX_SECRET` in Vercel (production) and Render. Do this before pushing `main`, which deploys both
+- [x] Deploy the Convex functions: `npx convex deploy`. The current site keeps working because unsigned calls are still allowed
+- [ ] Push `main` to deploy Vercel and Render, then sign in and open Posts
+- [ ] Lock it: `npx convex env remove PT_CONVEX_ALLOW_UNSIGNED --prod`
+- [ ] Sign in again, and confirm a scheduled post still publishes (that proves Render has the secret)
+
+If something breaks after the last step, set `PT_CONVEX_ALLOW_UNSIGNED` back to `1`: it takes effect without a deploy.
 
 ### 2. Update third-party OAuth and webhook configuration
 

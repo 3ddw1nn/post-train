@@ -44,7 +44,7 @@ export function listPersonas(): StudioPersona[] {
   return STOCK_PERSONAS.map(([id, name, voice]) => ({
     id: `stock-${id}`,
     name,
-    preview_image_url: `/ai-personas/${id}.png`,
+    preview_image_url: `/ai-personas/${id}.webp`,
     source: "stock",
     is_demo: !replicateEnabled(),
     default_voice: voice,

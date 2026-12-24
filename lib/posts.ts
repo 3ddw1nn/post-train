@@ -79,6 +79,42 @@ export async function mediaKinds(mediaIds: string[]): Promise<{ id: string; kind
   return await convexQuery<{ id: string; kind: string }[]>(api.media.getUploadedKinds, { ids: mediaIds });
 }
 
+export type RelatedToPosts = {
+  destinations: { post_id: string; social_account_id: number }[];
+  results: {
+    id: string;
+    post_id: string;
+    social_account_id: number;
+    platform: string;
+    success: number;
+    platform_post_id: string | null;
+    share_url: string | null;
+    error_code: string | null;
+    error_message: string | null;
+    completed_at: string;
+  }[];
+  links: { post_id: string; media_id: string; sort_order: number }[];
+  accounts: { id: number; username: string; platform: string; avatar_url: string | null }[];
+  media: { id: string; kind: string; duration_s: number | null; studio_template: string | null }[];
+};
+
+/** Destinations, results, accounts and media for these posts only. */
+export async function relatedToPosts(postIds: string[]): Promise<RelatedToPosts> {
+  const batches: string[][] = [];
+  for (let i = 0; i < postIds.length; i += 100) batches.push(postIds.slice(i, i + 100));
+  const parts = await Promise.all(
+    batches.map((post_ids) => convexQuery<RelatedToPosts>(api.posts.relatedToPosts, { post_ids }))
+  );
+  // Accounts and media can repeat across batches; every caller looks them up by id.
+  return {
+    destinations: parts.flatMap((p) => p.destinations),
+    results: parts.flatMap((p) => p.results),
+    links: parts.flatMap((p) => p.links),
+    accounts: parts.flatMap((p) => p.accounts),
+    media: parts.flatMap((p) => p.media),
+  };
+}
+
 function inferType(kinds: string[]): PostType {
   if (kinds.includes("video")) return "video";
   if (kinds.length > 0) return "image";
