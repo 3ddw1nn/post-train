@@ -4,7 +4,7 @@ export function LogoMark({ size = 28 }: { size?: number }) {
   return (
     <span
       aria-hidden
-      className="inline-block shrink-0 bg-primary [mask:url(/logo-green.webp)_center/contain_no-repeat]"
+      className="inline-block shrink-0 bg-primary [mask:url(/logo-black.webp)_center/contain_no-repeat]"
       style={{ width: size * LOGO_MARK_ASPECT, height: size }}
     />
   );
