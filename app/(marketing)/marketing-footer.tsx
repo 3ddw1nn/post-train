@@ -10,28 +10,28 @@ export function MarketingFooter() {
         <div>
           <Logo size={24} />
           <p className="mt-3 max-w-52 text-sm text-muted">
-            Post everywhere in one trip. Upload once, publish to 11 platforms.
+            Film it once. Post it everywhere.
           </p>
         </div>
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">Links</p>
-          <ul className="mt-3 flex flex-col gap-2 text-sm">
-            <li><Link href="/contact" className="hover:underline">Contact us</Link></li>
-            <li><Link href="/#pricing" className="hover:underline">Pricing</Link></li>
-            <li><Link href="/blog" className="hover:underline">Blog</Link></li>
-            <li><Link href="/affiliates" className="hover:underline">Affiliates</Link></li>
-            <li><Link href="/dashboard/settings/billing" className="hover:underline">Billing</Link></li>
-            <li><Link href="/agents" className="hover:underline">AI Agents</Link></li>
-            <li><Link href="/mcp" className="hover:underline">MCP</Link></li>
-            <li><Link href="/docs/api" className="hover:underline">API Docs</Link></li>
+          <p className="font-display font-bold">Links</p>
+          <ul className="mt-3 flex flex-col gap-2 text-sm text-muted">
+            <li><Link href="/contact" className="hover:text-ink">Contact us</Link></li>
+            <li><Link href="/#pricing" className="hover:text-ink">Pricing</Link></li>
+            <li><Link href="/blog" className="hover:text-ink">Blog</Link></li>
+            <li><Link href="/affiliates" className="hover:text-ink">Affiliates</Link></li>
+            <li><Link href="/dashboard/settings/billing" className="hover:text-ink">Billing</Link></li>
+            <li><Link href="/agents" className="hover:text-ink">AI Agents</Link></li>
+            <li><Link href="/mcp" className="hover:text-ink">MCP</Link></li>
+            <li><Link href="/docs/api" className="hover:text-ink">API Docs</Link></li>
           </ul>
         </div>
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">Platforms</p>
-          <ul className="mt-3 flex flex-col gap-2 text-sm">
+          <p className="font-display font-bold">Platforms</p>
+          <ul className="mt-3 flex flex-col gap-2 text-sm text-muted">
             {PLATFORMS.map((p) => (
               <li key={p.id}>
-                <Link href={`/${p.slug}`} className="hover:underline">
+                <Link href={`/${p.slug}`} className="hover:text-ink">
                   {p.name} scheduler
                 </Link>
               </li>
@@ -39,17 +39,17 @@ export function MarketingFooter() {
           </ul>
         </div>
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">Free tools</p>
-          <ul className="mt-3 flex flex-col gap-2 text-sm">
+          <p className="font-display font-bold">Free tools</p>
+          <ul className="mt-3 flex flex-col gap-2 text-sm text-muted">
             {PUBLIC_TOOL_LIST.map((t) => (
               <li key={t.slug}>
-                <Link href={`/tools/${t.slug}`} className="hover:underline">
+                <Link href={`/tools/${t.slug}`} className="hover:text-ink">
                   {t.name}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/growth-playbook" className="hover:underline">
+              <Link href="/growth-playbook" className="hover:text-ink">
                 Growth guide
               </Link>
             </li>
@@ -59,8 +59,8 @@ export function MarketingFooter() {
       <div className="border-t border-line py-5 text-center text-xs text-muted">
         <p>
           © {new Date().getFullYear()} Post Train ·{" "}
-          <Link href="/tos" className="hover:underline">Terms of Service</Link> ·{" "}
-          <Link href="/privacy-policy" className="hover:underline">Privacy Policy</Link>
+          <Link href="/tos" className="hover:text-ink">Terms of Service</Link> ·{" "}
+          <Link href="/privacy-policy" className="hover:text-ink">Privacy Policy</Link>
         </p>
       </div>
     </footer>

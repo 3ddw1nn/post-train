@@ -14,7 +14,7 @@ export default async function OnboardingLayout({
 
   return (
     <div className="flex h-dvh flex-col bg-page-onboarding">
-      <header className="shrink-0 border-b border-line bg-white">
+      <header className="shrink-0 border-b border-line bg-surface">
         <div className="flex items-center justify-between px-6 py-3">
           <Link href="/" className="shrink-0">
             <Logo size={24} />

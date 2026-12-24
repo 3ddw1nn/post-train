@@ -58,7 +58,7 @@ export default async function StaffUsersPage({
 
   return (
     <div className="fade-up">
-      <h1 className="text-2xl font-bold">Users</h1>
+      <h1 className="text-3xl font-bold">Users</h1>
       <form className="mt-4 flex gap-2" action="/staff">
         <input
           type="text"
@@ -74,7 +74,7 @@ export default async function StaffUsersPage({
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-page/50 text-left text-xs font-bold uppercase text-muted">
+          <thead className="bg-page/50 text-left text-xs font-bold text-muted">
             <tr>
               <th className="px-4 py-2">Email</th>
               <th className="px-4 py-2">Name</th>
@@ -130,7 +130,7 @@ export default async function StaffUsersPage({
                 <div className="flex items-center gap-2">
                   <Icon name="home" size={14} className="text-muted" />
                   <p className="font-semibold">{workspace.name}</p>
-                  <span className="pill bg-gray-100 capitalize text-gray-600">{role}</span>
+                  <span className="pill bg-raised capitalize text-muted">{role}</span>
                 </div>
                 {accounts.length === 0 ? (
                   <p className="mt-2 text-xs text-muted">No connected accounts.</p>

@@ -59,7 +59,7 @@ export default async function StaffBillingPage({
 
   return (
     <div className="fade-up">
-      <h1 className="text-2xl font-bold">Billing</h1>
+      <h1 className="text-3xl font-bold">Billing</h1>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <form className="flex gap-2" action="/staff/billing">
@@ -70,14 +70,14 @@ export default async function StaffBillingPage({
           </button>
         </form>
         <div className="ml-auto flex flex-wrap gap-1.5">
-          <Link href={qs({ status: undefined })} className={`pill ${!status ? "bg-primary-soft text-primary-deep" : "bg-gray-100 text-gray-600"}`}>
+          <Link href={qs({ status: undefined })} className={`pill ${!status ? "bg-primary-soft text-primary-deep" : "bg-raised text-muted"}`}>
             All
           </Link>
           {Object.keys(STATUS_TONE).map((s) => (
             <Link
               key={s}
               href={qs({ status: s })}
-              className={`pill capitalize ${status === s ? "bg-primary-soft text-primary-deep" : "bg-gray-100 text-gray-600"}`}
+              className={`pill capitalize ${status === s ? "bg-primary-soft text-primary-deep" : "bg-raised text-muted"}`}
             >
               {s.replace("_", " ")}
             </Link>
@@ -87,7 +87,7 @@ export default async function StaffBillingPage({
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-page/50 text-left text-xs font-bold uppercase text-muted">
+          <thead className="bg-page/50 text-left text-xs font-bold text-muted">
             <tr>
               <th className="px-4 py-2">User</th>
               <th className="px-4 py-2">Plan</th>

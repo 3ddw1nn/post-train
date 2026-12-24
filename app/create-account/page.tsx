@@ -6,6 +6,6 @@ export const metadata = { title: "Create account" };
 
 export default async function CreateAccountPage() {
   const user = await getSessionUser();
-  if (user) redirect("/dashboard/create");
+  if (user) redirect("/dashboard");
   return <AuthCard mode="signup" />;
 }

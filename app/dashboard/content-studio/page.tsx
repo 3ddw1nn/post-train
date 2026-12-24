@@ -8,57 +8,83 @@ import { PlatformIconRow } from "@/components/platform-icon";
 
 export const metadata = { title: "Content Studio" };
 
+const CREATORS = ["maya", "leo", "priya", "jordan"];
+
 const TEMPLATES: {
   id: string;
   title: string;
   desc: string;
-  tags: string[];
-  icon: string;
-  featured?: boolean;
   postType: PostType;
+  preview: React.ReactNode;
 }[] = [
-  {
-    id: "ai-ugc",
-    title: "AI UGC Video Studio",
-    desc: "Pick a persona, add your hook text and CTA clip — ship UGC-style videos at volume.",
-    tags: ["AI avatar video"],
-    icon: "sparkles",
-    featured: true,
-    postType: "video",
-  },
   {
     // The persisted template slug stays "fade-in" (studio_jobs/studio_drafts
     // rows already carry it); "video-editor" is a friendlier URL alias.
     id: "video-editor",
     title: "Video Editor",
-    desc: "Build a sequence on a timeline — trim, reorder, and drop a transition on every cut.",
-    tags: ["Timeline editing"],
-    icon: "video",
+    desc: "Trim, reorder, and drop a transition on every cut.",
     postType: "video",
+    preview: (
+      <span className="relative flex w-full max-w-48 flex-col gap-1.5">
+        <span className="flex gap-1">
+          <span className="h-9 flex-[3] rounded-md bg-primary" />
+          <span className="h-9 flex-[2] rounded-md bg-primary/60" />
+          <span className="h-9 flex-[4] rounded-md bg-primary/35" />
+        </span>
+        <span className="ml-6 h-3.5 w-2/3 rounded bg-ink/25" />
+        <span className="h-3.5 w-full rounded bg-ink/15" />
+        <span className="absolute -inset-y-2 left-[45%] w-0.5 rounded-full bg-ink" />
+      </span>
+    ),
   },
   {
     id: "grid-2x2",
     title: "2x2 Grid Video",
-    desc: "Four clips playing in a satisfying grid — a proven short-form format.",
-    tags: ["4 clips at once"],
-    icon: "grid",
+    desc: "Four clips playing at once in one frame.",
     postType: "video",
+    preview: (
+      <span className="grid h-32 w-[72px] grid-cols-2 gap-0.5 overflow-hidden rounded-xl">
+        {CREATORS.map((c) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={c} src={`/ai-personas/${c}.webp`} alt="" className="h-full min-h-0 w-full object-cover" />
+        ))}
+      </span>
+    ),
   },
   {
     id: "slideshow",
     title: "Slideshow",
-    desc: "Drop your own photos into a proven slide structure, with hook text baked onto each one.",
-    tags: ["Photos + hook text"],
-    icon: "image",
+    desc: "Your photos in a proven slide structure, with hook text on each one.",
     postType: "image",
+    preview: (
+      <span className="flex gap-2">
+        {["Hook", "Story", "Payoff"].map((label, i) => (
+          <span
+            key={label}
+            className={`flex h-28 w-[72px] items-center justify-center rounded-xl text-xs font-bold ${
+              i === 0 ? "bg-primary text-primary-contrast" : "bg-raised text-primary-dark"
+            }`}
+          >
+            {label}
+          </span>
+        ))}
+      </span>
+    ),
   },
   {
     id: "thumbnail",
     title: "Thumbnail Maker",
-    desc: "Design or AI-generate a video thumbnail — upload a background, grab a video frame, or generate one — then attach it to a video.",
-    tags: ["AI + frame capture"],
-    icon: "image",
+    desc: "Upload a background, grab a video frame, or generate one, then attach it to a video.",
     postType: "image",
+    preview: (
+      <span className="relative block aspect-video h-28 overflow-hidden rounded-xl">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/ai-personas/jordan.webp" alt="" className="h-full w-full object-cover object-[50%_28%]" />
+        <span className="absolute bottom-2 left-2 rounded bg-primary px-1.5 py-0.5 font-display text-sm font-extrabold text-primary-contrast">
+          Watch this
+        </span>
+      </span>
+    ),
   },
 ];
 
@@ -67,89 +93,59 @@ export default async function StudioPage() {
   const sub = await getSubscription(user.id);
   const unlocked = studioAccess(sub);
 
+  const href = (id: string) => (unlocked ? `/dashboard/content-studio/${id}` : "/dashboard/settings/plans");
+
   return (
     <div className="fade-up">
-      <div className="card p-6">
-        <div className="mt-1 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <h1 className="text-2xl font-bold">Content Studio</h1>
-          <p className="text-sm text-muted">
-            Pick a template to start — from quick clip edits to full AI-generated UGC.
-          </p>
-        </div>
+      <h1 className="text-3xl font-bold sm:text-4xl">Content Studio</h1>
+      <p className="mt-1.5 text-muted">Start from a template. Finish with something ready to post.</p>
 
-        {/* Featured banner */}
-        <div className="mt-5 rounded-xl border border-line bg-primary-soft/30 p-5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="pill bg-primary-soft text-primary-deep">Studio</span>
-            <span className="pill bg-primary-soft text-primary-deep">Multi-platform</span>
-          </div>
-          <h2 className="mt-1.5 text-lg font-bold text-wrap balance">
-            Create a week of content in minutes
-          </h2>
-          <p className="mt-2 max-w-xl text-sm text-muted">
-            Pick a template, customize in seconds, schedule across all platforms. Your
-            content library grows while you sleep.
-          </p>
-        </div>
+      <Link
+        href={href("ai-ugc")}
+        className="group mt-8 grid overflow-hidden rounded-[var(--radius-card)] bg-stage transition-colors hover:bg-primary-soft md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+      >
+        <span className="flex flex-col items-start p-6 sm:p-8">
+          <span className="font-display text-2xl font-bold sm:text-3xl">AI UGC Video Studio</span>
+          <span className="mt-2 max-w-sm text-primary-dark">
+            Pick an AI creator, write the hook, add your CTA clip. Get a talking video back.
+          </span>
+          <span className="mt-4">
+            <PlatformIconRow ids={platformsForType("video").map((p) => p.id)} size={15} />
+          </span>
+          <span className="btn-primary mt-6 md:mt-auto">
+            {unlocked ? "Pick a creator" : (<><Icon name="lock" size={14} /> Upgrade to use</>)}
+          </span>
+        </span>
+        <span className="grid h-56 grid-cols-4 gap-1 md:h-80">
+          {CREATORS.map((c) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={c} src={`/ai-personas/${c}.webp`} alt="" className="h-full min-h-0 w-full object-cover object-[50%_25%]" />
+          ))}
+        </span>
+      </Link>
 
-        {/* Template list — a row per template, not a card grid */}
-        <div className="mt-5 flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line">
-          {TEMPLATES.map((t) => (
-            <div
-              key={t.id}
-              className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 ${
-                t.featured ? "bg-primary-soft/50" : ""
-              }`}
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+        {TEMPLATES.map((t) => (
+          <li key={t.id}>
+            <Link
+              href={href(t.id)}
+              className="card flex h-full flex-col overflow-hidden transition-colors hover:border-primary/60 hover:bg-raised"
             >
-              <span
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                  t.featured
-                    ? "bg-primary text-primary-contrast"
-                    : "bg-primary-soft text-primary-deep"
-                }`}
-              >
-                <Icon name={t.icon} size={20} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-bold">{t.title}</h3>
-                  {t.featured && (
-                    <span className="pill bg-primary text-primary-contrast">Featured</span>
-                  )}
-                  {t.tags.map((tag) => (
-                    <span key={tag} className="pill bg-page text-muted">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-0.5 text-sm text-muted">{t.desc}</p>
-                <span className="mt-1.5 block">
+              <span className="flex h-44 items-center justify-center bg-page px-6">{t.preview}</span>
+              <span className="flex flex-1 flex-col p-5">
+                <span className="flex items-center gap-2 font-display text-lg font-bold">
+                  {t.title}
+                  {!unlocked && <Icon name="lock" size={14} className="text-muted" />}
+                </span>
+                <span className="mt-1 text-sm text-muted">{t.desc}</span>
+                <span className="mt-auto pt-4">
                   <PlatformIconRow ids={platformsForType(t.postType).map((p) => p.id)} size={14} />
                 </span>
-              </div>
-              <div className="flex items-center gap-2 sm:shrink-0">
-                {!unlocked && (
-                  <span
-                    className="flex h-7 w-7 items-center justify-center rounded-md bg-page text-muted"
-                    title="Requires an upgrade"
-                  >
-                    <Icon name="lock" size={13} />
-                  </span>
-                )}
-                {unlocked ? (
-                  <Link href={`/dashboard/content-studio/${t.id}`} className="btn-primary !py-1.5">
-                    Use template
-                  </Link>
-                ) : (
-                  <Link href="/dashboard/settings/plans" className="btn-subtle !py-1.5">
-                    Upgrade
-                  </Link>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

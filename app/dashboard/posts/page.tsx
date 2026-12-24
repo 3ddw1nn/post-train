@@ -51,7 +51,7 @@ export default async function PostsPage({
   return (
     <div className="fade-up">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="text-2xl font-bold">Posts</h1>
+        <h1 className="text-3xl font-bold">Posts</h1>
         <p className="text-sm text-muted">{active.subtitle}</p>
       </div>
 

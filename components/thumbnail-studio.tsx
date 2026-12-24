@@ -42,7 +42,7 @@ type FontId = (typeof FONTS)[number]["id"];
 const TEXT_STYLES = [
   { id: "shadow", name: "Shadow", className: "text-white [text-shadow:0_0.06em_0_rgba(0,0,0,0.85)]", fill: "#ffffff", effect: "shadow" },
   { id: "light", name: "Light", className: "text-white", fill: "#ffffff", effect: "none" },
-  { id: "dark", name: "Dark", className: "text-ink", fill: "#1c1c1e", effect: "none" },
+  { id: "dark", name: "Dark", className: "text-[#1c1c1e]", fill: "#1c1c1e", effect: "none" },
   { id: "outline", name: "Outline", className: "text-white [text-shadow:-0.035em_-0.035em_0_#000,0.035em_-0.035em_0_#000,-0.035em_0.035em_0_#000,0.035em_0.035em_0_#000]", fill: "#ffffff", effect: "outline" },
   { id: "pop", name: "Pop", className: "text-[#ffd63b] [text-shadow:0_0.06em_0_rgba(0,0,0,0.9)]", fill: "#ffd63b", effect: "shadow" },
 ] as const;
@@ -413,11 +413,11 @@ function ThumbnailFormatInfoPopover() {
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: pos.top, left: pos.left }}
-            className="z-50 w-[20rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-white p-2 shadow-[0_18px_40px_rgba(6,63,59,0.16)]"
+            className="z-50 w-[20rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
           >
-            <p className="px-1.5 py-1 text-xs font-bold uppercase tracking-wide text-muted">Recommended cover format by placement</p>
+            <p className="px-1.5 py-1 text-xs font-bold text-muted">Recommended cover format by placement</p>
             {THUMBNAIL_PRESETS.map((preset) => (
-              <div key={preset.id} className="rounded-lg px-1.5 py-1.5 text-xs hover:bg-page/70">
+              <div key={preset.id} className="rounded-lg px-1.5 py-1.5 text-xs hover:bg-raised">
                 <div className="flex items-start gap-2">
                   {preset.platformId && (
                     <span className="mt-0.5 shrink-0 text-muted">
@@ -640,7 +640,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
         <Link href="/dashboard/content-studio" className="inline-flex items-center gap-1 text-sm font-medium text-muted transition-colors hover:text-primary-deep">
           <Icon name="chevronLeft" size={15} /> Content Studio
         </Link>
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-ink">
+        <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold text-ink">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-contrast">
             <Icon name="image" size={18} />
           </span>
@@ -663,7 +663,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
                   type="button"
                   onClick={() => setPresetId(p.id)}
                   className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                    isActive ? "border-primary bg-primary-soft/50 text-primary-deep" : "border-line bg-white text-muted hover:text-ink"
+                    isActive ? "border-primary bg-primary-soft/50 text-primary-deep" : "border-line bg-surface text-muted hover:text-ink"
                   }`}
                 >
                   {p.platformId ? <PlatformIcon id={p.platformId} size={14} /> : <Icon name="image" size={14} />}
@@ -674,7 +674,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
             })}
             <ThumbnailFormatInfoPopover />
           </div>
-          {preset.coverSupport !== "api" && <p className="mt-2 text-xs text-amber-700">{preset.note}</p>}
+          {preset.coverSupport !== "api" && <p className="mt-2 text-xs text-amber-300">{preset.note}</p>}
 
           <div
             ref={frameRef}
@@ -743,17 +743,17 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
             </span>
           </div>
           {attachedTo && <p className="mt-2 text-xs font-semibold text-primary-deep">Set as the cover for &ldquo;{attachedTo}&rdquo;.</p>}
-          {exportError && <p className="mt-2 text-xs font-semibold text-red-600">{exportError}</p>}
+          {exportError && <p className="mt-2 text-xs font-semibold text-red-300">{exportError}</p>}
         </div>
 
         {/* Side panel */}
         <div className="card flex flex-col gap-5 p-5">
           {/* Background source */}
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">Background</p>
+            <p className="text-xs font-bold text-muted">Background</p>
             <div className="mt-2 flex gap-1 rounded-lg bg-page p-1">
               {(["upload", "video", "ai"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setSource(s)} className={`flex-1 rounded-md py-1.5 text-xs font-bold ${source === s ? "bg-white shadow-sm text-ink" : "text-muted"}`}>
+                <button key={s} type="button" onClick={() => setSource(s)} className={`flex-1 rounded-md py-1.5 text-xs font-bold ${source === s ? "bg-surface shadow-sm text-ink" : "text-muted"}`}>
                   {s === "upload" ? "Upload" : s === "video" ? "From video" : "AI generate"}
                 </button>
               ))}
@@ -842,7 +842,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
                 )}
 
                 {aiKeyMissing ? (
-                  <p className="text-xs text-amber-700">
+                  <p className="text-xs text-amber-300">
                     Add an API key for this provider on the{" "}
                     <Link href="/dashboard/ai-image-keys" className="font-bold underline">
                       AI image keys
@@ -854,7 +854,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
                     {aiBusy ? "Generating…" : "Generate background"}
                   </button>
                 )}
-                {aiError && <p className="text-xs font-semibold text-red-600">{aiError}</p>}
+                {aiError && <p className="text-xs font-semibold text-red-300">{aiError}</p>}
               </div>
             )}
           </div>
@@ -886,7 +886,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
             />
             <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-5 rounded-xl border border-line bg-page/50 p-4">
               <div className="min-w-0">
-                <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Font</p>
+                <p className="mb-2 text-xs font-bold text-muted">Font</p>
                 <div className="flex flex-wrap gap-1">
                   {FONTS.map((f) => (
                     <button
@@ -895,7 +895,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
                       onClick={() => patchLayer(selected.id, { font: f.id })}
                       style={{ fontFamily: f.stack }}
                       className={`rounded-lg px-2.5 py-1.5 text-sm font-bold transition-colors ${
-                        selected.font === f.id ? "border border-primary bg-white text-primary-deep" : "border border-transparent text-muted hover:text-ink"
+                        selected.font === f.id ? "border border-primary bg-surface text-primary-deep" : "border border-transparent text-muted hover:text-ink"
                       }`}
                     >
                       {f.name}
@@ -905,7 +905,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
               </div>
 
               <div className="min-w-0">
-                <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Font Size</p>
+                <p className="mb-2 text-xs font-bold text-muted">Font Size</p>
                 <div className="flex flex-wrap gap-1">
                   {TEXT_SIZE_PRESETS.map((size) => (
                     <button
@@ -913,7 +913,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
                       type="button"
                       onClick={() => patchLayer(selected.id, { scale: size.scale })}
                       className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
-                        selected.scale === size.scale ? "border border-primary bg-white text-primary-deep" : "border border-transparent text-muted hover:text-ink"
+                        selected.scale === size.scale ? "border border-primary bg-surface text-primary-deep" : "border border-transparent text-muted hover:text-ink"
                       }`}
                     >
                       {size.name}
@@ -932,7 +932,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
                 />
                 <label className="mt-2 flex items-center gap-2 text-xs font-semibold text-muted">
                   Size
-                  <span className="flex items-center rounded-lg border border-line bg-white px-2 py-1">
+                  <span className="flex items-center rounded-lg border border-line bg-surface px-2 py-1">
                     <input
                       type="number"
                       min={TEXT_SCALE_MIN}
@@ -949,7 +949,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
               </div>
 
               <div className="min-w-0">
-                <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Style</p>
+                <p className="mb-2 text-xs font-bold text-muted">Style</p>
                 <div className="grid grid-cols-3 gap-1.5">
                   {TEXT_STYLES.map((styleOpt) => (
                     <button
@@ -979,8 +979,8 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
               </div>
 
               <div className="min-w-0">
-                <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Font Color</p>
-                <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-white px-2 py-1">
+                <p className="mb-2 text-xs font-bold text-muted">Font Color</p>
+                <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1">
                   <input
                     type="color"
                     value={selected.color || DEFAULT_TEXT_COLOR}
@@ -1000,13 +1000,13 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
               </div>
 
               <div className="min-w-0">
-                <p className="mb-2 text-xs font-black uppercase tracking-[0.1em] text-muted">Text Background</p>
+                <p className="mb-2 text-xs font-bold text-muted">Text Background</p>
                 <div className="flex flex-wrap items-center gap-1">
                   <button
                     type="button"
                     onClick={() => patchLayer(selected.id, { bgEnabled: false })}
                     className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
-                      !selected.bgEnabled ? "border border-primary bg-white text-primary-deep" : "border border-transparent text-muted hover:text-ink"
+                      !selected.bgEnabled ? "border border-primary bg-surface text-primary-deep" : "border border-transparent text-muted hover:text-ink"
                     }`}
                   >
                     None
@@ -1015,13 +1015,13 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
                     type="button"
                     onClick={() => patchLayer(selected.id, { bgEnabled: true })}
                     className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
-                      selected.bgEnabled ? "border border-primary bg-white text-primary-deep" : "border border-transparent text-muted hover:text-ink"
+                      selected.bgEnabled ? "border border-primary bg-surface text-primary-deep" : "border border-transparent text-muted hover:text-ink"
                     }`}
                   >
                     Color
                   </button>
                   {selected.bgEnabled && (
-                    <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-white px-2 py-1">
+                    <label className="flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1">
                       <input
                         type="color"
                         value={selected.bgColor}
@@ -1053,7 +1053,7 @@ export function ThumbnailStudio({ configuredProviders = {} }: ThumbnailStudioPro
                       aria-label="Background opacity"
                       className="min-w-24 flex-1 cursor-pointer accent-primary"
                     />
-                    <span className="flex shrink-0 items-center rounded-lg border border-line bg-white px-2 py-1">
+                    <span className="flex shrink-0 items-center rounded-lg border border-line bg-surface px-2 py-1">
                       <input
                         type="number"
                         min={0}

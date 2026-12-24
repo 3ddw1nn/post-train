@@ -36,7 +36,7 @@ export default async function StaffFeedbackPage({
 
   return (
     <div className="fade-up">
-      <h1 className="text-2xl font-bold">Feedback</h1>
+      <h1 className="text-3xl font-bold">Feedback</h1>
 
       <form className="mt-4 flex gap-2" action="/staff/feedback">
         <input type="text" name="q" defaultValue={q} placeholder="Search feedback or user…" className="input" />

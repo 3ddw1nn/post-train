@@ -47,7 +47,7 @@ export function AiImageKeysPanel({
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold">AI Image Keys</h1>
+        <h1 className="text-3xl font-bold">AI Image Keys</h1>
         <p className="mt-1 text-sm text-muted">
           Use your own API keys for Slideshow Studio&apos;s AI image models instead of the shared
           default.
@@ -60,7 +60,7 @@ export function AiImageKeysPanel({
       </div>
 
       {!hasAccess && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-warning-bg p-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-warning-bg p-4">
           <div>
             <p className="font-bold text-warning-ink">Content Studio Required</p>
             <p className="text-sm text-warning-ink/90">

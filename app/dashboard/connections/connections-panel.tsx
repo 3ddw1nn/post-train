@@ -28,9 +28,9 @@ export function ConnectionsPanel({
     <div className="fade-up">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Connections</h1>
+          <h1 className="text-3xl font-bold">Connections</h1>
           <p className="mt-1 text-sm text-muted">
-            Every account your posts can depart to.
+            The accounts your posts go out to.
           </p>
         </div>
         {cap !== null ? (
@@ -53,7 +53,7 @@ export function ConnectionsPanel({
       </div>
 
       {error && (
-        <p className="mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+        <p className="mt-3 rounded-xl bg-red-400/10 px-4 py-2.5 text-sm font-medium text-red-300">
           {CONNECT_ERRORS[error] ?? "Something went wrong connecting that account — try again."}
         </p>
       )}
@@ -74,39 +74,6 @@ export function ConnectionsPanel({
               {a.username})
             </a>
           ))}
-        </div>
-      )}
-
-      {PLATFORMS.filter((p) => p.note).length > 0 && (
-        <div className="mt-3 rounded-xl border border-primary/20 bg-primary-soft px-4 py-3">
-          <p className="flex items-center gap-1.5 text-xs font-bold text-primary-deep">
-            <Icon name="info" size={14} /> Before you connect
-          </p>
-          <ul className="mt-1.5 flex flex-col gap-1">
-            {PLATFORMS.filter((p) => p.note)
-              .sort((a, b) => (a.id === "facebook" ? -1 : b.id === "facebook" ? 1 : 0))
-              .map((p) => (
-              <li key={p.id} className="flex items-start gap-2 text-xs text-primary-dark/80">
-                <PlatformIcon id={p.id} size={14} />
-                <span>
-                  <span className="font-semibold text-primary-dark">{p.name}:</span> {p.note}
-                  {p.noteLink && (
-                    <>
-                      {" "}
-                      <a
-                        href={p.noteLink.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-primary-deep hover:underline"
-                      >
-                        {p.noteLink.label}
-                      </a>
-                    </>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
 
@@ -147,15 +114,30 @@ export function ConnectionsPanel({
                 </div>
                 <div className="order-3 flex w-full min-w-0 flex-wrap items-center gap-2 sm:order-none sm:w-auto sm:flex-1">
                   {rows.length === 0 && (
-                    <span className="text-xs text-muted">Not connected</span>
+                    <span className="text-xs leading-relaxed text-muted">
+                      {p.note ?? "Not connected"}
+                      {p.noteLink && (
+                        <>
+                          {" "}
+                          <a
+                            href={p.noteLink.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-primary-deep hover:underline"
+                          >
+                            {p.noteLink.label}
+                          </a>
+                        </>
+                      )}
+                    </span>
                   )}
                   {rows.map((a) => (
                     <span
                       key={a.id}
                       className={`flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-1.5 text-xs font-semibold ${
                         a.status === "needs_reauth"
-                          ? "border-amber-300 bg-amber-50"
-                          : "border-line bg-white"
+                          ? "border-amber-400/30 bg-amber-400/10"
+                          : "border-line bg-surface"
                       }`}
                     >
                       <AccountAvatar
@@ -183,6 +165,7 @@ export function ConnectionsPanel({
                   ))}
                 </div>
                 {p.id === "instagram" ? (
+                  <div className="order-2 ml-auto shrink-0 sm:order-none">
                   <Dropdown
                     align="right"
                     width={240}
@@ -190,7 +173,7 @@ export function ConnectionsPanel({
                       <button
                         type="button"
                         aria-label="Connect Instagram"
-                        className="btn-dark order-2 ml-auto shrink-0 !py-1.5 text-xs sm:order-none"
+                        className="btn-subtle order-2 ml-auto shrink-0 !py-1.5 text-xs sm:order-none"
                       >
                         <Icon name="plus" size={13} strokeWidth={2.5} /> Connect
                       </button>
@@ -198,24 +181,25 @@ export function ConnectionsPanel({
                   >
                     <a
                       href={connectHref("instagram", { returnTo: "/dashboard/connections", via: "facebook" })}
-                      className="flex w-full flex-col px-3 py-2 text-sm font-medium hover:bg-page"
+                      className="flex w-full flex-col px-3 py-2 text-sm font-medium hover:bg-raised"
                     >
                       Via Facebook Page
                       <span className="text-xs font-normal text-muted">Your Instagram must be linked to a Page</span>
                     </a>
                     <a
                       href={connectHref("instagram", { returnTo: "/dashboard/connections", via: "direct" })}
-                      className="flex w-full flex-col px-3 py-2 text-sm font-medium hover:bg-page"
+                      className="flex w-full flex-col px-3 py-2 text-sm font-medium hover:bg-raised"
                     >
                       Via Instagram login
                       <span className="text-xs font-normal text-muted">No Facebook Page needed</span>
                     </a>
                   </Dropdown>
+                  </div>
                 ) : (
                   <a
                     href={connectHref(p.id, { returnTo: "/dashboard/connections" })}
                     aria-label={`Connect ${p.name}`}
-                    className="btn-dark order-2 ml-auto shrink-0 !py-1.5 text-xs sm:order-none"
+                    className="btn-subtle order-2 ml-auto shrink-0 !py-1.5 text-xs sm:order-none"
                   >
                     <Icon name="plus" size={13} strokeWidth={2.5} /> Connect
                   </a>

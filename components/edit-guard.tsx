@@ -27,7 +27,7 @@ function ConfirmEditDialog({ onCancel, onConfirm }: { onCancel: () => void; onCo
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
   return createPortal(
-    <div data-edit-guard-exempt className="fixed inset-0 z-[130] flex items-center justify-center bg-black/30 p-4" onClick={onCancel}>
+    <div data-edit-guard-exempt className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 p-4" onClick={onCancel}>
       <div className="card w-full max-w-sm p-5" onClick={(event) => event.stopPropagation()}>
         <p className="text-lg font-extrabold">Edit this finished video?</p>
         <p className="mt-2 text-sm text-muted">It&rsquo;ll move back to Drafts until you finish it again. The version already in your Library won&rsquo;t be affected.</p>

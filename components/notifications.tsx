@@ -21,8 +21,8 @@ export type NotificationItem = {
 const tone = {
   processing: { icon: "refresh", iconClass: "text-primary-deep", shell: "bg-primary-soft" },
   success: { icon: "check", iconClass: "text-primary-deep", shell: "bg-primary-soft" },
-  warning: { icon: "warningTriangle", iconClass: "text-amber-700", shell: "bg-amber-50" },
-  error: { icon: "warningTriangle", iconClass: "text-danger", shell: "bg-red-50" },
+  warning: { icon: "warningTriangle", iconClass: "text-amber-300", shell: "bg-amber-400/10" },
+  error: { icon: "warningTriangle", iconClass: "text-danger", shell: "bg-red-400/10" },
   info: { icon: "info", iconClass: "text-primary-deep", shell: "bg-primary-soft" },
 } as const;
 
@@ -195,26 +195,26 @@ export function Notifications() {
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-controls="notifications-panel"
-          className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white text-ink/75 transition-colors hover:bg-page hover:text-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink/75 transition-colors hover:bg-raised hover:text-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           onClick={() => setOpen((value) => !value)}
         >
           <Icon name="bell" size={18} />
           {/* A spinner beats a count while work is in flight: "something is
               still running" is the question people open this for. */}
           {working && (
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white">
+            <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-surface">
               <span className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             </span>
           )}
           {unread > 0 && !working && (
-            <span className="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-white ring-2 ring-white">
+            <span className="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-contrast ring-2 ring-surface">
               {unread > 9 ? "9+" : unread}
             </span>
           )}
         </button>
 
         {open && (
-          <section ref={panel} id="notifications-panel" className="absolute right-0 top-11 z-50 w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-white shadow-[0_14px_40px_rgba(6,63,59,0.16)]" aria-label="Notifications">
+          <section ref={panel} id="notifications-panel" className="absolute right-0 top-11 z-50 w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-surface shadow-[0_14px_40px_rgba(0,0,0,0.35)]" aria-label="Notifications">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <div>
                 <h2 className="font-bold">Notifications</h2>
@@ -227,7 +227,7 @@ export function Notifications() {
                 <div className="space-y-3 p-4" aria-label="Loading notifications"><div className="skeleton-shimmer h-14 rounded-lg" /><div className="skeleton-shimmer h-14 rounded-lg" /></div>
               ) : loadError && items.length === 0 ? (
                 <div className="px-6 py-9 text-center">
-                  <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-danger"><Icon name="warningTriangle" size={18} /></span>
+                  <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-red-400/10 text-danger"><Icon name="warningTriangle" size={18} /></span>
                   <p className="mt-3 text-sm font-bold">Couldn’t load notifications</p>
                   <button type="button" className="mt-2 text-xs font-semibold text-primary-deep hover:underline" onClick={() => void load()}>Try again</button>
                 </div>
@@ -239,7 +239,7 @@ export function Notifications() {
                 </div>
               ) : (
                 items.map((item) => (
-                  <div key={item.id} className={`group relative flex items-start border-b border-line/70 last:border-0 hover:bg-page ${!item.read_at ? "bg-primary-soft/25" : ""}`}>
+                  <div key={item.id} className={`group relative flex items-start border-b border-line/70 last:border-0 hover:bg-raised ${!item.read_at ? "bg-primary-soft/25" : ""}`}>
                     <button type="button" className="flex min-w-0 flex-1 gap-3 px-4 py-3 text-left" onClick={() => void openItem(item)}>
                       <StatusIcon status={item.status} />
                       <span className="min-w-0 flex-1">
@@ -263,7 +263,7 @@ export function Notifications() {
             <Link
               href="/dashboard/notifications"
               onClick={() => setOpen(false)}
-              className="block border-t border-line px-4 py-2.5 text-center text-xs font-bold text-primary-deep transition-colors hover:bg-page"
+              className="block border-t border-line px-4 py-2.5 text-center text-xs font-bold text-primary-deep transition-colors hover:bg-raised"
             >
               See all notifications
             </Link>
@@ -273,13 +273,13 @@ export function Notifications() {
 
       <div className="pointer-events-none fixed right-4 top-[calc(3.5rem+0.75rem)] z-[80] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite" aria-atomic="false">
         {toasts.map((item) => (
-          <div key={`${item.id}:${item.updated_at}`} className="pointer-events-auto flex gap-3 rounded-xl border border-line bg-white p-3.5 shadow-[0_12px_36px_rgba(6,63,59,0.18)] fade-up">
+          <div key={`${item.id}:${item.updated_at}`} className="pointer-events-auto flex gap-3 rounded-xl border border-line bg-surface p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.4)] fade-up">
             <StatusIcon status={item.status} />
             <button type="button" className="min-w-0 flex-1 text-left" onClick={() => void openItem(item)}>
               <span className="block text-sm font-bold">{item.title}</span>
               <span className="mt-0.5 block text-xs leading-5 text-muted">{item.message}</span>
             </button>
-            <button type="button" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-page hover:text-ink" aria-label="Dismiss notification" onClick={() => setToasts((current) => current.filter((toast) => toast.id !== item.id || toast.updated_at !== item.updated_at))}><Icon name="x" size={14} /></button>
+            <button type="button" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-raised hover:text-ink" aria-label="Dismiss notification" onClick={() => setToasts((current) => current.filter((toast) => toast.id !== item.id || toast.updated_at !== item.updated_at))}><Icon name="x" size={14} /></button>
           </div>
         ))}
       </div>

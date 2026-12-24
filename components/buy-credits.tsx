@@ -83,7 +83,7 @@ export function CreditAllowanceMeter({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
+        <span className="text-xs font-bold text-muted">
           Left this month
         </span>
         <span className="text-sm font-bold tabular-nums text-ink">
@@ -91,7 +91,7 @@ export function CreditAllowanceMeter({
         </span>
       </div>
       <div
-        className={`mt-2 h-1.5 overflow-hidden rounded-full ${surface === "white" ? "bg-page" : "bg-white"}`}
+        className={`mt-2 h-1.5 overflow-hidden rounded-full ${surface === "white" ? "bg-page" : "bg-surface"}`}
         role="progressbar"
         aria-label="AI credits used this month"
         aria-valuemin={0}
@@ -125,7 +125,7 @@ function CustomAmount({ pending, onBuy }: { pending: string | null; onBuy: (doll
     <div className="mt-3 rounded-xl border border-line p-4">
       <div className="flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
+          <span className="text-xs font-bold text-muted">
             Or enter an amount
           </span>
           <span className="mt-1.5 flex items-center gap-1.5">
@@ -243,7 +243,7 @@ export function TopUpRefundBlock({ info }: { info: LastTopUp }) {
     <div className="mt-4 border-t border-line pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Last purchase</p>
+          <p className="text-xs font-bold text-muted">Last purchase</p>
           <p className="mt-0.5 text-sm font-semibold text-ink">
             {purchaseLabel}
             <span className="font-medium text-muted">

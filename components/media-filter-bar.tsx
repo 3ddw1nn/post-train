@@ -70,7 +70,7 @@ export function MediaFilterBar({
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       {hasType && (
         <div
-          className="flex items-center gap-1 rounded-lg border border-line bg-white p-1"
+          className="flex items-center gap-1 rounded-lg border border-line bg-surface p-1"
           role="tablist"
           aria-label="Media type"
         >
@@ -95,7 +95,7 @@ export function MediaFilterBar({
       )}
 
       {hasPlatform && (
-        <label className="flex items-center gap-1.5 rounded-lg border border-line bg-white py-1 pl-2.5 pr-1 text-xs font-bold text-muted">
+        <label className="flex items-center gap-1.5 rounded-lg border border-line bg-surface py-1 pl-2.5 pr-1 text-xs font-bold text-muted">
           {filter.platform ? (
             <PlatformIcon id={filter.platform} size={14} />
           ) : (
@@ -118,7 +118,7 @@ export function MediaFilterBar({
       )}
 
       {hasTemplate && (
-        <label className="flex items-center gap-1.5 rounded-lg border border-line bg-white py-1 pl-2.5 pr-1 text-xs font-bold text-muted">
+        <label className="flex items-center gap-1.5 rounded-lg border border-line bg-surface py-1 pl-2.5 pr-1 text-xs font-bold text-muted">
           <Icon name="wand" size={13} />
           <span className="sr-only">Filter by studio</span>
           <select

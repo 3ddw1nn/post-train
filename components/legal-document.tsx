@@ -28,7 +28,7 @@ export function LegalDocument({
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12">
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">On this page</p>
+          <p className="text-xs font-bold text-muted">On this page</p>
           <nav aria-label={`${title} table of contents`} className="mt-3 flex gap-1 overflow-x-auto pb-2 lg:max-h-[calc(100vh-10rem)] lg:flex-col lg:overflow-y-auto lg:pb-0">
             {sections.map((section, index) => (
               <a
@@ -45,7 +45,7 @@ export function LegalDocument({
 
         <div
           tabIndex={0}
-          className="border-y border-line bg-white px-5 py-7 outline-none focus:ring-2 focus:ring-primary focus:ring-inset sm:px-8 sm:py-10 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto"
+          className="border-y border-line bg-surface px-5 py-7 outline-none focus:ring-2 focus:ring-primary focus:ring-inset sm:px-8 sm:py-10 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto"
         >
           <div className="mx-auto max-w-3xl">
             {sections.map((section, index) => (

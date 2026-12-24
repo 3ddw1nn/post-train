@@ -109,7 +109,7 @@ export async function PostsListPage({
       <TimeBucketTabs buckets={timeBuckets} active={query.period} filter={filter} query={query} />
       {groups.map((group) => (
         <section key={group.key} className="flex flex-col gap-3">
-          <h2 className="px-1 text-xs font-extrabold uppercase tracking-wide text-muted">
+          <h2 className="px-1 text-lg font-bold">
             {group.label}
           </h2>
           {group.items.map(({ post, dests, results, thumb }) => (
@@ -292,7 +292,7 @@ function TimeBucketTabs({
           className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
             (active || "all") === bucket.key
               ? "border-primary bg-primary-soft text-primary-deep"
-              : "border-line bg-white text-muted hover:text-ink"
+              : "border-line bg-surface text-muted hover:text-ink"
           }`}
         >
           {bucket.label}
@@ -317,7 +317,7 @@ function PostsPagination({
 }) {
   if (pageCount <= 1) return null;
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm font-semibold text-muted">
         Page {page} of {pageCount} · {total} posts
       </p>
@@ -333,10 +333,10 @@ function PostsPagination({
           <Link
             key={n}
             href={postsHref(filter, query, { page: n })}
-            className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-bold ${
+            className={`flex h-9 w-9 items-center justify-center rounded-full border text-sm font-bold ${
               n === page
-                ? "border-primary bg-primary text-white"
-                : "border-line bg-white text-muted hover:text-ink"
+                ? "border-primary bg-primary text-primary-contrast"
+                : "border-line bg-surface text-muted hover:text-ink"
             }`}
           >
             {n}
@@ -394,9 +394,9 @@ function PostRowCard({
       <div className="flex items-center gap-4">
         {thumb ? (
           thumb.kind === "video" ? (
-            <video src={`/api/media-file/${thumb.id}`} className="h-14 w-14 shrink-0 rounded-lg object-cover" muted />
+            <video src={`/api/media-file/${thumb.id}`} className="h-20 w-[60px] shrink-0 rounded-xl object-cover" muted />
           ) : thumb.kind === "pdf" ? (
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-page text-muted">
+            <span className="flex h-20 w-[60px] shrink-0 items-center justify-center rounded-xl bg-page text-muted">
               <Icon name="file" size={18} />
             </span>
           ) : (
@@ -404,16 +404,16 @@ function PostRowCard({
             <img
               src={`/api/media-file/${thumb.id}`}
               alt=""
-              className="h-14 w-14 shrink-0 rounded-lg object-cover"
+              className="h-20 w-[60px] shrink-0 rounded-xl object-cover"
             />
           )
         ) : (
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-page text-muted">
+          <span className="flex h-20 w-[60px] shrink-0 items-center justify-center rounded-xl bg-page text-muted">
             <Icon name="type" size={18} />
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">
+          <p className="line-clamp-2 font-medium">
             {post.caption || <span className="italic text-muted">No caption</span>}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">

@@ -32,7 +32,7 @@ export function CalendarGridSkeleton({ view }: { view: "month" | "week" }) {
           <div
             key={index}
             className={`${cellHeight} border-b border-r border-line p-1.5 ${
-              view === "month" && (index < 3 || index > 34) ? "bg-page/40" : "bg-white"
+              view === "month" && (index < 3 || index > 34) ? "bg-page/40" : "bg-surface"
             }`}
           >
             <SkeletonBlock className="h-6 w-6 rounded-full" />

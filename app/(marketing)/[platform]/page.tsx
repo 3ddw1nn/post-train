@@ -42,7 +42,7 @@ export default async function PlatformPage({
           Schedule your {p.name} posts
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-lg text-muted">
-          Plan {types} for {p.name} — and send the same content to 9 other platforms
+          Plan {types} for {p.name} — and send the same content to 10 other platforms
           while you&apos;re at it.
         </p>
         <div className="mt-6 flex justify-center gap-3">
@@ -75,7 +75,7 @@ export default async function PlatformPage({
 
       <section className="mx-auto max-w-3xl px-6 py-16">
         <h2 className="text-center text-2xl font-extrabold">
-          Everything a {p.name} workflow needs
+          Everything your {p.name} workflow needs
         </h2>
         <ul className="mt-6 flex flex-col gap-3">
           {[
@@ -104,7 +104,7 @@ export default async function PlatformPage({
       <section className="border-t border-line bg-page py-16">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-center text-2xl font-extrabold">
-            And 9 more platforms in the same trip
+            And 10 more platforms in the same trip
           </h2>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {PLATFORMS.filter((x) => x.id !== p.id).map((x) => (

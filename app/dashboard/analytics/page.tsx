@@ -27,7 +27,7 @@ export default async function AnalyticsPage() {
     return (
       <div className="fade-up">
         <div>
-          <h1 className="text-2xl font-bold">Analytics</h1>
+          <h1 className="text-3xl font-bold">Analytics</h1>
           <p className="mt-1 text-sm text-muted">
             How your posts actually performed — views, engagement, timing and format.
           </p>

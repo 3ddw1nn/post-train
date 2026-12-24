@@ -37,7 +37,7 @@ export default async function MockOAuthPage({
     (user.display_name || user.email.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.]/g, "");
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f0f2f5] px-4">
+    <main className="flex min-h-screen items-center justify-center bg-page px-4">
       <div className="card w-full max-w-sm p-8">
         <div className="flex items-center justify-center gap-4">
           <PlatformIcon id={p.id} size={40} />

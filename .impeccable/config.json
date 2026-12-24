@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "components/tool-widgets/trend-finder.tsx"
+        ],
+        "createdAt": "2026-12-24T10:04:36.788Z",
+        "reason": "Claude decided: indigo tint is Mastodon's brand colour, marking which platform a post came from; Bluesky cards use sky the same way"
+      }
+    ]
+  }
+}

@@ -30,7 +30,7 @@ export function PaywallModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             aria-label="Close upgrade prompt"
-            className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-semibold text-muted shadow-sm transition-colors hover:bg-page hover:text-ink"
+            className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-muted shadow-sm transition-colors hover:bg-raised hover:text-ink"
             onClick={onClose}
           >
             Close <Icon name="x" size={18} />

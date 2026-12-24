@@ -80,7 +80,7 @@ function DeleteDraftDialog({ title, onCancel, onConfirm }: { title: string; onCa
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/30 p-4" onClick={onCancel}>
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" onClick={onCancel}>
       <div className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
         <p className="text-lg font-extrabold">Delete draft?</p>
         <p className="mt-2 text-sm text-muted">&ldquo;{title}&rdquo; will be removed. This can&rsquo;t be undone.</p>
@@ -143,7 +143,7 @@ export function StudioChooseScreen({
     const renderStatus = draftRenderStatus(draft);
     return (
       <div key={draft.id} className="group">
-        <div className="rounded-xl border border-line bg-white p-3 transition-colors hover:border-primary hover:bg-primary-soft/30">
+        <div className="rounded-xl border border-line bg-surface p-3 transition-colors hover:border-primary hover:bg-primary-soft/30">
           <div className="flex items-center gap-3">
           <button type="button" onClick={() => onResume(draft)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
             {renderPreview(draft)}
@@ -182,7 +182,7 @@ export function StudioChooseScreen({
           <Link href="/dashboard/content-studio" className="inline-flex items-center gap-1 text-sm font-medium text-muted transition-colors hover:text-primary-deep">
             <Icon name="chevronLeft" size={15} /> Content Studio
           </Link>
-          <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-ink">
+          <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold text-ink">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-contrast">
               <Icon name={icon} size={18} />
             </span>
@@ -196,7 +196,7 @@ export function StudioChooseScreen({
 
       {!draftsLoading && finishedDrafts.length > 0 && (
         <div className="card mt-5 border-primary/30 bg-primary-soft/20 p-6 sm:p-8">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-primary-deep">
+          <p className="flex items-center gap-1.5 text-xs font-bold text-primary-deep">
             <Icon name="check" size={13} /> Finished — ready to publish
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -206,7 +206,7 @@ export function StudioChooseScreen({
       )}
 
       <div className="card mt-5 p-6 sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Drafts</p>
+        <p className="text-xs font-bold text-muted">Drafts</p>
         {draftsLoading ? (
           <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-muted" role="status">
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted/40 border-t-transparent" />

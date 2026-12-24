@@ -41,7 +41,7 @@ export function ConnectedAccountCard({
       >
         <a
           href={connectHref(account.platform as PlatformId, { returnTo, reconnect: account.id })}
-          className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-page"
+          className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-raised"
         >
           <Icon name="refresh" size={14} /> Reconnect
         </a>
@@ -49,7 +49,7 @@ export function ConnectedAccountCard({
           endpoint={`/api/connections/${account.id}`}
           method="DELETE"
           confirmText={`Remove @${account.username}? Scheduled posts to this account will fail at publish time.`}
-          className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium text-danger hover:bg-red-50"
+          className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium text-danger hover:bg-red-400/10"
         >
           <Icon name="trash" size={14} /> Remove
         </ActionButton>

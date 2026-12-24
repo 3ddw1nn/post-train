@@ -49,11 +49,11 @@ export function ContactForm() {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4 p-6">
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-bold uppercase tracking-wide text-muted">Name</span>
+        <span className="text-xs font-bold text-muted">Name</span>
         <input name="name" required className="input" placeholder="Your name" autoComplete="name" />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-bold uppercase tracking-wide text-muted">Email</span>
+        <span className="text-xs font-bold text-muted">Email</span>
         <input
           name="email"
           type="email"
@@ -64,7 +64,7 @@ export function ContactForm() {
         />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-bold uppercase tracking-wide text-muted">Message</span>
+        <span className="text-xs font-bold text-muted">Message</span>
         <textarea
           name="message"
           required

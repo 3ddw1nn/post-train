@@ -42,7 +42,7 @@ export default async function DashboardLayout({
       />
       <div className="pt-14 lg:pl-[var(--pt-sidebar-width,232px)]">
         {showUpsell && <PromoBanner until={upsellUntil!.toISOString()} />}
-        <main className="mx-auto max-w-6xl p-4 md:p-6">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 md:px-8 lg:pb-12">{children}</main>
       </div>
       <ChatLauncher variant="app" />
       <DashboardPaywall show={!user.is_staff && !entitled(sub)} />

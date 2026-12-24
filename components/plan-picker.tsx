@@ -54,14 +54,14 @@ export function PlanPicker({
   return (
     <div>
       <div className="flex flex-col items-center gap-2">
-        <div className="inline-flex rounded-full border border-line bg-white p-1">
+        <div className="inline-flex rounded-full border border-line bg-surface p-1">
           {(["month", "year"] as const).map((i) => (
             <button
               key={i}
               type="button"
               onClick={() => setInterval(i)}
               className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-                interval === i ? "bg-ink text-white" : "text-muted hover:text-ink"
+                interval === i ? "bg-ink text-page" : "text-muted hover:text-ink"
               }`}
             >
               {i === "month" ? "Monthly" : "Yearly"}
@@ -98,7 +98,7 @@ export function PlanPicker({
                 {plan.badge && (
                   <span
                     className={`pill ${
-                      featured ? "bg-primary text-primary-contrast" : "bg-ink text-white"
+                      featured ? "bg-primary text-primary-contrast" : "bg-ink text-page"
                     }`}
                   >
                     {plan.badge}

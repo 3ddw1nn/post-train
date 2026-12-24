@@ -32,7 +32,7 @@ export default async function DashboardToolPage({ params }: { params: Promise<{ 
 
       <div className="mt-4">
         <div>
-          <h1 className="text-2xl font-bold">{t.name}</h1>
+          <h1 className="text-3xl font-bold">{t.name}</h1>
           <p className="mt-1 text-sm text-muted">{t.desc}</p>
         </div>
       </div>

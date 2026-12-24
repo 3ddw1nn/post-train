@@ -469,7 +469,7 @@ export function BatchScheduler({
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-ink">
+          <h1 className="flex items-center gap-2 text-3xl font-bold text-ink">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-contrast">
               <Icon name="stack" size={18} />
             </span>
@@ -486,7 +486,7 @@ export function BatchScheduler({
         {/* ── Content ─────────────────────────────────────────────────── */}
         <div className="min-w-0">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Post to</p>
+            <p className="text-xs font-bold text-muted">Post to</p>
             {accounts.length === 0 ? (
               <p className="mt-3 text-sm text-muted">
                 No accounts connected —{" "}
@@ -569,7 +569,7 @@ export function BatchScheduler({
 
           <div className="mt-6 border-t border-line pt-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Content</p>
+              <p className="text-xs font-bold text-muted">Content</p>
               <span className="text-xs font-semibold text-muted">
                 {rows.length}/{MAX_BATCH}
               </span>
@@ -614,7 +614,7 @@ export function BatchScheduler({
               // White, not the old page-tinted fill: with the section's card
               // wrapper gone this panel sits directly on the page background,
               // where a page-coloured fill reads as no panel at all.
-              <div className="mt-4 rounded-xl border border-line bg-white p-4">
+              <div className="mt-4 rounded-xl border border-line bg-surface p-4">
                 {visibleLibrary === null ? (
                   <p className="py-6 text-center text-sm font-semibold text-muted">
                     Loading your Library…
@@ -638,7 +638,7 @@ export function BatchScheduler({
                     <p className="text-xs font-semibold text-muted">Tap to add.</p>
                     <div className="mt-2.5 flex flex-wrap items-center gap-2">
                       <div
-                        className="flex items-center gap-1 rounded-lg border border-line bg-white p-1"
+                        className="flex items-center gap-1 rounded-lg border border-line bg-surface p-1"
                         role="tablist"
                         aria-label="Content source"
                       >
@@ -703,19 +703,19 @@ export function BatchScheduler({
                                       .join(", ")}`
                                   : m.name
                               }
-                              className="group relative overflow-hidden rounded-lg border border-line bg-white transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                              className="group relative overflow-hidden rounded-lg border border-line bg-surface transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             >
-                              <span className="relative grid aspect-square place-items-center overflow-hidden bg-ink">
+                              <span className="relative grid aspect-square place-items-center overflow-hidden bg-black">
                                 <MediaThumb media={m} size={120} fill />
                                 {/* Square crop makes a 9:16 video and a photo
                                     look alike in the All view — the badge is
                                     what tells them apart without filtering. */}
                                 {m.kind === "video" && (
-                                  <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-md bg-ink/75 text-white">
+                                  <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-md bg-black/75 text-white">
                                     <Icon name="video" size={11} />
                                   </span>
                                 )}
-                                <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-primary-deep opacity-0 shadow transition-opacity group-hover:opacity-100">
+                                <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-primary-deep opacity-0 shadow transition-opacity group-hover:opacity-100">
                                   <Icon name="plus" size={13} strokeWidth={3} />
                                 </span>
                               </span>
@@ -724,7 +724,7 @@ export function BatchScheduler({
                                   Studio created an asset (or Upload), and the
                                   relevant source date. Platform dots stay as a
                                   compact secondary cue for Studio exports. */}
-                              <span className="flex min-h-12 flex-col justify-center gap-0.5 bg-white px-2 py-1.5 text-left">
+                              <span className="flex min-h-12 flex-col justify-center gap-0.5 bg-surface px-2 py-1.5 text-left">
                                 <span className="flex min-w-0 items-center gap-1 text-[11px] font-bold leading-4 text-ink">
                                   <Icon name={source.icon} size={11} />
                                   <span className="truncate">{source.label}</span>
@@ -761,10 +761,10 @@ export function BatchScheduler({
                 />
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Captions</p>
+                  <p className="text-xs font-bold text-muted">Captions</p>
                   {destinationPlatforms.length > 0 && (
                     <div
-                      className="flex flex-wrap items-center gap-1 rounded-lg border border-line bg-white p-1"
+                      className="flex flex-wrap items-center gap-1 rounded-lg border border-line bg-surface p-1"
                       role="tablist"
                       aria-label="Caption platform"
                     >
@@ -786,7 +786,7 @@ export function BatchScheduler({
                             {platformOf(platformId)?.name ?? platformId}
                             {problems > 0 && (
                               <span
-                                className="flex items-center text-amber-600"
+                                className="flex items-center text-amber-300"
                                 title={`${problems} file${problems === 1 ? " doesn't" : "s don't"} fit this platform's aspect ratios`}
                               >
                                 <Icon name="warningTriangle" size={12} />
@@ -814,7 +814,7 @@ export function BatchScheduler({
 
             {/* Selected items */}
             {rows.length === 0 ? (
-              <div className="mt-5 rounded-2xl border-2 border-dashed border-line bg-white px-6 py-10 text-center">
+              <div className="mt-5 rounded-2xl border-2 border-dashed border-line bg-surface px-6 py-10 text-center">
                 <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-page text-muted">
                   <Icon name="stack" size={20} />
                 </span>
@@ -848,11 +848,11 @@ export function BatchScheduler({
                         row.status === "done"
                           ? "border-primary/30 bg-primary-soft/25"
                           : row.status === "error"
-                            ? "border-red-200 bg-red-50/60"
-                            : "border-line bg-white"
+                            ? "border-red-400/30 bg-red-400/10"
+                            : "border-line bg-surface"
                       }`}
                     >
-                      <span className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-ink">
+                      <span className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-black">
                         <MediaThumb media={row.media} size={64} fill />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -910,7 +910,7 @@ export function BatchScheduler({
                                   return (
                                     <p
                                       role="alert"
-                                      className="flex items-start gap-1.5 border-t border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-danger"
+                                      className="flex items-start gap-1.5 border-t border-red-400/30 bg-red-400/10 px-3 py-2 text-xs font-semibold text-danger"
                                     >
                                       <Icon name="warningTriangle" size={13} className="mt-px shrink-0" />
                                       <span>
@@ -956,7 +956,7 @@ export function BatchScheduler({
         {/* ── Rail ────────────────────────────────────────────────────── */}
         <div className="flex flex-col gap-4">
           <div className="card p-5">
-            <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Same caption everywhere</p>
+            <p className="text-xs font-bold text-muted">Same caption everywhere</p>
             <p className="mt-1 text-xs text-muted">
               A shortcut for when one line works on every platform. Overwrites what&apos;s in the tabs.
             </p>
@@ -1012,11 +1012,11 @@ export function BatchScheduler({
           </div>
 
           <div className="card p-5">
-            <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Timing</p>
+            <p className="text-xs font-bold text-muted">Timing</p>
             <div className="mt-3 flex flex-col gap-2">
               <label
                 className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors ${
-                  mode === "queue" ? "border-primary bg-primary-soft/40" : "border-line hover:bg-page"
+                  mode === "queue" ? "border-primary bg-primary-soft/40" : "border-line hover:bg-raised"
                 } ${!hasQueue ? "cursor-not-allowed opacity-55" : ""}`}
               >
                 <input
@@ -1047,7 +1047,7 @@ export function BatchScheduler({
 
               <label
                 className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors ${
-                  mode === "spread" ? "border-primary bg-primary-soft/40" : "border-line hover:bg-page"
+                  mode === "spread" ? "border-primary bg-primary-soft/40" : "border-line hover:bg-raised"
                 }`}
               >
                 <input
@@ -1177,7 +1177,7 @@ export function BatchScheduler({
 
       {pendingRemove !== null && rows[pendingRemove] && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
           onClick={() => setPendingRemove(null)}
         >
           <div className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>

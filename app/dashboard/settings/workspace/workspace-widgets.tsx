@@ -135,7 +135,7 @@ export function MemberRow({
 
       <div className="w-36 shrink-0">
         {role === "owner" ? (
-          <span className="pill inline-flex items-center gap-1 bg-amber-50 text-amber-700">
+          <span className="pill inline-flex items-center gap-1 bg-amber-400/10 text-amber-300">
             <Icon name="crown" size={13} /> Owner
           </span>
         ) : canChangeRole ? (
@@ -156,7 +156,7 @@ export function MemberRow({
             width={140}
           />
         ) : (
-          <span className="pill bg-gray-100 capitalize text-gray-600">{pending ? "Invited" : role}</span>
+          <span className="pill bg-raised capitalize text-muted">{pending ? "Invited" : role}</span>
         )}
       </div>
 
@@ -174,7 +174,7 @@ export function MemberRow({
             <div className="py-1">
               <button
                 type="button"
-                className="flex w-full items-center px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-page"
+                className="flex w-full items-center px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-raised"
                 onClick={() => setConfirmRemove(true)}
               >
                 {pending ? "Cancel invite" : "Remove"}
@@ -317,7 +317,7 @@ export function DeleteWorkspace({ workspaceId, workspaceName }: { workspaceId: s
   }
 
   return (
-    <div className="card mt-3 border-red-200 bg-red-50/40 p-5">
+    <div className="card mt-3 border-red-400/30 bg-red-400/10 p-5">
       <div className="flex items-center gap-2">
         <Icon name="trash" size={16} className="text-danger" />
         <p className="text-sm font-bold text-danger">Danger zone</p>

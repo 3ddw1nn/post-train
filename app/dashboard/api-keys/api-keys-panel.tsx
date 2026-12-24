@@ -42,7 +42,7 @@ export function ApiKeysPanel({ hasAccess, keys }: { hasAccess: boolean; keys: Ke
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">API Keys</h1>
+          <h1 className="text-3xl font-bold">API Keys</h1>
           <p className="mt-1 text-sm text-muted">
             Post programmatically — same engine, no dashboard required.
           </p>
@@ -58,7 +58,7 @@ export function ApiKeysPanel({ hasAccess, keys }: { hasAccess: boolean; keys: Ke
       </div>
 
       {!hasAccess && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-warning-bg p-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-warning-bg p-4">
           <div>
             <p className="font-bold text-warning-ink">Paid plan required</p>
             <p className="text-sm text-warning-ink/90">

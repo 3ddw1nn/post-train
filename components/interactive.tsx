@@ -230,7 +230,7 @@ function ActionDialog({
   if (!mounted) return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/30 p-4"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4"
       onClick={onCancel}
     >
       <div className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
@@ -292,7 +292,7 @@ export function FormDialog({
   const canSubmit = fields.every((field) => !field.required || values[field.name]?.trim());
   return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/30 p-4"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4"
       onClick={onCancel}
     >
       <form
@@ -389,7 +389,7 @@ export function Dropdown({
         <div
           ref={menuRef}
           className={`fixed z-[120] overflow-hidden rounded-xl border py-1 shadow-lg fade-up ${
-            menuClassName ?? "border-line bg-white"
+            menuClassName ?? "border-line bg-surface"
           }`}
           style={{ width, top: pos.top, left: pos.left }}
           onClick={(e) => {
@@ -436,7 +436,7 @@ export function Select({
     <Dropdown
       align={align}
       width={width}
-      menuClassName={dark ? "border-white/10 bg-[#171717] text-white shadow-2xl" : undefined}
+      menuClassName={dark ? "border-white/10 bg-surface text-white shadow-2xl" : undefined}
       trigger={
         <button
           type="button"
@@ -445,7 +445,7 @@ export function Select({
           aria-describedby={ariaDescribedBy}
           className={`flex items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50 ${
             dark
-              ? "rounded-lg border border-white/15 bg-[#171717] px-3 py-2 text-sm font-semibold text-white hover:border-white/30 hover:bg-[#202020]"
+              ? "rounded-lg border border-white/15 bg-surface px-3 py-2 text-sm font-semibold text-white hover:border-white/30 hover:bg-raised"
               : "input"
           } ${className ?? ""}`}
         >
@@ -465,7 +465,7 @@ export function Select({
               className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-semibold transition-colors ${
                 dark
                   ? `${active ? "bg-white/10 text-white" : "text-neutral-300 hover:bg-white/10"}`
-                  : `${active ? "bg-primary-soft text-primary-deep hover:bg-primary-soft" : "text-ink hover:bg-page"}`
+                  : `${active ? "bg-primary-soft text-primary-deep hover:bg-primary-soft" : "text-ink hover:bg-raised"}`
               }`}
             >
               <Icon name="check" size={14} className={active ? (dark ? "text-primary" : "text-primary-deep") : "opacity-0"} />
@@ -658,7 +658,7 @@ export function ChatLauncher({ variant = "app" }: { variant?: "app" | "marketing
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 right-6 z-50 flex h-[28rem] w-80 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl fade-up sm:right-6">
+        <div className="fixed bottom-36 right-4 z-50 flex max-h-[calc(100dvh-10rem)] lg:bottom-24 lg:right-6 h-[28rem] w-80 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl fade-up">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div>
               <p className="text-sm font-bold">{copy.title}</p>
@@ -726,7 +726,7 @@ export function ChatLauncher({ variant = "app" }: { variant?: "app" | "marketing
                       key={s}
                       type="button"
                       onClick={() => send(s)}
-                      className="rounded-lg border border-line px-2.5 py-1.5 text-left text-xs text-ink hover:bg-page"
+                      className="rounded-lg border border-line px-2.5 py-1.5 text-left text-xs text-ink hover:bg-raised"
                     >
                       {s}
                     </button>
@@ -790,7 +790,9 @@ export function ChatLauncher({ variant = "app" }: { variant?: "app" | "marketing
         type="button"
         aria-label="Support chat"
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-6 right-6 z-50 flex h-13 w-13 items-center justify-center rounded-full bg-primary p-3.5 text-primary-contrast shadow-xl transition-transform hover:scale-105"
+        className={`fixed right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-raised text-ink shadow-lg shadow-black/30 transition-colors hover:border-primary hover:text-primary-deep lg:right-6 ${
+          variant === "app" ? "bottom-20 lg:bottom-6" : "bottom-6"
+        }`}
       >
         <Icon name={open ? "x" : "chat"} size={22} strokeWidth={2} />
       </button>
@@ -827,7 +829,7 @@ export function LeadDetail({ leadId, status: initialStatus, notes: initialNotes 
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">Status</p>
+        <p className="text-xs font-bold text-muted">Status</p>
         <Select
           className="mt-1"
           value={status}
@@ -839,7 +841,7 @@ export function LeadDetail({ leadId, status: initialStatus, notes: initialNotes 
           options={LEAD_STATUSES.map((s) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) }))}
         />
       </div>
-      <label className="text-xs font-bold uppercase tracking-wide text-muted">
+      <label className="text-xs font-bold text-muted">
         Notes
         <textarea
           className="input mt-1"

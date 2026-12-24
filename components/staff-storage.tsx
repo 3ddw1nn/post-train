@@ -18,7 +18,7 @@ function guessKindFromName(name: string): PreviewKind | null {
 function PreviewContent({ kind, url, name }: { kind: PreviewKind; url: string; name: string }) {
   if (kind === "video") return <video src={url} controls autoPlay className="max-h-[80vh] max-w-full rounded-lg bg-black" />;
   if (kind === "audio") return <audio src={url} controls autoPlay className="w-full min-w-[320px]" />;
-  if (kind === "pdf") return <iframe src={url} title={name} className="h-[80vh] w-[80vw] rounded-lg bg-white" />;
+  if (kind === "pdf") return <iframe src={url} title={name} className="h-[80vh] w-[80vw] rounded-lg bg-surface" />;
   return <img src={url} alt={name} className="max-h-[80vh] max-w-full rounded-lg object-contain" />;
 }
 

@@ -11,7 +11,6 @@ type NavUser = { name: string; isStaff: boolean };
 
 const LINKS = [
   { label: "Pricing", href: "/#pricing" },
-  { label: "Reviews", href: "/#reviews" },
   { label: "Features", href: "/#features" },
   { label: "Platforms", href: "/#platforms" },
   { label: "FAQ", href: "/#faq" },
@@ -35,10 +34,10 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
   return (
     <>
       {promo && (
-        <div className="relative bg-primary-dark px-4 py-2 text-center text-sm font-semibold text-white">
-          🚂 Launch week: 20% off any plan with code{" "}
+        <div className="relative bg-stage px-4 py-2 text-center text-sm font-semibold text-white">
+          Launch week: 20% off any plan with code{" "}
           <code className="rounded bg-white/15 px-1.5 py-0.5 font-mono">ALLABOARD</code> ·{" "}
-          <Countdown until={promoEnd} className="font-mono text-primary" />
+          <Countdown until={promoEnd} className="font-mono text-primary-dark" />
           <button
             type="button"
             aria-label="Dismiss promo"
@@ -52,10 +51,10 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
           </button>
         </div>
       )}
-      <header className="sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-50 border-b border-line bg-page">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
           <Link href="/">
-            <Logo size={36} />
+            <Logo size={26} />
           </Link>
           <nav className="hidden items-center gap-5 text-sm font-semibold lg:flex">
             {LINKS.map((l) => (
@@ -71,10 +70,10 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
                 </button>
               }
             >
-              <Link href="/tools" className="block px-3 py-2 text-sm font-medium hover:bg-page">
+              <Link href="/tools" className="block px-3 py-2 text-sm font-medium hover:bg-raised">
                 Free Tools
               </Link>
-              <Link href="/growth-playbook" className="block px-3 py-2 text-sm font-medium hover:bg-page">
+              <Link href="/growth-playbook" className="block px-3 py-2 text-sm font-medium hover:bg-raised">
                 Growth Playbook
               </Link>
             </Dropdown>
@@ -83,7 +82,7 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
             </Link>
             {user ? (
               <>
-                <Link href="/dashboard/create" className="btn-primary !py-1.5">
+                <Link href="/dashboard" className="btn-primary !py-1.5">
                   Dashboard
                 </Link>
                 <AvatarMenu name={user.name} isStaff={user.isStaff} />
@@ -112,9 +111,9 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
         </div>
       </header>
       {open && (
-        <div className="fixed inset-0 z-[60] bg-white p-6 lg:hidden">
+        <div className="fixed inset-0 z-[60] overflow-y-auto bg-page p-6 lg:hidden">
           <div className="flex items-center justify-between">
-            <Logo size={32} />
+            <Logo size={26} />
             <button
               type="button"
               aria-label="Close menu"
@@ -145,7 +144,7 @@ export function MarketingNav({ user }: { user: NavUser | null }) {
                 >
                   Logout
                 </button>
-                <Link href="/dashboard/create" className="btn-primary mt-2 w-full" onClick={() => setOpen(false)}>
+                <Link href="/dashboard" className="btn-primary mt-2 w-full" onClick={() => setOpen(false)}>
                   Dashboard
                 </Link>
               </>

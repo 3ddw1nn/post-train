@@ -82,7 +82,7 @@ export function DevModeButton() {
 
       {open && (
         <div
-          className="fixed inset-0 z-[75] flex items-start justify-center overflow-y-auto bg-black/30 p-4 py-10"
+          className="fixed inset-0 z-[75] flex items-start justify-center overflow-y-auto bg-black/60 p-4 py-10"
           onClick={() => setOpen(false)}
         >
           <div className="card w-full max-w-lg p-5" onClick={(e) => e.stopPropagation()}>
@@ -102,7 +102,7 @@ export function DevModeButton() {
             </div>
 
             {error && (
-              <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+              <p className="mt-3 rounded-xl bg-red-400/10 px-3 py-2 text-sm font-medium text-red-300">
                 {error}
               </p>
             )}
@@ -114,7 +114,7 @@ export function DevModeButton() {
             ) : (
               <div className="mt-5 flex flex-col gap-4">
                 <div className="rounded-xl border border-line p-3">
-                  <p className="text-xs font-bold uppercase text-muted">User</p>
+                  <p className="text-xs font-bold text-muted">User</p>
                   <p className="mt-1 truncate text-sm font-semibold">{state.user.email}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     <ToggleRow
@@ -133,7 +133,7 @@ export function DevModeButton() {
                 </div>
 
                 <div className="rounded-xl border border-line p-3">
-                  <p className="text-xs font-bold uppercase text-muted">Subscription</p>
+                  <p className="text-xs font-bold text-muted">Subscription</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     <div className="text-sm font-semibold">
                       Plan
@@ -206,7 +206,7 @@ export function DevModeButton() {
                 </div>
 
                 <div className="rounded-xl border border-line p-3">
-                  <p className="text-xs font-bold uppercase text-muted">Workspace</p>
+                  <p className="text-xs font-bold text-muted">Workspace</p>
                   <p className="mt-1 truncate text-sm font-semibold">{state.workspace.name}</p>
                   <div className="mt-3 text-sm font-semibold">
                     Current role

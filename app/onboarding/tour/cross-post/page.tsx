@@ -18,7 +18,7 @@ export default async function TourCrossPost() {
       >
         <Icon name="chevronLeft" size={15} /> Back
       </Link>
-      <h1 className="text-2xl font-bold">Write once, post everywhere</h1>
+      <h1 className="text-3xl font-bold">Write once, post everywhere</h1>
       <p className="mt-1 text-sm text-muted">
         Pick every account you own — multiple per platform — and ship the same post to all
         of them at once.

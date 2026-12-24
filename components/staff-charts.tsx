@@ -88,7 +88,7 @@ export function TrendChart({ data, color = "var(--color-primary)" }: { data: { d
 
       {hovered && hoverIndex !== null && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-semibold text-white shadow-lg"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-semibold text-page shadow-lg"
           style={{ left: `${(xAt(hoverIndex) / VIEW_W) * 100}%`, top: `${(yAt(hovered.count) / VIEW_H) * 100}%` }}
         >
           {shortDate(hovered.date)} · {hovered.count}
@@ -100,9 +100,9 @@ export function TrendChart({ data, color = "var(--color-primary)" }: { data: { d
 
 const PLAN_ORDER: { key: string; label: string; color: string }[] = [
   { key: "free", label: "Free", color: "var(--color-muted)" },
-  { key: "creator", label: "Creator", color: "#2a78d6" },
-  { key: "growth", label: "Growth", color: "#1baf7a" },
-  { key: "pro", label: "Pro", color: "#eb6834" },
+  { key: "creator", label: "Creator", color: "#3987e5" },
+  { key: "growth", label: "Growth", color: "#199e70" },
+  { key: "pro", label: "Pro", color: "#d95926" },
 ];
 
 export function PlanMixBars({ counts, total }: { counts: Map<string, number>; total: number }) {

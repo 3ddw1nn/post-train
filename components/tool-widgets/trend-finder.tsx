@@ -239,10 +239,10 @@ function AspectIcon({ aspect, active }: { aspect: (typeof ASPECTS)[number]; acti
   if (aspect.id === "all") {
     return (
       <span className="grid h-6 w-6 grid-cols-2 gap-0.5">
-        <span className={`rounded-[3px] ${active ? "bg-white" : "bg-primary"}`} />
-        <span className={`rounded-[3px] ${active ? "bg-white/80" : "bg-primary/45"}`} />
-        <span className={`rounded-[3px] ${active ? "bg-white/80" : "bg-primary/45"}`} />
-        <span className={`rounded-[3px] ${active ? "bg-white" : "bg-primary"}`} />
+        <span className={`rounded-[3px] ${active ? "bg-surface" : "bg-primary"}`} />
+        <span className={`rounded-[3px] ${active ? "bg-surface/80" : "bg-primary/45"}`} />
+        <span className={`rounded-[3px] ${active ? "bg-surface/80" : "bg-primary/45"}`} />
+        <span className={`rounded-[3px] ${active ? "bg-surface" : "bg-primary"}`} />
       </span>
     );
   }
@@ -279,7 +279,7 @@ function SegmentedControl<T extends string>({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <span className="shrink-0 text-[11px] font-black uppercase tracking-[0.14em] text-muted/70">{label}</span>
+      <span className="shrink-0 text-[11px] font-bold text-muted/70">{label}</span>
       <div className="flex min-w-0 items-center gap-1 overflow-x-auto rounded-xl border border-line bg-page p-1">
         {options.map((opt) => {
           const active = value === opt.id;
@@ -290,7 +290,7 @@ function SegmentedControl<T extends string>({
               onClick={() => onChange(opt.id)}
               aria-pressed={active}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold transition ${
-                active ? "bg-white text-primary-deep shadow-sm" : "text-muted hover:text-ink"
+                active ? "bg-surface text-primary-deep shadow-sm" : "text-muted hover:text-ink"
               }`}
             >
               {opt.renderIcon ? opt.renderIcon(active) : opt.icon ? <Icon name={opt.icon} size={15} /> : null}
@@ -345,7 +345,7 @@ function contentTypeLabel(item: TrendItem) {
 
 function FormatBadge({ item }: { item: TrendItem }) {
   return (
-    <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-white backdrop-blur">
+    <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
       {item.slides && item.slides > 1 ? `1/${item.slides}` : contentTypeLabel(item)}
     </span>
   );
@@ -371,20 +371,20 @@ function ThumbnailArt({
     item.platform === "tiktok"
       ? "from-black via-zinc-900 to-primary-deep"
       : item.platform === "instagram"
-        ? "from-pink-100 via-orange-50 to-purple-100"
+        ? "from-pink-400/15 via-orange-400/15 to-purple-400/15"
       : item.platform === "pinterest"
-          ? "from-red-50 via-white to-primary-soft"
+          ? "from-red-400/15 via-surface to-primary-soft"
           : item.platform === "facebook"
-            ? "from-blue-50 via-white to-primary-soft"
+            ? "from-blue-400/15 via-surface to-primary-soft"
             : item.platform === "bluesky"
-              ? "from-sky-50 via-white to-primary-soft"
+              ? "from-sky-400/15 via-surface to-primary-soft"
               : item.platform === "mastodon"
-                ? "from-indigo-50 via-white to-primary-soft"
+                ? "from-indigo-400/15 via-surface to-primary-soft"
                 : item.platform === "threads"
-                  ? "from-zinc-50 via-white to-primary-soft"
+                  ? "from-raised via-surface to-primary-soft"
                   : item.platform === "twitter"
-                    ? "from-slate-50 via-white to-primary-soft"
-                    : "from-blue-50 via-white to-primary-soft";
+                    ? "from-raised via-surface to-primary-soft"
+                    : "from-blue-400/15 via-surface to-primary-soft";
 
   return (
     <div
@@ -433,7 +433,7 @@ function RailPreview({ item }: { item: TrendItem }) {
         // eslint-disable-next-line @next/next/no-img-element -- External platform thumbnail used only as a preview.
         <img src={item.thumbnail} alt="" className="h-full w-full object-cover" />
       ) : (
-        <div className="flex h-full w-full flex-col justify-end bg-gradient-to-br from-white via-primary-soft/25 to-page p-3">
+        <div className="flex h-full w-full flex-col justify-end bg-gradient-to-br from-surface via-primary-soft/25 to-page p-3">
           <p
             className="text-sm font-black leading-tight text-ink"
             style={{
@@ -465,7 +465,7 @@ function DetailStat({ icon, label, value }: { icon: string; label: string; value
       <p className="flex items-center gap-1 text-xl font-black text-ink">
         <Icon name={icon} size={16} className="text-muted" /> {value}
       </p>
-      <p className="mt-1 text-[11px] font-extrabold uppercase tracking-wide text-muted">{label}</p>
+      <p className="mt-1 text-[11px] font-bold text-muted">{label}</p>
     </div>
   );
 }
@@ -474,12 +474,12 @@ function SkeletonMosaicCard({ layout }: { layout: "mosaic" | "grid" }) {
   return (
     <div className={layout === "mosaic" ? "row-span-4" : ""}>
       <div
-        className={`h-full animate-pulse overflow-hidden rounded-2xl border border-[rgba(6,63,59,0.13)] bg-white ${
+        className={`h-full animate-pulse overflow-hidden rounded-2xl border border-line bg-surface ${
           layout === "mosaic" ? "flex flex-col" : ""
         }`}
       >
         <div className={`bg-page ${layout === "mosaic" ? "min-h-0 flex-1" : "aspect-square"}`} />
-        <div className="shrink-0 space-y-1.5 border-t border-line bg-white px-3 py-2.5">
+        <div className="shrink-0 space-y-1.5 border-t border-line bg-surface px-3 py-2.5">
           <div className="h-3 w-3/4 rounded bg-page" />
           <div className="h-2.5 w-1/2 rounded bg-page" />
         </div>
@@ -520,16 +520,16 @@ function TrendMosaicCard({
   if (isTextPost) {
     const tint =
       item.platform === "bluesky"
-        ? "from-sky-50 via-white to-sky-50/40"
+        ? "from-sky-400/15 via-surface to-sky-400/15"
         : item.platform === "mastodon"
-          ? "from-indigo-50 via-white to-indigo-50/40"
-          : "from-slate-50 via-white to-slate-50/40";
+          ? "from-indigo-400/15 via-surface to-indigo-400/15"
+          : "from-raised via-surface to-raised";
     return (
       <article className={isMosaic ? mosaicSpanClass(item) : ""}>
         <button
           type="button"
           onClick={() => onOpen(item)}
-          className={`group flex w-full flex-col overflow-hidden rounded-2xl border border-[rgba(6,63,59,0.13)] bg-white text-left shadow-[0_7px_14px_rgba(6,63,59,0.14)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_22px_rgba(6,63,59,0.22)] ${
+          className={`group flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-[0_7px_14px_rgba(0,0,0,0.31)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_22px_rgba(0,0,0,0.48)] ${
             isMosaic ? "h-full" : ""
           }`}
         >
@@ -556,7 +556,7 @@ function TrendMosaicCard({
               ))}
             </div>
           </div>
-          <div className="shrink-0 border-t border-line bg-white px-3 py-2.5">
+          <div className="shrink-0 border-t border-line bg-surface px-3 py-2.5">
             <p className="truncate text-sm font-extrabold text-ink">{item.creator}</p>
             <p className="truncate text-xs font-semibold text-muted">
               {item.category} · {item.postedAt ?? "Live"}
@@ -572,7 +572,7 @@ function TrendMosaicCard({
       <button
         type="button"
         onClick={() => onOpen(item)}
-        className={`group w-full overflow-hidden rounded-2xl border border-[rgba(6,63,59,0.13)] bg-white text-left shadow-[0_7px_14px_rgba(6,63,59,0.14)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_22px_rgba(6,63,59,0.22)] ${
+        className={`group w-full overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-[0_7px_14px_rgba(0,0,0,0.31)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_22px_rgba(0,0,0,0.48)] ${
           isMosaic ? "flex h-full flex-col" : "block"
         }`}
       >
@@ -587,7 +587,7 @@ function TrendMosaicCard({
           </div>
           {item.videoId && (
             <span className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 shadow-xl">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface/95 shadow-xl">
                 <span className="ml-1 h-0 w-0 border-y-[10px] border-l-[16px] border-y-transparent border-l-primary-deep" />
               </span>
             </span>
@@ -598,7 +598,7 @@ function TrendMosaicCard({
             ))}
           </div>
         </div>
-        <div className="shrink-0 border-t border-line bg-white px-3 py-2.5">
+        <div className="shrink-0 border-t border-line bg-surface px-3 py-2.5">
           <p className="truncate text-sm font-extrabold text-ink">{item.title}</p>
           <p className="truncate text-xs font-semibold text-muted">
             {item.category} · {item.creator}
@@ -616,7 +616,7 @@ function SavedCard({ item, onOpen }: { item: TrendItem; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="group w-40 shrink-0 overflow-hidden rounded-xl border-2 border-primary/25 bg-white text-left shadow-[0_2px_8px_rgba(6,63,59,0.06)] transition hover:border-primary hover:shadow-[0_6px_16px_rgba(6,63,59,0.14)]"
+      className="group w-40 shrink-0 overflow-hidden rounded-xl border-2 border-primary/25 bg-surface text-left shadow-[0_2px_8px_rgba(0,0,0,0.13)] transition hover:border-primary hover:shadow-[0_6px_16px_rgba(0,0,0,0.31)]"
     >
       <div className="relative aspect-square overflow-hidden bg-page">
         {item.thumbnail && !imgFailed ? (
@@ -628,7 +628,7 @@ function SavedCard({ item, onOpen }: { item: TrendItem; onOpen: () => void }) {
             onError={() => setImgFailed(true)}
           />
         ) : (
-          <div className="flex h-full w-full items-end bg-gradient-to-br from-sky-50 via-white to-primary-soft/40 p-2.5">
+          <div className="flex h-full w-full items-end bg-gradient-to-br from-sky-400/15 via-surface to-primary-soft/40 p-2.5">
             <p
               className="text-xs font-bold leading-snug text-ink"
               style={{ display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}
@@ -640,7 +640,7 @@ function SavedCard({ item, onOpen }: { item: TrendItem; onOpen: () => void }) {
         <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
           {contentTypeLabel(item)}
         </span>
-        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white shadow-sm">
+        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-sm">
           <Icon name="bookmark" size={11} className="fill-current" />
         </span>
       </div>
@@ -664,7 +664,7 @@ function SavedLibrary({
 }) {
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 top-14 z-[100] bg-white/95 backdrop-blur-sm lg:left-[var(--pt-sidebar-width,232px)]"
+      className="fixed bottom-0 left-0 right-0 top-14 z-[100] bg-surface/95 backdrop-blur-sm lg:left-[var(--pt-sidebar-width,232px)]"
       role="dialog"
       aria-modal="true"
     >
@@ -700,7 +700,7 @@ function SavedLibrary({
                   <button
                     type="button"
                     onClick={() => onRemove(item)}
-                    className="absolute right-2 top-2 z-10 rounded-full bg-white/95 p-1.5 text-ink shadow-md transition hover:bg-white hover:text-danger"
+                    className="absolute right-2 top-2 z-10 rounded-full bg-surface/95 p-1.5 text-ink shadow-md transition hover:bg-surface hover:text-danger"
                     aria-label="Remove from saved"
                   >
                     <Icon name="x" size={14} />
@@ -876,16 +876,16 @@ function AiRecreatePanel({ item }: { item: TrendItem }) {
       )}
 
       {complete && open && (
-        <div className="space-y-4 border-t border-primary/20 bg-white/70 px-4 py-4">
+        <div className="space-y-4 border-t border-primary/20 bg-surface/70 px-4 py-4">
           {rec?.summary && (
             <div>
-              <p className="text-xs font-black uppercase tracking-wide text-muted">Summary</p>
+              <p className="text-xs font-bold text-muted">Summary</p>
               <p className="mt-1.5 text-sm leading-relaxed text-ink">{rec.summary}</p>
             </div>
           )}
           {rec?.plan && (
             <div>
-              <p className="text-xs font-black uppercase tracking-wide text-muted">Plan to recreate</p>
+              <p className="text-xs font-bold text-muted">Plan to recreate</p>
               <div className="mt-1.5">
                 <PlanText text={rec.plan} />
               </div>
@@ -934,12 +934,12 @@ function TrendDetail({
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 top-14 z-[100] bg-white/95 backdrop-blur-sm lg:left-[var(--pt-sidebar-width,232px)]"
+      className="fixed bottom-0 left-0 right-0 top-14 z-[100] bg-surface/95 backdrop-blur-sm lg:left-[var(--pt-sidebar-width,232px)]"
       role="dialog"
       aria-modal="true"
     >
       <div className="grid h-full grid-cols-1 overflow-hidden lg:grid-cols-[290px_minmax(0,1fr)_360px] 2xl:grid-cols-[320px_minmax(0,1fr)_380px]">
-        <aside className="hidden min-h-0 flex-col overflow-hidden border-r border-line bg-white p-4 lg:flex">
+        <aside className="hidden min-h-0 flex-col overflow-hidden border-r border-line bg-surface p-4 lg:flex">
           <div className="flex shrink-0 items-center gap-2">
             <div className="relative flex-1">
               <Icon
@@ -960,7 +960,7 @@ function TrendDetail({
                 ref={item.id === selected.id ? selectedThumbRef : null}
                 type="button"
                 onClick={() => onSelect(item)}
-                className={`w-[calc(50%-0.375rem)] overflow-hidden rounded-xl border bg-white text-left transition ${
+                className={`w-[calc(50%-0.375rem)] overflow-hidden rounded-xl border bg-surface text-left transition ${
                   item.id === selected.id
                     ? "border-primary shadow-[0_0_0_2px_rgba(24,177,136,0.18)]"
                     : "border-line hover:border-primary"
@@ -972,11 +972,11 @@ function TrendDetail({
           </div>
         </aside>
 
-        <main className="relative flex min-h-0 overflow-hidden items-center justify-center bg-[#eef3f7] p-4">
+        <main className="relative flex min-h-0 overflow-hidden items-center justify-center bg-page p-4">
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 z-10 rounded-full bg-white p-3 text-muted shadow-md lg:hidden"
+            className="absolute right-4 top-4 z-10 rounded-full bg-surface p-3 text-muted shadow-md lg:hidden"
             aria-label="Close"
           >
             <Icon name="x" size={18} />
@@ -986,7 +986,7 @@ function TrendDetail({
               <button
                 type="button"
                 onClick={() => onSelect(previous)}
-                className="absolute left-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/95 p-3 text-ink shadow-md md:block"
+                className="absolute left-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-surface/95 p-3 text-ink shadow-md md:block"
                 aria-label="Previous trend"
               >
                 <Icon name="chevronLeft" size={20} />
@@ -994,7 +994,7 @@ function TrendDetail({
               <button
                 type="button"
                 onClick={() => onSelect(next)}
-                className="absolute right-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/95 p-3 text-ink shadow-md md:block"
+                className="absolute right-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-surface/95 p-3 text-ink shadow-md md:block"
                 aria-label="Next trend"
               >
                 <Icon name="chevronRight" size={20} />
@@ -1002,7 +1002,7 @@ function TrendDetail({
             </>
           )}
           {!selected.videoId && !selected.thumbnail ? (
-            <div className="relative flex max-h-[80vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_18px_45px_rgba(15,23,42,0.18)]">
+            <div className="relative flex max-h-[80vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl bg-surface shadow-[0_18px_45px_rgba(15,23,42,0.18)]">
               <div className="absolute left-4 top-4 z-10">
                 <FormatBadge item={selected} />
               </div>
@@ -1015,7 +1015,7 @@ function TrendDetail({
             </div>
           ) : (
             <div
-              className={`relative overflow-hidden rounded-2xl bg-white shadow-[0_18px_45px_rgba(15,23,42,0.18)] ${detailWidthClass(
+              className={`relative overflow-hidden rounded-2xl bg-surface shadow-[0_18px_45px_rgba(15,23,42,0.18)] ${detailWidthClass(
                 selected.aspect,
               )} ${aspectClass(selected.aspect)}`}
             >
@@ -1037,7 +1037,7 @@ function TrendDetail({
           )}
         </main>
 
-        <aside className="flex min-h-0 flex-col overflow-hidden border-l border-line bg-white">
+        <aside className="flex min-h-0 flex-col overflow-hidden border-l border-line bg-surface">
           {/* Platform banner — clear source-of-origin with its logo */}
           <div className="flex items-center justify-between border-b border-line px-5 py-3">
             <SourceBadge item={selected} />
@@ -1061,7 +1061,7 @@ function TrendDetail({
                 className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-line"
               />
             ) : (
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-deep text-sm font-black text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-deep text-sm font-black text-primary-contrast">
                 {selected.creator.replace(/^@/, "")[0]?.toUpperCase() ?? "T"}
               </span>
             )}
@@ -1102,7 +1102,7 @@ function TrendDetail({
             </div>
 
             <div>
-              <p className="text-xs font-black uppercase tracking-wide text-muted">Caption / why it matters</p>
+              <p className="text-xs font-bold text-muted">Caption / why it matters</p>
               <p className="mt-2 text-sm leading-relaxed text-ink">{selected.caption}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {(selected.tags.length ? selected.tags : [selected.platform]).map((tag) => (
@@ -1148,14 +1148,14 @@ function SortDropdown({
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-extrabold text-ink shadow-sm transition hover:border-primary"
+        className="inline-flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-extrabold text-ink shadow-sm transition hover:border-primary"
       >
         <Icon name="list" size={17} className="text-muted" />
         {selected.label}
         <Icon name="chevronDown" size={15} className="text-muted" />
       </button>
       {open && (
-        <div className="absolute left-0 top-[calc(100%+0.5rem)] z-30 w-64 overflow-hidden rounded-xl border border-line bg-white py-2 shadow-[0_18px_35px_rgba(15,23,42,0.16)]">
+        <div className="absolute left-0 top-[calc(100%+0.5rem)] z-30 w-64 overflow-hidden rounded-xl border border-line bg-surface py-2 shadow-[0_18px_35px_rgba(15,23,42,0.16)]">
           {SORTS.map((sort) => (
             <button
               key={sort.id}
@@ -1165,7 +1165,7 @@ function SortDropdown({
                 setOpen(false);
               }}
               className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-bold transition ${
-                sort.id === value ? "bg-page text-ink" : "text-ink hover:bg-page"
+                sort.id === value ? "bg-page text-ink" : "text-ink hover:bg-raised"
               }`}
             >
               <Icon name={sort.icon} size={17} className="text-muted" />
@@ -1194,8 +1194,8 @@ function CreatorChip({
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-bold transition ${
         active
-          ? "border-primary bg-primary text-white"
-          : "border-line bg-white text-muted hover:border-primary hover:text-ink"
+          ? "border-primary bg-primary text-primary-contrast"
+          : "border-line bg-surface text-muted hover:border-primary hover:text-ink"
       }`}
     >
       {creator}
@@ -1256,16 +1256,16 @@ function FilterPanel({
   if (!open) return null;
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_10px_24px_rgba(6,63,59,0.1)]">
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_10px_24px_rgba(0,0,0,0.22)]">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-black uppercase tracking-[0.18em] text-muted">Refine</p>
+        <p className="text-xs font-bold text-muted">Refine</p>
         <button type="button" onClick={onReset} className="text-sm font-bold text-primary-deep hover:underline">
           Reset
         </button>
       </div>
 
       <div className="mt-4">
-        <p className="text-xs font-black uppercase tracking-[0.16em] text-muted">Display stats</p>
+        <p className="text-xs font-bold text-muted">Display stats</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {DISPLAY_STATS.map((stat) => {
             const active = displayStats.includes(stat.id);
@@ -1277,7 +1277,7 @@ function FilterPanel({
                 className={`inline-flex items-center justify-between rounded-xl border px-3 py-2 text-sm font-extrabold transition ${
                   active
                     ? "border-primary bg-primary-soft text-primary-deep"
-                    : "border-line bg-white text-muted hover:border-primary hover:text-ink"
+                    : "border-line bg-surface text-muted hover:border-primary hover:text-ink"
                 }`}
               >
                 <span className="inline-flex items-center gap-2">
@@ -1292,7 +1292,7 @@ function FilterPanel({
       </div>
 
       <div className="mt-5">
-        <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.16em] text-muted">
+        <p className="flex items-center gap-1.5 text-xs font-bold text-muted">
           <PlatformIcon id="youtube" size={14} /> YouTube options
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -1317,7 +1317,7 @@ function FilterPanel({
             className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-extrabold transition ${
               ytHideKids
                 ? "border-primary bg-primary-soft text-primary-deep"
-                : "border-line bg-white text-muted hover:border-primary hover:text-ink"
+                : "border-line bg-surface text-muted hover:border-primary hover:text-ink"
             }`}
           >
             <Icon name={ytHideKids ? "check" : "x"} size={15} />
@@ -1328,7 +1328,7 @@ function FilterPanel({
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-muted">Category</p>
+          <p className="text-xs font-bold text-muted">Category</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {categories.map((category) => {
               const active = selectedCategories.includes(category);
@@ -1339,8 +1339,8 @@ function FilterPanel({
                   onClick={() => onToggleCategory(category)}
                   className={`rounded-full border px-3 py-1.5 text-sm font-bold transition ${
                     active
-                      ? "border-primary bg-primary text-white"
-                      : "border-line bg-white text-muted hover:border-primary hover:text-ink"
+                      ? "border-primary bg-primary text-primary-contrast"
+                      : "border-line bg-surface text-muted hover:border-primary hover:text-ink"
                   }`}
                 >
                   {category}
@@ -1351,7 +1351,7 @@ function FilterPanel({
         </div>
 
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-muted">Creator / source</p>
+          <p className="text-xs font-bold text-muted">Creator / source</p>
 
           <div className="relative mt-2">
             <Icon
@@ -1402,7 +1402,7 @@ function FilterPanel({
             <>
               {recentAvailable.length > 0 && (
                 <div className="mt-3">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted/70">Recent</p>
+                  <p className="text-[11px] font-bold text-muted/70">Recent</p>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     {recentAvailable.slice(0, 8).map((creator) => (
                       <CreatorChip
@@ -1431,7 +1431,7 @@ function FilterPanel({
       {showAllCreators && (
         <div className="mt-5 border-t border-line pt-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-muted">All creators / sources</p>
+            <p className="text-xs font-bold text-muted">All creators / sources</p>
             <button
               type="button"
               onClick={() => setShowAllCreators(false)}
@@ -1866,7 +1866,7 @@ export function TrendFinder() {
       {savedItems.length > 0 && (
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast">
               <Icon name="bookmark" size={13} className="fill-current" />
             </span>
             <p className="text-sm font-black text-ink">Saved library</p>
@@ -1891,7 +1891,7 @@ export function TrendFinder() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_8px_18px_rgba(6,63,59,0.08)]">
+      <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_8px_18px_rgba(0,0,0,0.18)]">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <div className="relative flex-1">
             <Icon
@@ -1913,8 +1913,8 @@ export function TrendFinder() {
               onClick={() => setFiltersOpen((current) => !current)}
               className={`inline-flex h-12 items-center gap-2 rounded-xl border px-4 text-sm font-extrabold shadow-sm transition ${
                 filtersOpen
-                  ? "border-primary bg-primary text-white"
-                  : "border-line bg-white text-ink hover:border-primary"
+                  ? "border-primary bg-primary text-primary-contrast"
+                  : "border-line bg-surface text-ink hover:border-primary"
               }`}
             >
               <Icon name="filter" size={17} />
@@ -1922,7 +1922,7 @@ export function TrendFinder() {
               {refineCount > 0 && (
                 <span
                   className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-black ${
-                    filtersOpen ? "bg-white text-primary-deep" : "bg-primary text-white"
+                    filtersOpen ? "bg-surface text-primary-deep" : "bg-primary text-primary-contrast"
                   }`}
                 >
                   {refineCount}
@@ -1953,8 +1953,8 @@ export function TrendFinder() {
                   p.disabled
                     ? "cursor-not-allowed border-line bg-page text-muted opacity-70"
                     : active
-                      ? "border-primary bg-primary text-white"
-                      : "border-line bg-white text-ink hover:border-primary"
+                      ? "border-primary bg-primary text-primary-contrast"
+                      : "border-line bg-surface text-ink hover:border-primary"
                 }`}
               >
                 {p.iconId ? <PlatformIcon id={p.iconId} size={15} colored={!active || p.disabled} /> : null}
@@ -2066,7 +2066,7 @@ export function TrendFinder() {
         )}
 
       {!showLoadingSkeletons && filtered.length === 0 && (
-        <div className="rounded-xl border border-dashed border-line bg-white p-8 text-center text-sm text-muted">
+        <div className="rounded-xl border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">
           {!shouldLoadLiveItems && selectedPlatforms.length > 0
             ? "No live trend data for that source yet — Bluesky and Mastodon are wired first, with YouTube available when configured."
             : "No results. Try a different search, source, or format."}
@@ -2109,7 +2109,7 @@ export function TrendFinder() {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="fixed left-1/2 top-20 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-bold text-ink shadow-[0_8px_24px_rgba(0,0,0,0.4)] transition hover:shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
+            className="fixed left-1/2 top-20 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 font-bold text-ink shadow-[0_8px_24px_rgba(0,0,0,0.4)] transition hover:shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
             aria-label="Back to top"
           >
             <Icon name="chevronUp" size={16} />

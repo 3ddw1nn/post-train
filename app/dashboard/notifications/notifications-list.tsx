@@ -54,7 +54,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
     <div className="fade-up">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Notifications</h1>
+          <h1 className="text-3xl font-bold">Notifications</h1>
           <p className="mt-1 text-sm text-muted">Renders, publishing, storage, and account activity.</p>
         </div>
         {unread > 0 && (
@@ -64,7 +64,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
         )}
       </div>
 
-      <div className="mt-5 inline-flex rounded-[10px] border border-line bg-white p-0.5">
+      <div className="mt-5 inline-flex rounded-full border border-line bg-surface p-0.5">
         {(
           [
             ["all", "All", items.length],
@@ -76,8 +76,8 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
             type="button"
             aria-pressed={filter === key}
             onClick={() => setFilter(key)}
-            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
-              filter === key ? "bg-primary text-primary-contrast" : "text-muted hover:text-ink"
+            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+              filter === key ? "bg-ink text-page" : "text-muted hover:text-ink"
             }`}
           >
             {label}
@@ -113,7 +113,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open(item)}>
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-bold text-ink">{item.title}</span>
-                  <span className="pill bg-gray-100 text-gray-600">{TYPE_LABEL[item.type] ?? item.type}</span>
+                  <span className="pill bg-raised text-muted">{TYPE_LABEL[item.type] ?? item.type}</span>
                   {!item.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
                 </span>
                 <span className="mt-1 block text-sm leading-6 text-muted">{item.message}</span>

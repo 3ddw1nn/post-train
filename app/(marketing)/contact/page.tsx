@@ -40,7 +40,7 @@ export default function ContactPage() {
             {CHANNELS.map((c) => {
               const content = (
                 <>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-primary-deep">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-primary-deep">
                     <Icon name={c.icon} size={18} strokeWidth={1.8} />
                   </span>
                   <span>

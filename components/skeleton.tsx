@@ -119,37 +119,35 @@ export function DashboardPageSkeleton() {
   );
 }
 
+export function HomeSkeleton() {
+  return (
+    <div className="fade-up flex flex-col gap-10">
+      <div>
+        <SkeletonBlock className="h-10 w-72 max-w-full" />
+        <SkeletonBlock className="mt-3 h-5 w-64 max-w-full" />
+        <div className="mt-6 flex gap-4 overflow-hidden">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonBlock key={i} className="h-[60px] w-[60px] shrink-0 !rounded-full" />
+          ))}
+        </div>
+      </div>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <SkeletonBlock className="h-64 !rounded-[var(--radius-card)]" />
+        <SkeletonBlock className="h-40 !rounded-[var(--radius-card)]" />
+      </div>
+    </div>
+  );
+}
+
 export function CreateHubSkeleton() {
   return (
-    <div className="fade-up mx-auto max-w-xl">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Create a new post</h1>
-          <p className="mt-1 text-sm text-muted">Pick a format, then choose where it ships.</p>
-        </div>
-        <SkeletonBlock className="mt-1 h-6 w-24 shrink-0 rounded-full" />
-      </div>
-
-      <div className="card mt-6 divide-y divide-line overflow-hidden">
+    <div className="fade-up">
+      <h1 className="text-3xl font-bold sm:text-4xl">What are you posting?</h1>
+      <p className="mt-1.5 text-muted">Pick a format, then choose where it goes.</p>
+      <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-4 px-4 py-4">
-            <SkeletonBlock className="h-12 w-12 shrink-0" />
-            <div className="min-w-0 flex-1">
-              <SkeletonBlock className="h-5 w-52 max-w-full" />
-              <div className="mt-2 flex gap-1">
-                {Array.from({ length: 7 }).map((__, j) => (
-                  <SkeletonBlock key={j} className="h-4 w-4 rounded-full" />
-                ))}
-              </div>
-            </div>
-            <SkeletonBlock className="h-5 w-5 shrink-0" />
-          </div>
+          <SkeletonBlock key={i} className="h-64 !rounded-[var(--radius-card)]" />
         ))}
-      </div>
-
-      <div className="mt-4 flex items-center gap-1.5">
-        <SkeletonBlock className="h-4 w-4 shrink-0 rounded-full" />
-        <SkeletonBlock className="h-4 w-72 max-w-full" />
       </div>
     </div>
   );
@@ -160,7 +158,7 @@ export function ConnectionsSkeleton() {
     <div className="fade-up">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Connections</h1>
+          <h1 className="text-3xl font-bold">Connections</h1>
           <p className="mt-1 text-sm text-muted">Every account your posts can depart to.</p>
         </div>
         <div>
@@ -202,7 +200,7 @@ export function AnalyticsSkeleton() {
     <div className="fade-up">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold">
+          <h1 className="flex items-center gap-2 text-3xl font-bold">
             Analytics <SkeletonBlock className="h-6 w-12 rounded-full" />
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -225,7 +223,7 @@ export function AnalyticsSkeleton() {
             </span>
           ))}
         </div>
-        <div className="mb-1.5 inline-flex shrink-0 rounded-[10px] border border-line bg-white p-0.5">
+        <div className="mb-1.5 inline-flex shrink-0 rounded-[10px] border border-line bg-surface p-0.5">
           {["7d", "30d", "90d", "all"].map((label, i) => (
             <span
               key={label}
@@ -270,7 +268,7 @@ export function AnalyticsSkeleton() {
 export function BatchSchedulerSkeleton() {
   return (
     <div className="fade-up pb-10">
-      <h1 className="flex items-center gap-2 text-2xl font-bold text-ink">
+      <h1 className="flex items-center gap-2 text-3xl font-bold text-ink">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary" />
         Batch Scheduler
       </h1>
@@ -314,7 +312,7 @@ export function ApiKeysSkeleton() {
     <div className="fade-up mx-auto max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">API Keys</h1>
+          <h1 className="text-3xl font-bold">API Keys</h1>
           <p className="mt-1 text-sm text-muted">
             Post programmatically — same engine, no dashboard required.
           </p>
@@ -364,7 +362,7 @@ export function ApiKeysSkeleton() {
 export function TeamsSkeleton() {
   return (
     <div className="fade-up mx-auto max-w-3xl">
-      <h1 className="text-2xl font-bold">Teams</h1>
+      <h1 className="text-3xl font-bold">Teams</h1>
       <p className="mt-1 text-sm text-muted">
         Share a workspace — everyone posts to the same connected accounts.
       </p>
@@ -492,7 +490,7 @@ export function ComposerSkeleton() {
           ))}
         </div>
 
-        <div className="mt-4 flex flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-line bg-white p-6 text-center">
+        <div className="mt-4 flex flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-line bg-surface p-6 text-center">
           <SkeletonBlock className="h-6 w-6" />
           <p className="text-sm font-semibold">Click to upload or drag and drop</p>
           <SkeletonBlock className="h-4 w-64 max-w-full" />
@@ -505,7 +503,7 @@ export function ComposerSkeleton() {
         </div>
 
         <div className="mt-5">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">
+          <p className="text-xs font-bold text-muted">
             Post configurations &amp; tools
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -661,7 +659,7 @@ export function SlideshowStudioSkeleton() {
 
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="rounded-2xl border border-line bg-white p-6">
+            <div key={i} className="rounded-2xl border border-line bg-surface p-6">
               <SkeletonBlock className="h-14 w-14 rounded-2xl" />
               <SkeletonBlock className="mt-4 h-5 w-28" />
               <SkeletonBlock className="mt-2 h-4 w-full" />
@@ -678,7 +676,7 @@ export function SlideshowStudioSkeleton() {
 export function BulkCreationSkeleton() {
   return (
     <div className="fade-up mx-auto max-w-xl">
-      <h1 className="flex items-center gap-2 text-2xl font-bold">
+      <h1 className="flex items-center gap-2 text-3xl font-bold">
         Bulk Video Creation <SkeletonBlock className="h-6 w-12 rounded-full" />
       </h1>
       <div className="card mt-5 flex flex-col items-center gap-3 p-10 text-center">
@@ -779,26 +777,13 @@ export function SettingsPanelSkeleton() {
 export function StudioSkeleton() {
   return (
     <div className="fade-up">
-      <div className="card p-6">
-        <PageHeaderSkeleton actions={0} />
-        <div className="mt-5 rounded-xl border border-line bg-primary-soft/30 p-5">
-          <SkeletonBlock className="h-6 w-44" />
-          <SkeletonBlock className="mt-3 h-5 w-64 max-w-full" />
-          <SkeletonBlock className="mt-3 h-4 w-full max-w-xl" />
-        </div>
-        <div className="mt-5 flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line">
-          {/* 5 rows — one per TEMPLATES entry in app/dashboard/content-studio/page.tsx (AI UGC, Video Editor, Grid, Slideshow, Thumbnail Maker). */}
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 p-4">
-              <SkeletonBlock className="h-10 w-10 shrink-0" />
-              <div className="flex-1">
-                <SkeletonBlock className="h-5 w-40" />
-                <SkeletonBlock className="mt-2 h-4 w-3/4" />
-              </div>
-              <SkeletonBlock className="h-8 w-24 shrink-0" />
-            </div>
-          ))}
-        </div>
+      <PageHeaderSkeleton actions={0} />
+      <SkeletonBlock className="mt-8 h-72 !rounded-[var(--radius-card)]" />
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        {/* one per non-featured TEMPLATES entry in app/dashboard/content-studio/page.tsx */}
+        {Array.from({ length: 4 }).map((_, i) => (
+          <SkeletonBlock key={i} className="h-44 !rounded-[var(--radius-card)]" />
+        ))}
       </div>
     </div>
   );

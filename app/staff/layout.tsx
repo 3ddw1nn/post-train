@@ -21,13 +21,13 @@ export default async function StaffLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-page">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[210px] border-r border-line bg-white lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[210px] border-r border-line bg-surface lg:block">
         <nav className="flex h-full flex-col gap-4 p-4">
           <Link href="/staff">
             <Logo size={24} />
           </Link>
           <div>
-            <p className="mb-1 flex items-center gap-1.5 px-1 text-[11px] font-bold uppercase tracking-wide text-muted">
+            <p className="mb-1 flex items-center gap-1.5 px-1 text-[11px] font-bold text-muted">
               <Icon name="shield" size={12} /> Staff
             </p>
             <StaffNav items={NAV} />
@@ -35,12 +35,12 @@ export default async function StaffLayout({ children }: { children: React.ReactN
         </nav>
       </aside>
 
-      <header className="fixed left-0 right-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-white px-4 lg:left-[210px]">
+      <header className="fixed left-0 right-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 lg:left-[210px]">
         <Link href="/staff" className="flex items-center gap-2 font-bold lg:hidden">
           <Logo size={20} />
         </Link>
         <Link
-          href="/dashboard/create"
+          href="/dashboard"
           className="btn-subtle ml-auto"
         >
           Exit Staff Mode

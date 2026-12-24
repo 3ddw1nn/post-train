@@ -99,7 +99,7 @@ function ExploreDetail({
                 setSlideIdx(0);
               }}
               className={`flex items-center gap-2 rounded-lg p-1.5 text-left ${
-                it.id === selected.id ? "bg-primary-soft" : "hover:bg-page"
+                it.id === selected.id ? "bg-primary-soft" : "hover:bg-raised"
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -180,7 +180,7 @@ function ExploreDetail({
             <Stat icon="bookmark" label="Saves" value={selected.save_count} />
           </div>
 
-          <p className="mt-4 text-xs font-bold uppercase text-muted">Caption</p>
+          <p className="mt-4 text-xs font-bold text-muted">Caption</p>
           <p className="mt-1 text-sm">{selected.caption}</p>
           {selected.hashtags.length > 0 && (
             <p className="mt-1 text-sm text-primary-deep">
@@ -188,7 +188,7 @@ function ExploreDetail({
             </p>
           )}
 
-          <p className="mt-4 text-xs font-bold uppercase text-muted">Monetization</p>
+          <p className="mt-4 text-xs font-bold text-muted">Monetization</p>
           <p className="mt-1 text-sm text-muted">
             {selected.is_monetized ? "Monetization signals detected" : "No monetization signals detected"}
           </p>
@@ -258,7 +258,7 @@ export function ExploreBrowser({ items }: { items: ExploreItemWithSlides[] }) {
       <div className="card p-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Explore</h1>
+            <h1 className="text-3xl font-bold">Explore</h1>
             <p className="mt-1 text-sm text-muted">
               Browse trending posts for inspiration, then use one as a starting point for your own.
             </p>

@@ -7,6 +7,6 @@ export const metadata = { title: "Log in" };
 export default async function SignInPage() {
   // Authenticated users are bounced to the create hub (spec 04 guards)
   const user = await getSessionUser();
-  if (user) redirect("/dashboard/create");
+  if (user) redirect("/dashboard");
   return <AuthCard mode="signin" />;
 }

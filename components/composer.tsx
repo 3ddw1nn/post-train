@@ -336,7 +336,7 @@ export function Composer({
     <div className="fade-up grid gap-6 lg:grid-cols-[1fr_320px]">
       {/* ── Main column ─────────────────────────────────────── */}
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-3xl font-bold">
           {mode === "edit" ? `Edit your ${TYPE_LABEL[type]}` : `Create ${TYPE_LABEL[type]}`}
         </h1>
         {/* Account selector */}
@@ -418,7 +418,7 @@ export function Composer({
         </div>
         {accountTooltip && (
           <span
-            className="pointer-events-none fixed z-50 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-semibold text-white shadow-lg"
+            className="pointer-events-none fixed z-50 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-semibold text-page shadow-lg"
             style={{ left: accountTooltip.x, top: accountTooltip.y }}
           >
             {accountTooltip.text}
@@ -435,12 +435,12 @@ export function Composer({
                   const platformName = studioRender ? platformOf(studioRender.platformId)?.name ?? studioRender.platformId : null;
                   return (
                   <div key={m.id} className="group relative shrink-0">
-                    <div className="overflow-hidden rounded-xl shadow-[0_1px_2px_rgba(6,63,59,0.08)] ring-1 ring-line transition-shadow group-hover:ring-primary/50">
+                    <div className="overflow-hidden rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.18)] ring-1 ring-line transition-shadow group-hover:ring-primary/50">
                       <MediaThumb media={m} size={128} onClick={() => setPreviewIdx(i)} />
                     </div>
                     {studioRender && (
                       <span
-                        className="absolute bottom-1.5 left-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-line"
+                        className="absolute bottom-1.5 left-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface shadow-sm ring-1 ring-line"
                         title={`Rendered for ${platformName}`}
                         aria-label={`Rendered for ${platformName}`}
                       >
@@ -451,7 +451,7 @@ export function Composer({
                       <button
                         type="button"
                         aria-label={`Remove ${m.name}`}
-                        className="absolute -right-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-ink text-white opacity-0 shadow-md ring-2 ring-white transition-opacity hover:bg-black group-hover:opacity-100 focus-visible:opacity-100"
+                        className="absolute -right-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-ink text-page opacity-0 shadow-md ring-2 ring-surface transition-opacity hover:bg-black group-hover:opacity-100 focus-visible:opacity-100"
                         onClick={() => setPendingRemoveId(m.id)}
                       >
                         <Icon name="x" size={12} strokeWidth={2.5} />
@@ -464,7 +464,7 @@ export function Composer({
             )}
             {editable && (
               <div
-                className="flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-line bg-white p-6 text-center transition-colors hover:border-primary"
+                className="flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-line bg-surface p-6 text-center transition-colors hover:border-primary"
                 onClick={() => type !== "video" && fileInput.current?.click()}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
@@ -568,7 +568,7 @@ export function Composer({
           />
 
           <div className="mt-6">
-            <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Platform captions{type !== "text" && " (optional)"}</p>
+            <p className="text-xs font-bold text-muted">Platform captions{type !== "text" && " (optional)"}</p>
             {selectedPlatforms.size === 0 ? (
               <p className="mt-2 rounded-xl border border-dashed border-line px-4 py-5 text-sm text-muted">Select at least one account under Post to, then AI can tailor the caption for each platform.</p>
             ) : (
@@ -648,7 +648,7 @@ export function Composer({
                       <button
                         type="button"
                         aria-label="Previous"
-                        className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1 shadow"
+                        className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-1 shadow"
                         onClick={() => setPreviewIdx((i) => (i - 1 + media.length) % media.length)}
                       >
                         <Icon name="chevronLeft" size={16} />
@@ -656,7 +656,7 @@ export function Composer({
                       <button
                         type="button"
                         aria-label="Next"
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1 shadow"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-1 shadow"
                         onClick={() => setPreviewIdx((i) => (i + 1) % media.length)}
                       >
                         <Icon name="chevronRight" size={16} />
@@ -719,11 +719,11 @@ export function Composer({
                 />
               </div>
               {scheduleIsPastToday ? (
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-700" role="alert">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-300" role="alert">
                   <Icon name="warningTriangle" size={14} /> This time has already passed today. Your post will go live immediately.
                 </p>
               ) : scheduleIsPast ? (
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-red-700" role="alert">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-red-300" role="alert">
                   <Icon name="warningTriangle" size={14} /> Can't schedule posts in the past.
                 </p>
               ) : (
@@ -852,7 +852,7 @@ export function Composer({
 
       {pendingRemoveId && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
           onClick={() => setPendingRemoveId(null)}
         >
           <div className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>

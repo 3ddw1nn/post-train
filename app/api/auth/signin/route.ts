@@ -12,6 +12,6 @@ export async function POST(req: Request) {
   await setSessionCookie(user.id, user.session_epoch);
   return Response.json({
     ok: true,
-    redirect: user.onboarded_at ? "/dashboard/create" : "/onboarding/start",
+    redirect: user.onboarded_at ? "/dashboard" : "/onboarding/start",
   });
 }

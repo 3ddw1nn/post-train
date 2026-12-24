@@ -120,10 +120,10 @@ export function CaptionEditor({
           </span>
         </div>
       )}
-      <div className="mt-1.5 overflow-hidden rounded-xl border border-line bg-white shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+      <div className="mt-1.5 overflow-hidden rounded-xl border border-line bg-surface shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
         <textarea
           id={`caption-${platformId}`}
-          className={`${rows} w-full resize-y border-0 bg-white px-3 py-2.5 text-sm leading-5 text-ink outline-none placeholder:text-muted`}
+          className={`${rows} w-full resize-y border-0 bg-surface px-3 py-2.5 text-sm leading-5 text-ink outline-none placeholder:text-muted`}
           maxLength={max}
           value={value}
           onChange={(event) => update(event.target.value)}
@@ -182,7 +182,7 @@ export function CaptionEditor({
           <div className="border-t border-line bg-page/50 px-3 py-2">
             <p
               className={`text-xs font-bold ${
-                tone.level === "high" ? "text-danger" : tone.level === "some" ? "text-amber-700" : "text-emerald-700"
+                tone.level === "high" ? "text-danger" : tone.level === "some" ? "text-amber-300" : "text-emerald-300"
               }`}
             >
               {tone.level === "high"
@@ -234,7 +234,7 @@ export function CaptionBrief({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label htmlFor="caption-brief" className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
+        <label htmlFor="caption-brief" className="text-xs font-bold text-muted">
           AI caption brief
         </label>
         <div className="flex items-center gap-1 rounded-lg bg-page p-0.5" aria-label="AI caption length">
@@ -252,7 +252,7 @@ export function CaptionBrief({
               onClick={() => onLengthChange(id)}
               disabled={disabled}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                length === id ? "bg-white text-primary-deep shadow-sm" : "text-muted hover:text-ink"
+                length === id ? "bg-surface text-primary-deep shadow-sm" : "text-muted hover:text-ink"
               }`}
             >
               {label}

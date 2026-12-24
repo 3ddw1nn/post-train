@@ -108,7 +108,7 @@ export default async function AuthorizePage({
   return (
     <div className="mx-auto mt-16 max-w-md px-4">
       <div className="card p-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">Authorize access</p>
+        <p className="text-xs font-bold text-muted">Authorize access</p>
         <h1 className="mt-1 text-xl font-bold">
           {client.client_name} wants to access your Post Train workspace
         </h1>

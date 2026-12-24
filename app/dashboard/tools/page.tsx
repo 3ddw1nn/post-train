@@ -15,7 +15,7 @@ export default async function DashboardToolsPage() {
 
   return (
     <div className="fade-up">
-      <h1 className="text-2xl font-bold">Tools</h1>
+      <h1 className="text-3xl font-bold">Tools</h1>
 
       <ToolCardGrid tools={tools} />
     </div>

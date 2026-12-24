@@ -16,24 +16,16 @@ type NavItem = {
   label: string;
   href: string;
   icon: string;
-  match?: string[];
+  /** Active only on this exact path, not on everything below it. */
+  exact?: boolean;
   exclude?: string[];
-  external?: boolean;
 };
 
-const SECTIONS: { label: string; items: NavItem[] }[] = [
+const SECTIONS: { label: string | null; items: NavItem[] }[] = [
   {
-    label: "Compose",
+    label: null,
     items: [
-      { label: "Studio", href: "/dashboard/content-studio", icon: "sparkles" },
-      { label: "Library", href: "/dashboard/library", icon: "folder" },
-      { label: "Batch Scheduler", href: "/dashboard/batch-scheduler", icon: "stack" },
-      { label: "Tools", href: "/dashboard/tools", icon: "wrench" },
-    ],
-  },
-  {
-    label: "Posts",
-    items: [
+      { label: "Home", href: "/dashboard", icon: "home", exact: true },
       { label: "Calendar", href: "/dashboard/posts/calendar", icon: "calendar" },
       {
         label: "Posts",
@@ -45,41 +37,36 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
-    label: "Accounts",
-    items: [{ label: "Connections", href: "/dashboard/connections", icon: "link" }],
+    label: "Make",
+    items: [
+      { label: "Studio", href: "/dashboard/content-studio", icon: "sparkles" },
+      { label: "Library", href: "/dashboard/library", icon: "folder" },
+      { label: "Batch Scheduler", href: "/dashboard/batch-scheduler", icon: "stack" },
+      { label: "Tools", href: "/dashboard/tools", icon: "wrench" },
+    ],
   },
   {
-    label: "Settings",
+    label: "Account",
     items: [
-      {
-        label: "General",
-        href: "/dashboard/settings",
-        icon: "gear",
-        match: ["/dashboard/settings", "/dashboard/settings/queue"],
-        exclude: [
-          "/dashboard/settings/billing",
-          "/dashboard/settings/plans",
-          "/dashboard/settings/workspace",
-          "/dashboard/settings/usage",
-        ],
-      },
+      { label: "Connections", href: "/dashboard/connections", icon: "link" },
+      // Billing, usage, plans, queue and workspace are tabs inside Settings.
+      { label: "Settings", href: "/dashboard/settings", icon: "gear" },
       { label: "API Keys", href: "/dashboard/api-keys", icon: "key" },
       { label: "AI Image Keys", href: "/dashboard/ai-image-keys", icon: "image" },
-      { label: "Usage", href: "/dashboard/settings/usage", icon: "chart" },
-      {
-        label: "Billing",
-        href: "/dashboard/settings/billing",
-        icon: "card",
-        match: ["/dashboard/settings/billing", "/dashboard/settings/plans"],
-      },
     ],
   },
 ];
 
+/** The thumb-reach bar on phones. Create sits in the middle; "Menu" opens the drawer. */
+const MOBILE_TABS: NavItem[] = [
+  { label: "Home", href: "/dashboard", icon: "home", exact: true },
+  { label: "Calendar", href: "/dashboard/posts/calendar", icon: "calendar" },
+  { label: "Studio", href: "/dashboard/content-studio", icon: "sparkles" },
+];
+
 function isActive(item: NavItem, path: string): boolean {
-  const matches = item.match ?? [item.href];
   if (item.exclude?.some((e) => path === e || path.startsWith(e + "/"))) return false;
-  return matches.some((m) => path === m || path.startsWith(m + "/"));
+  return path === item.href || (!item.exact && path.startsWith(item.href + "/"));
 }
 
 function FeedbackItem() {
@@ -93,13 +80,13 @@ function FeedbackItem() {
       </button>
       {open && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
           onClick={() => setOpen(false)}
         >
           <div className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
             {sent ? (
               <p className="py-6 text-center text-sm font-semibold">
-                Thanks — we read every note. 💚
+                Thanks — we read every note. 
               </p>
             ) : (
               <>
@@ -184,7 +171,7 @@ function WorkspaceSwitcher({
         trigger={
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-1.5 text-left text-[13px] font-semibold hover:bg-page"
+            className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-left text-[13px] font-semibold hover:bg-raised"
           >
             <Icon name="home" size={14} className="text-muted" />
             <span className="hidden max-w-[130px] truncate sm:inline">{current?.name}</span>
@@ -196,7 +183,7 @@ function WorkspaceSwitcher({
           <button
             key={w.id}
             type="button"
-            className="flex w-full items-center justify-between px-3 py-2 text-sm font-medium hover:bg-page"
+            className="flex w-full items-center justify-between px-3 py-2 text-sm font-medium hover:bg-raised"
             onClick={() => switchTo(w.id)}
           >
             <span className="truncate">{w.name}</span>
@@ -206,14 +193,14 @@ function WorkspaceSwitcher({
         <div className="my-1 h-px bg-line" />
         <button
           type="button"
-          className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-page"
+          className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-raised"
           onClick={() => setManaging(true)}
         >
           <Icon name="gear" size={14} /> Manage Workspaces
         </button>
         <button
           type="button"
-          className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-page"
+          className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-raised"
           onClick={() => setCreating(true)}
         >
           <Icon name="plus" size={14} /> New Workspace
@@ -234,7 +221,7 @@ function WorkspaceSwitcher({
 
       {managing && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
           onClick={() => setManaging(false)}
         >
           <div className="card w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
@@ -313,7 +300,6 @@ export function Sidebar({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [optimisticPath, setOptimisticPath] = useState<string | null>(null);
   const activePath = optimisticPath ?? path;
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [railCompact, setRailCompact] = useState(false);
 
   useEffect(() => {
@@ -322,8 +308,6 @@ export function Sidebar({
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("pt_sidebar_collapsed");
-      if (raw) setCollapsed(JSON.parse(raw));
       setRailCompact(localStorage.getItem("pt_sidebar_compact") === "true");
     } catch {}
   }, []);
@@ -337,16 +321,6 @@ export function Sidebar({
       localStorage.setItem("pt_sidebar_compact", String(railCompact));
     } catch {}
   }, [railCompact]);
-
-  function toggleSection(label: string) {
-    setCollapsed((prev) => {
-      const next = { ...prev, [label]: !prev[label] };
-      try {
-        localStorage.setItem("pt_sidebar_collapsed", JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  }
 
   function primeRoute(href: string) {
     router.prefetch(href);
@@ -363,11 +337,21 @@ export function Sidebar({
     primeRoute(href);
   }
 
+  const linkProps = (href: string) => ({
+    href,
+    onMouseEnter: () => primeRoute(href),
+    onFocus: () => primeRoute(href),
+    onTouchStart: () => primeRoute(href),
+    onPointerDown: () => handleNavPress(href),
+    onClick: () => handleNavIntent(href),
+  });
+
   const showCompactRail = railCompact && !drawerOpen;
   const railNav = (
     <nav
+      aria-label="Main"
       className={`flex h-full flex-col overflow-y-auto ${
-        showCompactRail ? "items-center gap-3 px-2.5 py-5" : "gap-4 p-4"
+        showCompactRail ? "items-center gap-4 px-2.5 py-4" : "gap-5 p-4"
       }`}
     >
       <div
@@ -375,15 +359,15 @@ export function Sidebar({
           showCompactRail ? "flex-col justify-center gap-3" : "justify-between"
         }`}
       >
-        <Link href="/" onClick={() => setDrawerOpen(false)} aria-label="Post Train home">
-          {showCompactRail ? <LogoMark size={30} /> : <Logo size={26} />}
+        <Link href="/" onClick={() => setDrawerOpen(false)} aria-label="Post Train home" className="px-1">
+          {showCompactRail ? <LogoMark size={20} /> : <Logo size={22} />}
         </Link>
         {!drawerOpen && (
           <button
             type="button"
             aria-label={showCompactRail ? "Expand sidebar" : "Collapse sidebar"}
             title={showCompactRail ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-primary-soft hover:text-primary-deep lg:flex"
+            className="hidden h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink lg:flex"
             onClick={() => setRailCompact((v) => !v)}
           >
             <Icon name="sidebarPanel" size={17} />
@@ -391,102 +375,60 @@ export function Sidebar({
         )}
       </div>
       <Link
-        href="/dashboard/create"
-        className={`btn-primary ${showCompactRail ? "h-12 w-12 !rounded-2xl !px-0 !py-0" : "w-full"}`}
+        {...linkProps("/dashboard/create")}
+        className={`btn-primary shrink-0 ${showCompactRail ? "h-11 w-11 !p-0" : "w-full !py-2.5"}`}
         title="Create post"
-        onMouseEnter={() => primeRoute("/dashboard/create")}
-        onFocus={() => primeRoute("/dashboard/create")}
-        onTouchStart={() => primeRoute("/dashboard/create")}
-        onPointerDown={() => handleNavPress("/dashboard/create")}
-        onClick={() => handleNavIntent("/dashboard/create")}
+        aria-label="Create post"
       >
-        <Icon name="plus" size={showCompactRail ? 21 : 16} strokeWidth={2.5} />
+        <Icon name="plus" size={showCompactRail ? 20 : 17} strokeWidth={2.5} />
         {!showCompactRail && "Create post"}
       </Link>
-      {SECTIONS.map((section) => {
-        const isCollapsed = !!collapsed[section.label];
-        if (showCompactRail) {
-          return (
-            <div key={section.label} className="flex flex-col items-center gap-1.5">
-              {section.items.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  title={item.label}
-                  aria-label={item.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl text-muted transition-colors hover:bg-primary-soft hover:text-primary-deep data-[active=true]:border data-[active=true]:border-line data-[active=true]:bg-white data-[active=true]:text-primary-deep data-[active=true]:shadow-sm"
-                  data-active={isActive(item, activePath)}
-                  onMouseEnter={() => primeRoute(item.href)}
-                  onFocus={() => primeRoute(item.href)}
-                  onTouchStart={() => primeRoute(item.href)}
-                  onPointerDown={() => handleNavPress(item.href)}
-                  onClick={() => handleNavIntent(item.href)}
-                >
-                  <Icon name={item.icon} size={18} />
-                </Link>
-              ))}
-            </div>
-          );
-        }
-        return (
-          <div key={section.label}>
-            <button
-              type="button"
-              className="flex w-full items-center justify-between rounded-md px-1 py-0.5 text-sm font-bold text-muted/70 hover:text-muted"
-              aria-expanded={!isCollapsed}
-              onClick={() => toggleSection(section.label)}
+      {SECTIONS.map((section, i) => (
+        <div key={section.label ?? i} className={`flex flex-col gap-0.5 ${showCompactRail ? "items-center" : ""}`}>
+          {section.label && !showCompactRail && (
+            <p className="mb-1 px-3 text-xs font-medium text-muted">{section.label}</p>
+          )}
+          {section.items.map((item) => (
+            <Link
+              key={item.label}
+              {...linkProps(item.href)}
+              title={showCompactRail ? item.label : undefined}
+              aria-label={showCompactRail ? item.label : undefined}
+              aria-current={isActive(item, activePath) ? "page" : undefined}
+              className={`nav-item ${showCompactRail ? "h-10 w-10 justify-center !p-0" : ""}`}
+              data-active={isActive(item, activePath)}
             >
-              {section.label}
-              <Icon name={isCollapsed ? "chevronRight" : "chevronDown"} size={15} />
-            </button>
-            {!isCollapsed && (
-              <div className="mt-1 flex flex-col gap-0.5">
-                {section.items.map((item) => (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    className="nav-item"
-                    data-active={isActive(item, activePath)}
-                    onMouseEnter={() => primeRoute(item.href)}
-                    onFocus={() => primeRoute(item.href)}
-                    onTouchStart={() => primeRoute(item.href)}
-                    onPointerDown={() => handleNavPress(item.href)}
-                    onClick={() => handleNavIntent(item.href)}
-                  >
-                    <Icon name={item.icon} size={18} />
-                    <span className="flex-1">{item.label}</span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })}
-      <div className={`rounded-xl border border-line bg-page/60 p-2 ${showCompactRail ? "hidden" : ""}`}>
-        <p className="flex items-center gap-1.5 px-1 pb-1.5 text-sm font-bold text-muted/70">
-          <Icon name="info" size={15} /> Need help?
-        </p>
-        <div className="flex flex-col gap-0.5">
+              <Icon name={item.icon} size={18} />
+              {!showCompactRail && <span className="flex-1">{item.label}</span>}
+            </Link>
+          ))}
+        </div>
+      ))}
+      {!showCompactRail && (
+        <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-4">
           <FeedbackItem />
-          <Link href="/affiliates" className="nav-item" target="_blank">
-            <Icon name="gift" size={18} /> Referral discounts
-          </Link>
           <Link href="/growth-playbook" className="nav-item" target="_blank">
             <Icon name="book" size={18} /> Playbook
+          </Link>
+          <Link href="/affiliates" className="nav-item" target="_blank">
+            <Icon name="gift" size={18} /> Referral discounts
           </Link>
           <Link href="/contact" className="nav-item" target="_blank">
             <Icon name="mail" size={18} /> Contact us
           </Link>
         </div>
-      </div>
+      )}
     </nav>
   );
+
+  const tabClass =
+    "flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted data-[active=true]:text-primary-deep";
 
   return (
     <>
       {/* Sidebar: full height, front layer — brand + nav live here */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden border-r border-line bg-white shadow-[2px_0_8px_rgba(0,0,0,0.03)] transition-[width] duration-200 lg:block ${
+        className={`fixed inset-y-0 left-0 z-40 hidden border-r border-line bg-page transition-[width] duration-200 lg:block ${
           railCompact ? "w-[72px]" : "w-[232px]"
         }`}
       >
@@ -494,20 +436,10 @@ export function Sidebar({
       </aside>
 
       {/* Content-area bar: starts beside the sidebar (behind it, not over it) — workspace + account only */}
-      <header className="fixed left-0 right-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-white px-4 lg:left-[var(--pt-sidebar-width,232px)]">
-        <div className="flex items-center gap-3 lg:hidden">
-          <button
-            type="button"
-            aria-label="Open menu"
-            className="btn-subtle !px-2.5"
-            onClick={() => setDrawerOpen(true)}
-          >
-            <Icon name="list" size={18} />
-          </button>
-          <Link href="/" className="shrink-0">
-            <Logo size={20} />
-          </Link>
-        </div>
+      <header className="fixed left-0 right-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-page px-4 lg:left-[var(--pt-sidebar-width,232px)]">
+        <Link href="/dashboard" className="shrink-0 lg:hidden" aria-label="Post Train home">
+          <LogoMark size={20} />
+        </Link>
         <WorkspaceSwitcher workspaces={workspaces} currentId={currentWorkspaceId} />
         {showDevMode && <DevModeButton />}
         <div className="ml-auto flex items-center gap-2">
@@ -516,15 +448,40 @@ export function Sidebar({
         </div>
       </header>
 
+      {/* Phones: thumb-reach tab bar */}
+      <nav
+        aria-label="Quick navigation"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(4rem+env(safe-area-inset-bottom))] items-stretch border-t border-line bg-page px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        {MOBILE_TABS.slice(0, 2).map((item) => (
+          <Link key={item.label} {...linkProps(item.href)} className={tabClass} data-active={isActive(item, activePath)}>
+            <Icon name={item.icon} size={21} /> {item.label}
+          </Link>
+        ))}
+        <Link {...linkProps("/dashboard/create")} aria-label="Create post" className="flex flex-1 items-center justify-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-contrast">
+            <Icon name="plus" size={24} strokeWidth={2.5} />
+          </span>
+        </Link>
+        {MOBILE_TABS.slice(2).map((item) => (
+          <Link key={item.label} {...linkProps(item.href)} className={tabClass} data-active={isActive(item, activePath)}>
+            <Icon name={item.icon} size={21} /> {item.label}
+          </Link>
+        ))}
+        <button type="button" className={tabClass} aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
+          <Icon name="list" size={21} /> Menu
+        </button>
+      </nav>
+
       {/* Mobile drawer: same nav content as the desktop sidebar */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/30" onClick={() => setDrawerOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[260px] bg-white shadow-2xl fade-up">
+          <div className="absolute inset-0 bg-black/60" onClick={() => setDrawerOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-[280px] bg-page shadow-2xl fade-up">
             <button
               type="button"
               aria-label="Close menu"
-              className="absolute right-3 top-3 text-muted"
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full text-muted hover:text-ink"
               onClick={() => setDrawerOpen(false)}
             >
               <Icon name="x" size={18} />

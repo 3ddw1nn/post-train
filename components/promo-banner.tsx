@@ -12,12 +12,12 @@ export function PromoBanner({ until }: { until: string }) {
   const [hidden, setHidden] = useState(false);
   if (hidden || new Date(until) <= new Date()) return null;
   return (
-    <div className="relative flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-gradient-to-r from-primary-soft via-white to-blue-50 px-4 py-2.5 pr-10 text-sm">
+    <div className="relative flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-stage px-4 py-2.5 pr-10 text-sm">
       <span className="text-primary-deep">
         <Icon name="gift" size={18} />
       </span>
       <span className="font-bold">Welcome aboard — 2 months free on annual Pro</span>
-      <span className="pill bg-amber-200 font-mono text-amber-900">
+      <span className="pill bg-amber-400/15 font-mono text-amber-300">
         <Countdown until={until} />
       </span>
       <span className="hidden text-muted md:inline">
@@ -25,7 +25,7 @@ export function PromoBanner({ until }: { until: string }) {
       </span>
       <Link
         href="/checkout?plan=pro&interval=year"
-        className="btn ml-auto bg-primary-dark px-3 !py-1.5 text-white hover:bg-primary-deep"
+        className="btn-primary ml-auto !px-3 !py-1.5"
       >
         Claim offer
       </Link>

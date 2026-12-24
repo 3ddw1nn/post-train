@@ -49,7 +49,7 @@ export function MonthPicker({
       trigger={
         <button
           type="button"
-          className="flex min-w-40 items-center justify-center gap-2 rounded-lg px-3 py-2 text-center font-bold hover:bg-page"
+          className="flex items-center justify-center gap-2 rounded-full px-2 py-2 sm:min-w-40 sm:px-3 text-center font-bold hover:bg-raised"
           aria-label={view === "week" ? "Pick calendar week" : "Pick calendar month"}
         >
           <span>{label}</span>
@@ -62,7 +62,7 @@ export function MonthPicker({
           {view === "week" ? (
             <button
               type="button"
-              className="rounded-lg border border-line bg-white p-2 text-muted hover:bg-page hover:text-ink"
+              className="rounded-lg border border-line bg-surface p-2 text-muted hover:bg-raised hover:text-ink"
               aria-label="Previous year"
               onClick={() => setDisplayYear((value) => value - 1)}
             >
@@ -71,7 +71,7 @@ export function MonthPicker({
           ) : (
             <Link
               href={hrefFor(year - 1, month)}
-              className="rounded-lg border border-line bg-white p-2 text-muted hover:bg-page hover:text-ink"
+              className="rounded-lg border border-line bg-surface p-2 text-muted hover:bg-raised hover:text-ink"
               aria-label="Previous year"
             >
               <Icon name="chevronLeft" size={14} />
@@ -86,7 +86,7 @@ export function MonthPicker({
           {view === "week" ? (
             <button
               type="button"
-              className="rounded-lg border border-line bg-white p-2 text-muted hover:bg-page hover:text-ink"
+              className="rounded-lg border border-line bg-surface p-2 text-muted hover:bg-raised hover:text-ink"
               aria-label="Next year"
               onClick={() => setDisplayYear((value) => value + 1)}
             >
@@ -95,7 +95,7 @@ export function MonthPicker({
           ) : (
             <Link
               href={hrefFor(year + 1, month)}
-              className="rounded-lg border border-line bg-white p-2 text-muted hover:bg-page hover:text-ink"
+              className="rounded-lg border border-line bg-surface p-2 text-muted hover:bg-raised hover:text-ink"
               aria-label="Next year"
             >
               <Icon name="chevronRight" size={14} />
@@ -115,8 +115,8 @@ export function MonthPicker({
                     type="button"
                     className={`rounded-lg px-2 py-1.5 text-sm font-bold transition-colors ${
                       active
-                        ? "bg-white text-primary-deep shadow-sm"
-                        : "text-muted hover:bg-white hover:text-ink"
+                        ? "bg-surface text-primary-deep shadow-sm"
+                        : "text-muted hover:bg-surface hover:text-ink"
                     }`}
                     onClick={() => setDisplayMonth(value)}
                   >
@@ -126,7 +126,7 @@ export function MonthPicker({
               })}
             </div>
             <div className="flex flex-col gap-2">
-              <p className="px-1 text-[11px] font-bold uppercase tracking-wide text-muted">
+              <p className="px-1 text-[11px] font-bold text-muted">
                 Weeks in {MONTHS[displayMonth - 1]}
               </p>
               {weeks.map((week) => (
@@ -136,7 +136,7 @@ export function MonthPicker({
                   className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm font-bold transition-colors ${
                     week.active
                       ? "border-primary bg-primary-soft text-primary-deep"
-                      : "border-line bg-white text-ink hover:bg-page"
+                      : "border-line bg-surface text-ink hover:bg-raised"
                   }`}
                 >
                   <span>{week.label}</span>
@@ -157,7 +157,7 @@ export function MonthPicker({
                   className={`rounded-lg border px-3 py-2 text-center text-sm font-bold transition-colors ${
                     active
                       ? "border-primary bg-primary-soft text-primary-deep"
-                      : "border-line bg-white text-muted hover:bg-page hover:text-ink"
+                      : "border-line bg-surface text-muted hover:bg-raised hover:text-ink"
                   }`}
                 >
                   {label}

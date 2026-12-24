@@ -104,7 +104,7 @@ export default async function CalendarPage({
   return (
     <div className="fade-up lg:relative lg:left-1/2 lg:w-[calc(78vw-var(--pt-sidebar-width,232px)*0.12-2.3rem)] lg:max-w-[1410px] lg:-translate-x-1/2">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="text-2xl font-bold">Calendar</h1>
+        <h1 className="text-3xl font-bold">Calendar</h1>
         <p className="text-sm text-muted">
           Every scheduled and published post, in your local timezone.
         </p>
@@ -142,14 +142,14 @@ export default async function CalendarPage({
             </Link>
             <Link
               href={hasAccess ? currentPeriodHref : PREVIEW_PAYWALL_HREF}
-              className="btn-subtle !px-3 !py-1.5 text-sm"
+              className="btn-subtle whitespace-nowrap !px-3 !py-1.5 text-sm"
             >
               {view === "week" ? "This week" : "This month"}
             </Link>
           </div>
           <div className="flex items-center gap-2">
             <PlatformFilter value={params.platform ?? ""} previewLocked={!hasAccess} />
-            <div className="inline-flex rounded-[10px] border border-line bg-white p-0.5">
+            <div className="inline-flex rounded-full border border-line bg-surface p-0.5">
               {(["month", "week"] as const).map((v) => (
                 <Link
                   key={v}
@@ -158,8 +158,8 @@ export default async function CalendarPage({
                       ? `/dashboard/posts/calendar?view=${v}&date=${params.date ?? fmtDate(new Date())}${platformQ(params.platform)}`
                       : PREVIEW_PAYWALL_HREF
                   }
-                  className={`rounded-lg px-3 py-1 text-sm font-semibold capitalize ${
-                    view === v ? "bg-primary text-primary-contrast" : "text-muted hover:text-ink"
+                  className={`rounded-full px-3 py-1 text-sm font-semibold capitalize ${
+                    view === v ? "bg-ink text-page" : "text-muted hover:text-ink"
                   }`}
                 >
                   {v}
@@ -194,10 +194,10 @@ export default async function CalendarPage({
                   isToday
                     ? "z-10 bg-primary-soft/70 ring-2 ring-inset ring-primary/60"
                     : isPastDay
-                      ? "bg-gray-100/90"
+                      ? "bg-page/70"
                       : muted
                         ? "bg-page/40"
-                        : "bg-white"
+                        : "bg-surface"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -214,7 +214,7 @@ export default async function CalendarPage({
                       {day.d}
                     </span>
                     {isToday && (
-                      <span className="rounded-full border border-primary/25 bg-white/70 px-2 py-0.5 text-[10px] font-bold text-primary-deep">
+                      <span className="hidden rounded-full border border-primary/25 bg-surface/70 sm:inline px-2 py-0.5 text-[10px] font-bold text-primary-deep">
                         Today
                       </span>
                     )}
@@ -237,7 +237,7 @@ export default async function CalendarPage({
                 </div>
                 {dayPosts.length === 0 ? (
                   view === "month" ? (
-                    <p className="mt-2 text-center text-[10px] text-muted/50">No posts</p>
+                    <p className="mt-2 hidden text-center text-[10px] text-muted/50 sm:block">No posts</p>
                   ) : (
                     <p className="mt-4 text-center text-xs text-muted/50">No posts</p>
                   )
@@ -257,7 +257,7 @@ export default async function CalendarPage({
                         <Link
                           key={p.id}
                           href={`/dashboard/create/${p.id}`}
-                          className="flex items-center gap-1.5 rounded-lg border border-line bg-white px-1.5 py-1 text-[11px] shadow-sm transition-colors hover:border-primary"
+                          className="flex items-center gap-1.5 overflow-hidden rounded-lg border border-line bg-surface p-1 text-[11px] shadow-sm transition-colors hover:border-primary max-sm:flex-col sm:px-1.5"
                         >
                           {thumb &&
                             (thumb.kind === "image" ? (
@@ -272,7 +272,7 @@ export default async function CalendarPage({
                                 <Icon name={thumb.kind === "video" ? "video" : "file"} size={11} />
                               </span>
                             ))}
-                          <span className="font-bold text-muted">
+                          <span className="shrink-0 whitespace-nowrap font-bold text-ink max-sm:text-[9px]">
                             {formatInTz(when, tz, {
                               hour: user.pref_24h_time ? "2-digit" : "numeric",
                               minute: "2-digit",
@@ -280,14 +280,16 @@ export default async function CalendarPage({
                             })}
                           </span>
                           {dest && (
-                            <AccountAvatar
-                              username={dest.username}
-                              platformId={dest.platform}
-                              avatarUrl={dest.avatar_url}
-                              size={16}
-                            />
+                            <span className="hidden shrink-0 sm:block">
+                              <AccountAvatar
+                                username={dest.username}
+                                platformId={dest.platform}
+                                avatarUrl={dest.avatar_url}
+                                size={16}
+                              />
+                            </span>
                           )}
-                          <span className="truncate text-muted">{p.caption}</span>
+                          <span className={view === "month" ? "hidden min-w-0 truncate text-muted 2xl:block" : "min-w-0 truncate text-muted"}>{p.caption}</span>
                         </Link>
                       );
                     })}

@@ -48,10 +48,10 @@ function inline(text: string): ReactNode {
 
 /** Method colors are load-bearing here — they encode destructiveness at a glance. */
 const METHOD_TONE: Record<Method, string> = {
-  GET: "bg-sky-50 text-sky-800 ring-sky-200",
+  GET: "bg-sky-400/10 text-sky-300 ring-sky-200",
   POST: "bg-primary-soft text-primary-deep ring-primary/25",
-  PATCH: "bg-amber-50 text-amber-900 ring-amber-200",
-  DELETE: "bg-red-50 text-red-800 ring-red-200",
+  PATCH: "bg-amber-400/10 text-amber-300 ring-amber-400/30",
+  DELETE: "bg-red-400/10 text-red-300 ring-red-400/30",
 };
 
 function MethodPill({ method }: { method: Method }) {
@@ -85,7 +85,7 @@ function ParamTable({
               <td className="whitespace-nowrap px-3 py-2.5">
                 <code className="font-mono text-[13px] font-semibold text-ink">{p.name}</code>
                 {p.required && (
-                  <span className="ml-1.5 align-middle text-[10px] font-bold uppercase tracking-wide text-red-700">
+                  <span className="ml-1.5 align-middle text-[10px] font-bold text-red-300">
                     req
                   </span>
                 )}
@@ -119,7 +119,7 @@ export function Block({ block }: { block: DocBlock }) {
         <div
           className={`mt-4 rounded-lg border p-3.5 text-[14px] leading-relaxed ${
             block.tone === "warn"
-              ? "border-amber-200 bg-amber-50/70 text-amber-950"
+              ? "border-amber-400/30 bg-amber-400/10 text-amber-300"
               : "border-primary/20 bg-primary-soft/60 text-primary-dark"
           }`}
         >
@@ -202,7 +202,7 @@ export function Block({ block }: { block: DocBlock }) {
 
     case "endpoint":
       return (
-        <div className="mt-6 rounded-xl border border-line bg-white">
+        <div className="mt-6 rounded-xl border border-line bg-surface">
           <div className="flex flex-wrap items-center gap-2.5 border-b border-line px-4 py-3">
             <MethodPill method={block.method} />
             <code className="break-all font-mono text-[13px] font-semibold text-ink">

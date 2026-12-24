@@ -35,7 +35,7 @@ export default function McpPage() {
       <section className="border-y border-line bg-page py-14">
         <div className="mx-auto max-w-2xl px-6">
           <div className="card p-6">
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">
+            <p className="text-xs font-bold text-muted">
               A conversation, not a dashboard
             </p>
             <div className="mt-4 flex flex-col gap-3 text-sm">

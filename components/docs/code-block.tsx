@@ -44,13 +44,13 @@ export function CodeBlock({
           type="button"
           onClick={copy}
           aria-label={copied ? "Copied to clipboard" : "Copy code"}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-muted transition-colors hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+          className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
         >
           <Icon name={copied ? "check" : "copy"} size={12} />
           {copied ? "Copied" : "Copy"}
         </button>
       </figcaption>
-      <pre className="overflow-x-auto bg-[#15181a] p-4 text-[12.5px] leading-relaxed text-[#e4ecea]">
+      <pre className="overflow-x-auto bg-well p-4 text-[12.5px] leading-relaxed text-[#e4ecea]">
         <code className="font-mono">{code}</code>
       </pre>
     </figure>
