@@ -67,6 +67,7 @@ export default async function StudioTemplatePage({
         aiUsed={usage.used}
         aiCap={usage.cap}
         aiPurchased={usage.purchased}
+        aiBeta={usage.beta}
       />
     );
   }

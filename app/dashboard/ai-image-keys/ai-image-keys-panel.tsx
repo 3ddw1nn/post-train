@@ -48,23 +48,17 @@ export function AiImageKeysPanel({
     <>
       <div>
         <h1 className="text-3xl font-bold">AI Image Keys</h1>
-        <p className="mt-1 text-sm text-muted">
-          Use your own API keys for Slideshow Studio&apos;s AI image models instead of the shared
-          default.
-        </p>
-        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-muted">
-          <Icon name="lock" size={13} className="text-primary-deep" />
-          Encrypted at rest (AES-256) — only used server-side to generate images, never shown
-          again after saving.
+        <p className="mt-1 max-w-xl text-sm text-muted">
+          Bring your own image model to Slideshow Studio. Without a key, it falls back to ours where we have one set up.
         </p>
       </div>
 
       {!hasAccess && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-warning-bg p-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-bg p-5">
           <div>
-            <p className="font-bold text-warning-ink">Content Studio Required</p>
+            <p className="font-bold text-warning-ink">Paid plan needed</p>
             <p className="text-sm text-warning-ink/90">
-              AI image generation is part of Content Studio, which requires an active paid plan.
+              AI images are part of Studio, which comes with every paid plan.
             </p>
           </div>
           <Link href="/dashboard/settings/billing" className="btn-warning">
@@ -73,53 +67,56 @@ export function AiImageKeysPanel({
         </div>
       )}
 
-      <section className="card mt-4 divide-y divide-line overflow-hidden">
+      <ul className="mt-6 grid gap-4 md:grid-cols-3">
         {providers.map((provider) => {
           const key = keys.find((k) => k.provider === provider.id);
+          const [name, model] = provider.label.split(" (");
           return (
-            <div key={provider.id} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold">{provider.label}</p>
-                <p className="mt-0.5 text-xs text-muted">
-                  {key ? (
-                    <>
-                      <code className="rounded bg-page px-1 font-mono">••••{key.last4}</code>
-                      {" · added "}
-                      {new Date(key.created_at).toLocaleDateString()}
-                    </>
-                  ) : (
-                    <>
-                      Not configured — using the shared default, if any.{" "}
-                      <a href={provider.consoleUrl} target="_blank" rel="noreferrer" className="underline">
-                        Get a key <Icon name="external" size={11} className="inline" />
-                      </a>
-                    </>
-                  )}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="btn-subtle !py-1.5 text-xs"
-                disabled={!hasAccess}
-                onClick={() => setEditing(provider)}
-              >
-                {key ? "Update key" : "Set key"}
-              </button>
-              {key && (
-                <ActionButton
-                  endpoint="/api/app/image-gen-keys"
-                  method="DELETE"
-                  body={{ id: key.id }}
-                  confirmText={`Remove your ${provider.label} key? Studio will fall back to the shared default, if any.`}
-                  className="btn-subtle !py-1.5 text-xs !text-danger"
+            <li key={provider.id} className="card flex flex-col p-6">
+              <h2 className="text-xl font-bold">{name}</h2>
+              {model && <p className="text-sm text-muted">{model.replace(")", "")}</p>}
+              <p className="mt-6 text-sm">
+                {key ? (
+                  <span className="flex items-center gap-2 font-semibold">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
+                    Using your key <code className="font-mono text-xs text-muted">••••{key.last4}</code>
+                  </span>
+                ) : (
+                  <a href={provider.consoleUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary-deep hover:underline">
+                    Get a key <Icon name="external" size={12} className="inline" />
+                  </a>
+                )}
+              </p>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  className={key ? "btn-subtle" : "btn-primary"}
+                  disabled={!hasAccess}
+                  aria-label={`${key ? "Replace" : "Add"} your ${name} key`}
+                  onClick={() => setEditing(provider)}
                 >
-                  Remove
-                </ActionButton>
-              )}
-            </div>
+                  {key ? "Replace" : "Add key"}
+                </button>
+                {key && (
+                  <ActionButton
+                    endpoint="/api/app/image-gen-keys"
+                    method="DELETE"
+                    body={{ id: key.id }}
+                    confirmText={`Remove your ${provider.label} key? Studio will go back to using ours.`}
+                    className="btn-subtle !text-danger"
+                  >
+                    Remove
+                  </ActionButton>
+                )}
+              </div>
+            </li>
           );
         })}
-      </section>
+      </ul>
+
+      <p className="mt-6 flex items-center gap-2 text-sm text-muted">
+        <Icon name="lock" size={14} /> Keys are encrypted, only used to make your images, and never shown again.
+      </p>
 
       {editing && (
         <FormDialog

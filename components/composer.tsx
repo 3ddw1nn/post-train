@@ -216,6 +216,10 @@ export function Composer({
     return set;
   }, [selected, eligible]);
 
+  const [previewPlatform, setPreviewPlatform] = useState<string | null>(null);
+  const chosen = eligible.filter((a) => selected.has(a.id));
+  const previewAccount = chosen.find((a) => a.platform === previewPlatform) ?? chosen[0];
+
   const filteredAccounts = eligible.filter(
     (a) =>
       !search ||
@@ -435,7 +439,7 @@ export function Composer({
                   const platformName = studioRender ? platformOf(studioRender.platformId)?.name ?? studioRender.platformId : null;
                   return (
                   <div key={m.id} className="group relative shrink-0">
-                    <div className="overflow-hidden rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.18)] ring-1 ring-line transition-shadow group-hover:ring-primary/50">
+                    <div className="overflow-hidden rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.07)] ring-1 ring-line transition-shadow group-hover:ring-primary/50">
                       <MediaThumb media={m} size={128} onClick={() => setPreviewIdx(i)} />
                     </div>
                     {studioRender && (
@@ -602,9 +606,37 @@ export function Composer({
 
       {/* ── Right rail ──────────────────────────────────────── */}
       <div className="flex flex-col gap-4 self-start lg:sticky lg:top-20">
-        {type !== "text" && (
-          <div className="card p-4">
-            <p className="text-sm font-bold">Media Preview</p>
+          <div className="rounded-2xl bg-page p-4">
+            <div className="flex min-h-7 items-center justify-between gap-3">
+              <p className="text-sm font-bold">Preview</p>
+              <div className="flex flex-wrap justify-end gap-1">
+                {[...selectedPlatforms].map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-label={`Preview on ${platformOf(id)?.name ?? id}`}
+                    aria-pressed={id === previewAccount?.platform}
+                    className={`rounded-lg p-1.5 ${id === previewAccount?.platform ? "bg-surface shadow-sm" : "opacity-50 hover:opacity-100"}`}
+                    onClick={() => setPreviewPlatform(id)}
+                  >
+                    <PlatformIcon id={id} size={15} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-3 overflow-hidden rounded-xl border border-line bg-surface p-3">
+            <div className="flex items-center gap-2.5 text-sm">
+              {previewAccount ? (
+                <AccountAvatar username={previewAccount.username} platformId={previewAccount.platform} avatarUrl={previewAccount.avatar_url} size={32} />
+              ) : (
+                <span className="h-8 w-8 rounded-full bg-raised" />
+              )}
+              <span className="min-w-0">
+                <span className="block truncate font-bold">{previewAccount?.username ?? "Pick an account"}</span>
+                <span className="block text-xs text-muted">{previewAccount ? platformOf(previewAccount.platform)?.name : "to see it as a post"}</span>
+              </span>
+            </div>
+            {type !== "text" && (<>
             {showFourImageWarning && (
               <p className="mt-2 rounded-lg bg-warning-bg p-2.5 text-xs font-medium text-warning-ink">
                 Heads up: only the first 4 images will post to Twitter/X, Bluesky and
@@ -682,8 +714,14 @@ export function Composer({
                 </p>
               </div>
             )}
+            </>)}
+            <p className="mt-3 line-clamp-6 whitespace-pre-wrap break-words text-sm">
+              {((previewAccount && (configs[previewAccount.platform]?.caption as string)) || caption) || (
+                <span className="text-muted">Your caption shows here</span>
+              )}
+            </p>
+            </div>
           </div>
-        )}
 
         <div className="card p-4">
           <div className="flex items-center justify-between">
@@ -705,14 +743,14 @@ export function Composer({
               <div className="flex gap-2">
                 <input
                   type="date"
-                  className="input"
+                  className="input min-w-0 !px-2.5 text-sm"
                   min={scheduleMinDate(date, earliestDate)}
                   value={date}
                   onChange={(e) => updateDate(e.target.value)}
                 />
                 <input
                   type="time"
-                  className="input"
+                  className="input min-w-0 !px-2.5 text-sm"
                   min={scheduleMinTime(date, time, earliestDate, earliestTime)}
                   value={time}
                   onChange={(e) => updateTime(e.target.value)}

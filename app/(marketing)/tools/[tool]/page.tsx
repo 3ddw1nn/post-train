@@ -28,13 +28,13 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
       </div>
       <div className="card mt-8 bg-primary-soft p-6 text-center">
         <p className="font-bold text-primary-dark">
-          Like free tools? You&apos;ll love the paid one.
+          Like free tools? Post Train does the posting too.
         </p>
         <p className="mt-1 text-sm text-primary-dark/80">
-          Schedule to 11 platforms from one dashboard — 7 days free.
+          Schedule to 11 platforms from one dashboard. In closed beta, invite only.
         </p>
-        <Link href="/create-account" className="btn-primary mt-3">
-          Try Post Train free
+        <Link href="/signin" className="btn-primary mt-3">
+          Log in
         </Link>
       </div>
     </section>

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Funnel_Display, Funnel_Sans } from "next/font/google";
+import { Host_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const body = Funnel_Sans({ subsets: ["latin"], variable: "--font-body" });
-const heading = Funnel_Display({ subsets: ["latin"], variable: "--font-heading" });
+const font = Host_Grotesk({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
   title: {
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${heading.variable}`}>
+    <html lang="en" className={`${font.variable}`}>
       <body>{children}</body>
     </html>
   );

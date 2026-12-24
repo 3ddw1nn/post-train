@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 export const metadata = { title: "Affiliates" };
 
 export default function AffiliatesPage() {
@@ -21,12 +19,6 @@ export default function AffiliatesPage() {
           Request your link
         </a>
       </div>
-      <p className="mt-8 text-sm text-muted">
-        Not a member yet?{" "}
-        <Link href="/create-account" className="font-semibold text-primary-deep">
-          Start your free trial
-        </Link>
-      </p>
     </section>
   );
 }

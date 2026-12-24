@@ -79,7 +79,7 @@ export function StorageFileRow({
   return (
     <>
       <tr className="border-t border-line">
-        <td className="px-4 py-2">
+        <td className="px-5 py-2.5">
           <button
             type="button"
             className="flex items-center gap-2 text-left disabled:cursor-default"
@@ -91,7 +91,7 @@ export function StorageFileRow({
               <img
                 src={thumbSrc}
                 alt=""
-                className="h-8 w-8 rounded object-cover"
+                className="h-10 w-10 rounded-lg object-cover"
                 onError={() => setThumbFailed(true)}
               />
             ) : (
@@ -102,9 +102,9 @@ export function StorageFileRow({
             </span>
           </button>
         </td>
-        <td className="px-4 py-2">{formatBytes(size)}</td>
-        <td className="px-4 py-2">{lastModified ? new Date(lastModified).toLocaleString() : "—"}</td>
-        <td className="px-4 py-2 text-right">
+        <td className="px-5 py-2.5">{formatBytes(size)}</td>
+        <td className="px-5 py-2.5">{lastModified ? new Date(lastModified).toLocaleString() : "—"}</td>
+        <td className="px-5 py-2.5 text-right">
           <div className="flex justify-end gap-1.5">
             {canPreview && (
               <button type="button" className="btn-subtle !px-2 !py-1 text-xs" onClick={preview} disabled={loading}>

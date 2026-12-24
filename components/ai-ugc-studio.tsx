@@ -329,11 +329,13 @@ export function AiUgcStudio({
   aiUsed,
   aiCap,
   aiPurchased = 0,
+  aiBeta = false,
 }: {
   accounts?: AiUgcAccount[];
   aiUsed: number;
   aiCap: number;
   aiPurchased?: number;
+  aiBeta?: boolean;
 }) {
   const initialPublishing = useMemo(defaultPublishing, []);
   const [mode, setMode] = useState<"choose" | "wizard">("choose");
@@ -1370,9 +1372,9 @@ export function AiUgcStudio({
                         {creditsAvailable === 0
                           ? "You're out of AI credits."
                           : `This video needs ${videoCredits} credits and you have ${creditsAvailable}.`}{" "}
-                        Shorten the script, or:
+                        {aiBeta ? "Shorten the script, or wait for your refill on the 1st." : "Shorten the script, or:"}
                       </p>
-                      <div className="mt-2 flex flex-wrap gap-2">
+                      <div className={`mt-2 flex-wrap gap-2 ${aiBeta ? "hidden" : "flex"}`}>
                         <BuyCreditsButton />
                         <Link href="/dashboard/settings/plans" className="btn-subtle !py-1.5 text-xs">
                           Upgrade plan

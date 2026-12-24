@@ -1,5 +1,5 @@
-import { QueueSkeleton } from "@/components/skeleton";
+import { SettingsPanelSkeleton } from "@/components/skeleton";
 
-export default function QueueLoading() {
-  return <QueueSkeleton />;
+export default function Loading() {
+  return <SettingsPanelSkeleton />;
 }

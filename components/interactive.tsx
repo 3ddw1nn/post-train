@@ -87,25 +87,6 @@ export function CopyField({ value }: { value: string }) {
   );
 }
 
-export function Countdown({ until, className }: { until: string; className?: string }) {
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => setLeft(Math.max(0, new Date(until).getTime() - Date.now()));
-    tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
-  }, [until]);
-  if (left === null) return <span className={className}>—</span>;
-  const h = Math.floor(left / 3600_000);
-  const m = Math.floor((left % 3600_000) / 60_000);
-  const s = Math.floor((left % 60_000) / 1000);
-  return (
-    <span className={className}>
-      {h > 0 ? `${h}h ${m}m left` : `${m}m ${s}s left`}
-    </span>
-  );
-}
-
 /** POST/PATCH/DELETE a JSON body, then refresh — with optional confirm. */
 export function ActionButton({
   children,
@@ -504,8 +485,8 @@ const CHAT_COPY = {
     greeting: "Hey 👋 Ask me anything about Post Train.",
     suggestions: [
       "Which platforms do you support?",
-      "How much does it cost?",
-      "Can I try it for free?",
+      "How do I get an invite?",
+      "What can I post?",
       "How is this different from other schedulers?",
     ],
   },
@@ -526,12 +507,22 @@ function TypingDots() {
 }
 
 /** Staff sidebar nav with pathname-based active highlighting. */
-export function StaffNav({ items }: { items: { label: string; href: string; icon: string }[] }) {
+export function StaffNav({ items, className = "flex-col" }: { items: { label: string; href: string; icon: string }[]; className?: string }) {
   const pathname = usePathname();
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className={`flex gap-0.5 ${className}`}>
       {items.map((item) => (
-        <Link key={item.href} href={item.href} className="nav-item" data-active={pathname === item.href}>
+        <Link
+          key={item.href}
+          href={item.href}
+          className="nav-item"
+          data-active={pathname === item.href}
+          aria-current={pathname === item.href ? "page" : undefined}
+          // On phones the row scrolls: start with the current page in view.
+          ref={(el) => {
+            if (el && pathname === item.href) el.closest("nav")!.scrollLeft = el.offsetLeft - 80;
+          }}
+        >
           <Icon name={item.icon} size={16} />
           <span className="flex-1">{item.label}</span>
         </Link>
@@ -800,7 +791,7 @@ export function ChatLauncher({ variant = "app" }: { variant?: "app" | "marketing
   );
 }
 
-const LEAD_STATUSES = ["new", "contacted", "qualified", "unqualified", "converted", "lost"] as const;
+const LEAD_STATUSES = ["new", "invited", "contacted", "qualified", "unqualified", "converted", "lost"] as const;
 
 /** Staff-only status + notes editor for a single lead. */
 export function LeadDetail({ leadId, status: initialStatus, notes: initialNotes }: { leadId: string; status: string; notes: string | null }) {

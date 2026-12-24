@@ -114,13 +114,14 @@ export async function requireOnboardedUser(): Promise<User> {
 }
 
 export async function createUser(opts: {
+  id?: string;
   email: string;
   password?: string;
   displayName?: string;
   timezone?: string;
   avatarUrl?: string;
 }): Promise<User> {
-  const id = uid();
+  const id = opts.id ?? uid();
   const wsId = uid();
   return await convexMutation<User>(api.users.createUser, {
     id,

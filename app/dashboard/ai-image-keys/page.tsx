@@ -15,7 +15,7 @@ export default async function AiImageKeysPage() {
   const keys = await listImageGenKeys(ws.id);
 
   return (
-    <div className="fade-up mx-auto max-w-3xl">
+    <div className="fade-up">
       <AiImageKeysPanel
         hasAccess={hasAccess}
         keys={keys.map((k) => ({ id: k.id, provider: k.provider, last4: k.last4, created_at: k.created_at }))}

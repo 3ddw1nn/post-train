@@ -1,5 +1,5 @@
-import { BillingSkeleton } from "@/components/skeleton";
+import { SettingsPanelSkeleton } from "@/components/skeleton";
 
-export default function BillingLoading() {
-  return <BillingSkeleton />;
+export default function Loading() {
+  return <SettingsPanelSkeleton />;
 }

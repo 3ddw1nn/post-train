@@ -25,7 +25,7 @@ function MenuItems({ isStaff }: { isStaff?: boolean }) {
           href="/staff"
           className="flex items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-raised"
         >
-          <Icon name="shield" size={15} /> Staff Dashboard
+          <Icon name="shield" size={15} /> Admin
         </Link>
       )}
       <Link
@@ -45,7 +45,7 @@ function MenuItems({ isStaff }: { isStaff?: boolean }) {
   );
 }
 
-/** Compact avatar-only account menu (Billing + Logout, Staff Dashboard if staff). */
+/** Compact avatar-only account menu (Billing + Logout, Admin if staff). */
 export function AvatarMenu({ name, isStaff }: { name: string; isStaff?: boolean }) {
   return (
     <Dropdown
@@ -84,7 +84,7 @@ export function UserFooter({
               className="hidden rounded-lg border border-primary/40 bg-surface px-2.5 py-1 text-xs font-bold text-primary-deep shadow-sm hover:bg-primary-soft sm:inline-flex"
               onClick={(e) => e.stopPropagation()}
             >
-              Try it for free
+              Choose a plan
             </Link>
           )}
           <span className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-raised">

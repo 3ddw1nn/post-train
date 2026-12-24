@@ -618,7 +618,7 @@ const ACCENT_COLORS = [
   { border: "border-fuchsia-400/60", labelBg: "bg-fuchsia-950/80", chipBorder: "border-fuchsia-400/50", chipBg: "bg-fuchsia-500/15" },
   { border: "border-orange-400/60", labelBg: "bg-orange-950/80", chipBorder: "border-orange-400/50", chipBg: "bg-orange-500/15" },
   { border: "border-cyan-400/60", labelBg: "bg-cyan-950/80", chipBorder: "border-cyan-400/50", chipBg: "bg-cyan-500/15" },
-  { border: "border-lime-400/60", labelBg: "bg-lime-950/80", chipBorder: "border-lime-400/50", chipBg: "bg-lime-500/15" },
+  { border: "border-stone-400/60", labelBg: "bg-stone-950/80", chipBorder: "border-stone-400/50", chipBg: "bg-stone-500/15" },
 ] as const;
 function accentColor(index: number) {
   const n = ACCENT_COLORS.length;
@@ -4124,7 +4124,7 @@ function StudioWorkflow({
                 </div>
                 {snapIndicator !== null && <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 z-40 w-0.5 bg-primary shadow-[0_0_8px_rgba(45,212,191,0.9)]"
+                  className="pointer-events-none absolute inset-y-0 z-40 w-0.5 bg-primary shadow-[0_0_8px_rgba(255,255,255,0.7)]"
                   style={{ left: `${Math.min(100, Math.max(0, (snapIndicator / timelineDuration) * 100))}%` }}
                 />}
                 <div className="pointer-events-none absolute inset-y-0 z-30 w-px bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.35)]" style={{ left: `${Math.min(100, Math.max(0, (previewTime / timelineDuration) * 100))}%` }}><span className="absolute -left-1.5 top-0 h-3 w-3 rotate-45 rounded-[2px] bg-white" /><span className="absolute left-2 top-1 rounded bg-white px-1.5 py-0.5 font-mono text-[9px] font-bold text-black shadow">{formatTime(previewTime, true)}</span></div>

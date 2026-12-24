@@ -1,12 +1,28 @@
-"use client";
-
-import { useState } from "react";
-import { PLATFORMS, platform as platformOf, connectHref, CONNECT_ERRORS, type PlatformId } from "@/lib/platforms";
-import { PlatformIcon, AccountAvatar } from "@/components/platform-icon";
+import { PLATFORMS, connectHref, CONNECT_ERRORS, type Platform } from "@/lib/platforms";
+import { ConnectedAccountCard } from "@/components/connected-account-card";
 import { Icon } from "@/components/icons";
-import { ActionButton, Dropdown, Select } from "@/components/interactive";
+import { Dropdown } from "@/components/interactive";
+import { PlatformIcon } from "@/components/platform-icon";
+import type { SocialAccountRow } from "@/lib/posts";
 
-type Account = { id: number; platform: string; username: string; status: string; avatar_url: string | null };
+type Account = Pick<SocialAccountRow, "id" | "platform" | "username" | "status" | "avatar_url">;
+
+const RETURN_TO = "/dashboard/connections";
+const tile =
+  "flex min-h-[4.5rem] w-full items-center gap-3 rounded-2xl bg-page p-4 text-left font-bold transition-colors hover:bg-raised";
+
+function TileBody({ platform, count }: { platform: Platform; count: number }) {
+  return (
+    <>
+      <PlatformIcon id={platform.id} size={26} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm">{platform.name}</span>
+        {count > 0 && <span className="block text-xs font-medium text-muted">{count} connected</span>}
+      </span>
+      <Icon name="plus" size={16} className="shrink-0 text-muted" />
+    </>
+  );
+}
 
 export function ConnectionsPanel({
   accounts,
@@ -19,206 +35,106 @@ export function ConnectionsPanel({
   cap: number | null;
   error: string | null;
 }) {
-  const [showIds, setShowIds] = useState(false);
-  const [filter, setFilter] = useState("");
   const stale = accounts.filter((a) => a.status === "needs_reauth");
-  const platforms = PLATFORMS.filter((p) => !filter || p.id === filter);
+  const sorted = [...stale, ...accounts.filter((a) => a.status !== "needs_reauth")];
+  const notes = PLATFORMS.filter((p) => p.note && !accounts.some((a) => a.platform === p.id));
 
   return (
     <div className="fade-up">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Connections</h1>
-          <p className="mt-1 text-sm text-muted">
-            The accounts your posts go out to.
-          </p>
+          <h1 className="text-3xl font-bold">Channels</h1>
+          <p className="mt-1 text-sm text-muted">The accounts your posts go out to.</p>
         </div>
-        {cap !== null ? (
-          <div className="text-right">
-            <p className="text-sm font-semibold tabular-nums">
-              {used} <span className="font-medium text-muted">of {cap} accounts</span>
-            </p>
-            <div className="mt-1.5 h-1 w-36 overflow-hidden rounded-full bg-line">
-              <div
-                className="h-full rounded-full bg-primary"
-                style={{ width: `${Math.min(100, cap ? (used / cap) * 100 : 0)}%` }}
-              />
-            </div>
-          </div>
-        ) : (
-          <p className="text-sm font-semibold tabular-nums">
-            {used} <span className="font-medium text-muted">accounts · unlimited on Pro</span>
-          </p>
-        )}
+        <p className="text-sm text-muted">
+          <span className="font-bold tabular-nums text-ink">{used}</span>{" "}
+          {cap === null ? "connected, no limit" : `of ${cap} connected`}
+        </p>
       </div>
 
       {error && (
-        <p className="mt-3 rounded-xl bg-red-400/10 px-4 py-2.5 text-sm font-medium text-red-300">
-          {CONNECT_ERRORS[error] ?? "Something went wrong connecting that account — try again."}
+        <p role="alert" className="mt-5 rounded-xl bg-red-400/10 px-4 py-3 text-sm font-medium text-red-300">
+          {CONNECT_ERRORS[error] ?? "Something went wrong connecting that account. Try again."}
         </p>
       )}
 
-      {stale.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-warning-bg px-4 py-3">
-          <p className="text-sm font-bold text-warning-ink">
-            {stale.length} account{stale.length === 1 ? "" : "s"} need
-            {stale.length === 1 ? "s" : ""} re-authentication:
-          </p>
-          {stale.map((a) => (
-            <a
-              key={a.id}
-              href={connectHref(a.platform as PlatformId, { returnTo: "/dashboard/connections", reconnect: a.id })}
-              className="btn-warning !py-1.5 text-xs"
-            >
-              <Icon name="refresh" size={13} /> Refresh {platformOf(a.platform)?.name} (@
-              {a.username})
-            </a>
+      {sorted.length > 0 ? (
+        <section aria-label="Your channels" className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {sorted.map((a) => (
+            <ConnectedAccountCard key={a.id} account={a} returnTo={RETURN_TO} />
           ))}
-        </div>
+        </section>
+      ) : (
+        <p className="mt-6 rounded-2xl bg-block-butter p-6 text-lg font-bold text-[#141414]">
+          Connect your first channel below, then every post you make can go straight to it.
+        </p>
       )}
 
-      <div className="card mt-5 overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-page/50 px-4 py-2.5">
-          <div className="flex items-center gap-1 text-muted">
-            <Icon name="filter" size={14} />
-            <Select
-              className="!border-0 !bg-transparent !py-1 text-xs font-semibold"
-              value={filter}
-              onChange={setFilter}
-              options={[{ value: "", label: "All platforms" }, ...PLATFORMS.map((p) => ({ value: p.id, label: p.name }))]}
-            />
-          </div>
-          <label className="flex items-center gap-2 text-xs font-semibold text-muted">
-            Show IDs
-            <button
-              type="button"
-              role="switch"
-              aria-checked={showIds}
-              className="pt-toggle scale-90"
-              data-on={showIds}
-              onClick={() => setShowIds((v) => !v)}
-            >
-              <span />
-            </button>
-          </label>
-        </div>
-
-        <div className="flex flex-col divide-y divide-line">
-          {platforms.map((p) => {
-            const rows = accounts.filter((a) => a.platform === p.id);
+      <section aria-labelledby="add-channel" className="mt-10">
+        <h2 id="add-channel" className="text-lg font-bold">Add a channel</h2>
+        <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+          {PLATFORMS.map((p) => {
+            const body = <TileBody platform={p} count={accounts.filter((a) => a.platform === p.id).length} />;
             return (
-              <div key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <div className="flex w-32 shrink-0 items-center gap-2.5">
-                  <PlatformIcon id={p.id} size={20} />
-                  <span className="text-sm font-semibold">{p.name}</span>
-                </div>
-                <div className="order-3 flex w-full min-w-0 flex-wrap items-center gap-2 sm:order-none sm:w-auto sm:flex-1">
-                  {rows.length === 0 && (
-                    <span className="text-xs leading-relaxed text-muted">
-                      {p.note ?? "Not connected"}
-                      {p.noteLink && (
-                        <>
-                          {" "}
-                          <a
-                            href={p.noteLink.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold text-primary-deep hover:underline"
-                          >
-                            {p.noteLink.label}
-                          </a>
-                        </>
-                      )}
-                    </span>
-                  )}
-                  {rows.map((a) => (
-                    <span
-                      key={a.id}
-                      className={`flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-1.5 text-xs font-semibold ${
-                        a.status === "needs_reauth"
-                          ? "border-amber-400/30 bg-amber-400/10"
-                          : "border-line bg-surface"
-                      }`}
-                    >
-                      <AccountAvatar
-                        username={a.username}
-                        platformId={a.platform}
-                        avatarUrl={a.avatar_url}
-                        size={22}
-                      />
-                      @{a.username}
-                      {showIds && (
-                        <code className="rounded bg-page px-1 text-[10px] text-muted">
-                          #{a.id}
-                        </code>
-                      )}
-                      <ActionButton
-                        endpoint={`/api/connections/${a.id}`}
-                        method="DELETE"
-                        confirmText={`Remove @${a.username}? Scheduled posts to this account will fail at publish time.`}
-                        className="text-muted hover:text-danger"
-                        title="Remove account"
-                      >
-                        <Icon name="x" size={12} strokeWidth={3} />
-                      </ActionButton>
-                    </span>
-                  ))}
-                </div>
+              <li key={p.id}>
                 {p.id === "instagram" ? (
-                  <div className="order-2 ml-auto shrink-0 sm:order-none">
                   <Dropdown
-                    align="right"
-                    width={240}
+                    width={260}
                     trigger={
-                      <button
-                        type="button"
-                        aria-label="Connect Instagram"
-                        className="btn-subtle order-2 ml-auto shrink-0 !py-1.5 text-xs sm:order-none"
-                      >
-                        <Icon name="plus" size={13} strokeWidth={2.5} /> Connect
+                      <button type="button" aria-label="Connect Instagram" className={tile}>
+                        {body}
                       </button>
                     }
                   >
                     <a
-                      href={connectHref("instagram", { returnTo: "/dashboard/connections", via: "facebook" })}
+                      href={connectHref("instagram", { returnTo: RETURN_TO, via: "direct" })}
                       className="flex w-full flex-col px-3 py-2 text-sm font-medium hover:bg-raised"
                     >
-                      Via Facebook Page
-                      <span className="text-xs font-normal text-muted">Your Instagram must be linked to a Page</span>
-                    </a>
-                    <a
-                      href={connectHref("instagram", { returnTo: "/dashboard/connections", via: "direct" })}
-                      className="flex w-full flex-col px-3 py-2 text-sm font-medium hover:bg-raised"
-                    >
-                      Via Instagram login
+                      With your Instagram login
                       <span className="text-xs font-normal text-muted">No Facebook Page needed</span>
                     </a>
+                    <a
+                      href={connectHref("instagram", { returnTo: RETURN_TO, via: "facebook" })}
+                      className="flex w-full flex-col px-3 py-2 text-sm font-medium hover:bg-raised"
+                    >
+                      Through a Facebook Page
+                      <span className="text-xs font-normal text-muted">Your Instagram must be linked to the Page</span>
+                    </a>
                   </Dropdown>
-                  </div>
                 ) : (
-                  <a
-                    href={connectHref(p.id, { returnTo: "/dashboard/connections" })}
-                    aria-label={`Connect ${p.name}`}
-                    className="btn-subtle order-2 ml-auto shrink-0 !py-1.5 text-xs sm:order-none"
-                  >
-                    <Icon name="plus" size={13} strokeWidth={2.5} /> Connect
+                  <a href={connectHref(p.id, { returnTo: RETURN_TO })} aria-label={`Connect ${p.name}`} className={tile}>
+                    {body}
                   </a>
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
+      </section>
 
-        <p className="border-t border-line px-4 py-3 text-xs text-muted">
+      <section className="mt-8 flex max-w-3xl flex-col gap-3 text-sm text-muted">
+        {notes.map((p) => (
+          <p key={p.id}>
+            <span className="font-bold text-ink">{p.name}:</span> {p.note}{" "}
+            {p.noteLink && (
+              <a
+                href={p.noteLink.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary-deep hover:underline"
+              >
+                {p.noteLink.label}
+              </a>
+            )}
+          </p>
+        ))}
+        <p>
           Trouble linking something?{" "}
-          <a
-            href="mailto:ehleedev@gmail.com"
-            className="font-semibold text-primary-deep hover:underline"
-          >
+          <a href="mailto:ehleedev@gmail.com" className="font-semibold text-primary-deep hover:underline">
             Get help connecting your accounts
           </a>
         </p>
-      </div>
+      </section>
     </div>
   );
 }

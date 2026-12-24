@@ -134,24 +134,25 @@ export function QueueEditor({
   }
 
   return (
-    <section className="card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-page/50 px-5 py-3">
-        <div>
-          <h2 className="text-sm font-bold">Queue Schedule</h2>
-          <p className="text-xs text-muted">
-            {activeCount} slot{activeCount === 1 ? "" : "s"} per week · edits don&apos;t
-            affect posts already scheduled
+    <section>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-md">
+          <h2 className="text-2xl font-bold">
+            {activeCount} {activeCount === 1 ? "slot" : "slots"} a week
+          </h2>
+          <p className="mt-0.5 text-sm text-muted">
+            Queued posts take the next open slot. Tap a slot to turn it on or off. Posts already scheduled stay put.
           </p>
         </div>
         <div className="flex min-w-[17rem] flex-col items-stretch sm:items-end">
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap gap-2 sm:justify-end">
             <button
               type="button"
               className="btn-subtle whitespace-nowrap"
               disabled={savingTimezone}
               onClick={useCurrentTimezone}
             >
-              Use current timezone
+              Use my timezone
             </button>
             <Select
               value={selectedTimezone}
@@ -165,62 +166,47 @@ export function QueueEditor({
               className="min-w-[17rem] !py-2 text-sm font-semibold"
             />
           </div>
-          <p id="queue-timezone-help" className="mt-1 text-right text-[11px] font-medium text-muted">
+          <p id="queue-timezone-help" className="mt-1 sm:text-right text-[11px] font-medium text-muted">
             {savingTimezone ? "Saving…" : "Used for new queued posts"}
           </p>
-          {timezoneError && <p id="queue-timezone-error" className="mt-1 text-right text-[11px] font-medium text-danger" role="alert">{timezoneError}</p>}
+          {timezoneError && <p id="queue-timezone-error" className="mt-1 sm:text-right text-[11px] font-medium text-danger" role="alert">{timezoneError}</p>}
           <span className="sr-only" aria-live="polite">
             {timezoneError ?? (savingTimezone ? "Saving timezone" : "")}
           </span>
         </div>
       </div>
 
-      <div className="p-5 pt-4">
+      <div className="mt-6">
         {slotError && (
           <p className="mb-3 text-sm font-semibold text-danger" role="alert">{slotError}</p>
         )}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[480px] text-sm">
+        <div className="relative overflow-x-auto">
+          <table className="w-full min-w-[620px] table-fixed border-separate border-spacing-x-1.5 border-spacing-y-1.5 text-sm">
             <thead>
-              <tr className="text-left text-xs font-bold text-muted">
-                <th className="pb-2 pr-2">Time</th>
+              <tr className="text-sm font-semibold text-muted">
                 {DAYS.map((d) => (
                   <th key={d} className="pb-2 text-center">
                     {d}
                   </th>
                 ))}
+                <th className="w-9"><span className="sr-only">Remove</span></th>
               </tr>
             </thead>
             <tbody>
               {slots.map((slot) => (
-                <tr key={slot.id} className="border-t border-line">
-                  <td className="py-2.5 pr-2">
-                    <span className="flex items-center gap-2 font-semibold">
-                      {formatTime(slot.time, pref24h)}
-                      <button
-                        type="button"
-                        aria-label={`Remove ${slot.time} slot`}
-                        className="text-muted hover:text-danger"
-                        onClick={() => call("DELETE", { id: slot.id })}
-                      >
-                        <Icon name="x" size={13} strokeWidth={2.5} />
-                      </button>
-                    </span>
-                  </td>
+                <tr key={slot.id}>
                   {DAYS.map((_, i) => {
                     const days = slotDays[slot.id] ?? slot.days;
                     const on = days[i] === "1";
                     return (
-                      <td key={i} className="py-2.5 text-center">
+                      <td key={i} className="p-0">
                         <button
                           type="button"
                           role="checkbox"
                           aria-checked={on}
                           aria-label={`${DAYS[i]} at ${slot.time}`}
-                          className={`inline-flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
-                            on
-                              ? "border-primary bg-primary text-primary-contrast"
-                              : "border-line bg-surface text-transparent hover:border-primary/50"
+                          className={`h-14 w-full rounded-xl text-sm font-bold tabular-nums transition-colors ${
+                            on ? "bg-ink text-page hover:bg-ink/85" : "bg-page text-muted/70 hover:bg-raised hover:text-ink"
                           }`}
                           onClick={() => {
                             const nextDays = [...days];
@@ -228,22 +214,33 @@ export function QueueEditor({
                             void updateSlotDays(slot.id, nextDays.join(""));
                           }}
                         >
-                          <Icon name="check" size={12} strokeWidth={3.5} />
+                          {formatTime(slot.time, pref24h)}
                         </button>
                       </td>
                     );
                   })}
+                  <td className="p-0 text-center">
+                    <button
+                      type="button"
+                      aria-label={`Remove the ${slot.time} row`}
+                      title="Remove this time"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-danger"
+                      onClick={() => call("DELETE", { id: slot.id })}
+                    >
+                      <Icon name="trash" size={15} />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="mt-5 border-t border-line pt-5">
+        <div className="card mt-6 p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <label htmlFor="new-queue-time" className="text-sm font-bold">Add posting time</label>
-              <p className="mt-1 text-xs text-muted">New times start on weekdays; choose additional days in the grid.</p>
+              <label htmlFor="new-queue-time" className="text-sm font-bold">Add a time</label>
+              <p className="mt-1 text-xs text-muted">Starts on weekdays. Turn on the other days in the grid.</p>
             </div>
             <div className="flex w-full gap-2 sm:w-auto">
               <input
@@ -258,19 +255,18 @@ export function QueueEditor({
                 className="btn-primary shrink-0"
                 onClick={() => newTime && call("POST", { time: newTime })}
               >
-                <Icon name="plus" size={14} /> Add slot
+                <Icon name="plus" size={14} /> Add
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-line p-5">
+      <div className="card mt-3 flex items-center justify-between gap-4 p-5">
         <div>
-          <h2 className="text-sm font-bold">Randomize posting time</h2>
+          <h2 className="text-sm font-bold">Vary the time a little</h2>
           <p className="mt-1 text-sm text-muted">
-            Shift each queued post by up to ±10 minutes so your feed doesn&apos;t look
-            scheduled to the minute.
+            Moves each queued post by up to 10 minutes so your feed doesn&apos;t look scheduled.
           </p>
         </div>
         <Toggle

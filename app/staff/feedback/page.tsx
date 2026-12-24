@@ -1,8 +1,10 @@
 import { requireStaffUser } from "@/lib/auth";
 import { listRecords } from "@/lib/db";
 import { relativeTime } from "@/lib/format";
+import { UserAvatar } from "@/components/avatar-menu";
+import { StaffHeader } from "@/components/staff-ui";
 
-export const metadata = { title: "Staff — Feedback" };
+export const metadata = { title: "Admin: Feedback" };
 
 type UserRow = { id: string; email: string; display_name: string };
 type FeedbackRow = { id: string; user_id: string; body: string; created_at: string };
@@ -36,30 +38,30 @@ export default async function StaffFeedbackPage({
 
   return (
     <div className="fade-up">
-      <h1 className="text-3xl font-bold">Feedback</h1>
+      <StaffHeader title="Feedback" desc="What people sent from the Share feedback button." search={{ q, placeholder: "Words or a name" }} />
 
-      <form className="mt-4 flex gap-2" action="/staff/feedback">
-        <input type="text" name="q" defaultValue={q} placeholder="Search feedback or user…" className="input" />
-        <button className="btn-primary" type="submit">
-          Search
-        </button>
-      </form>
-
-      <div className="mt-4 flex flex-col gap-3">
-        {results.map((f) => {
-          const u = userById.get(f.user_id);
-          return (
-            <div key={f.id} className="card p-4">
-              <div className="flex items-center justify-between text-xs text-muted">
-                <span className="font-semibold text-ink">{u ? u.display_name || u.email : f.user_id}</span>
-                <span>{relativeTime(f.created_at)}</span>
-              </div>
-              <p className="mt-2 whitespace-pre-wrap text-sm">{f.body}</p>
-            </div>
-          );
-        })}
-        {results.length === 0 && <p className="card p-6 text-center text-sm text-muted">No feedback found.</p>}
-      </div>
+      {results.length === 0 ? (
+        <p className="mt-6 rounded-2xl bg-page p-12 text-center text-sm text-muted">
+          {items.length === 0 ? "No feedback yet." : "Nothing matches that."}
+        </p>
+      ) : (
+        <div className="mt-6 gap-4 md:columns-2">
+          {results.map((f) => {
+            const u = userById.get(f.user_id);
+            const name = u ? u.display_name || u.email : "Someone";
+            return (
+              <article key={f.id} className="mb-4 break-inside-avoid rounded-2xl bg-page p-6">
+                <p className="whitespace-pre-wrap break-words leading-relaxed">{f.body}</p>
+                <div className="mt-5 flex items-center gap-2.5 text-sm">
+                  <UserAvatar name={name} size={28} />
+                  <span className="min-w-0 truncate font-semibold">{name}</span>
+                  <span className="ml-auto shrink-0 text-muted">{relativeTime(f.created_at)}</span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

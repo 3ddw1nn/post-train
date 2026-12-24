@@ -43,7 +43,7 @@ export function PaywallModal({ onClose }: { onClose: () => void }) {
             </p>
           </div>
           <div className="mt-8">
-            <PlanPicker mode="checkout" />
+            <PlanPicker />
           </div>
         </div>
       </div>

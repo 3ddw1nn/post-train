@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { PlatformIcon } from "@/components/platform-icon";
+import { PostArt } from "@/components/post-art";
 import { platform as platformOf, ANALYTICS_PLATFORMS } from "@/lib/platforms";
 import {
   ACCENT,
@@ -167,92 +168,77 @@ export function AnalyticsView({
 
   return (
     <div className="fade-up">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Analytics</h1>
           <p className="mt-1 text-sm text-muted">
-            How your posts actually performed — views, engagement, timing and format.
+            {current.length > 0
+              ? `${current.length} tracked ${current.length === 1 ? "post" : "posts"} in this window.`
+              : "How your posts are doing, everywhere you post."}
           </p>
         </div>
         <SyncButton />
       </div>
 
-      {/* One filter row, above everything it scopes. */}
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        <div className="flex max-w-full overflow-x-auto rounded-full border border-line bg-surface p-1">
-          {TIMEFRAMES.map((t) => (
+      {/* One row: what you're looking at on the left, what it covers on the right. */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex max-w-full gap-1 overflow-x-auto" role="tablist" aria-label="Analytics view">
+          {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
-              aria-pressed={timeframe === t.id}
-              onClick={() => setTimeframe(t.id)}
-              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                timeframe === t.id ? "bg-ink text-page" : "text-muted hover:text-ink"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                tab === t.id ? "bg-ink text-page" : "text-muted hover:bg-raised hover:text-ink"
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <div className="flex max-w-full overflow-x-auto rounded-full border border-line bg-surface p-1">
-          <button
-            type="button"
-            aria-pressed={platform === null}
-            onClick={() => setPlatform(null)}
-            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-              platform === null ? "bg-ink text-page" : "text-muted hover:text-ink"
-            }`}
-          >
-            All platforms
-          </button>
-          {ANALYTICS_PLATFORMS.map((p) => (
-            <button
-              key={p}
-              type="button"
-              aria-pressed={platform === p}
-              onClick={() => setPlatform(platform === p ? null : p)}
-              className={`flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                platform === p ? "bg-ink text-page" : "text-muted hover:text-ink"
-              }`}
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="btn-subtle relative !py-0 !pl-3.5 !pr-2">
+            {platform ? <PlatformIcon id={platform} size={15} /> : <Icon name="globe" size={15} />}
+            <span className="sr-only">Platform</span>
+            <select
+              value={platform ?? ""}
+              onChange={(e) => setPlatform(e.target.value || null)}
+              className="h-9 cursor-pointer bg-transparent pr-1 text-sm font-semibold outline-none"
             >
-              <PlatformIcon id={p} size={13} /> {platformOf(p)?.name}
-            </button>
-          ))}
+              <option value="">All platforms</option>
+              {ANALYTICS_PLATFORMS.map((p) => (
+                <option key={p} value={p}>{platformOf(p)?.name}</option>
+              ))}
+            </select>
+          </label>
+          <div className="flex rounded-full bg-page p-1" role="group" aria-label="Time range">
+            {TIMEFRAMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={timeframe === t.id}
+                aria-label={t.label}
+                onClick={() => setTimeframe(t.id)}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                  timeframe === t.id ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.12)]" : "text-muted hover:text-ink"
+                }`}
+              >
+                {t.id === "all" ? "All" : t.id}
+              </button>
+            ))}
+          </div>
         </div>
-        <span className="ml-auto text-xs font-semibold text-muted">
-          {current.length} tracked post{current.length === 1 ? "" : "s"}
-        </span>
-      </div>
-
-      {/* Tabs */}
-      <div className="mt-4 flex gap-1 overflow-x-auto">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-              tab === t.id ? "bg-raised text-ink" : "text-muted hover:text-ink"
-            }`}
-          >
-            <Icon name={t.icon} size={14} /> {t.label}
-          </button>
-        ))}
       </div>
 
       {!hasData ? (
-        <div className="card mt-6 grid place-items-center px-6 py-16 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-primary-deep">
-            <Icon name="chart" size={22} />
-          </span>
-          <p className="mt-3 text-lg font-bold">No analytics yet</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
-            Publish to any of your {ANALYTICS_PLATFORMS.length} connected platforms, then hit Sync —
-            every chart here fills in from your own posts.
+        <div className="mt-6 rounded-2xl bg-block-sky p-8 text-[#141414] sm:p-12">
+          <p className="max-w-lg text-3xl font-bold leading-tight tracking-tight">Post something and your numbers show up here</p>
+          <p className="mt-3 max-w-md">
+            Once a post is live, press Sync all to pull in its views, likes, comments and shares.
           </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <div className="mt-6 flex flex-wrap gap-2">
             <Link href="/dashboard/create/video" className="btn-primary">
               <Icon name="plus" size={15} /> Create a post
             </Link>
@@ -267,7 +253,7 @@ export function AnalyticsView({
             <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-warning-ink/20 bg-warning-bg px-4 py-2.5">
               <Icon name="flask" size={15} className="text-warning-ink" />
               <p className="text-xs font-bold text-warning-ink">
-                Sample data — nothing here is from your account.
+                Sample data. Nothing here is from your account.
               </p>
               <button
                 type="button"
@@ -363,19 +349,13 @@ function Overview({
 
   const topPosts = [...current]
     .sort((a, b) => (b[field] as number) - (a[field] as number))
-    .slice(0, 6)
-    .map((r) => ({
-      id: r.id,
-      label: r.video_description?.slice(0, 40) || "Untitled post",
-      sub: platformOf(r.platform)?.name ?? r.platform,
-      value: r[field] as number,
-    }));
+    .slice(0, 5);
 
   return (
     <>
-      {/* KPI row — tiles double as the metric switcher for every chart below. */}
-      <div className="card mt-6 overflow-hidden">
-        <div className="grid grid-cols-2 divide-line lg:grid-cols-5 lg:divide-x">
+      {/* The numbers are the chart's tabs: pick one and the chart below follows. */}
+      <section className="card mt-6 overflow-hidden">
+        <div className="grid grid-cols-2 divide-line border-b border-line bg-page lg:grid-cols-5 lg:divide-x">
           {METRICS.map((m) => (
             <StatTile
               key={m.id}
@@ -383,7 +363,6 @@ function Overview({
               value={totals[m.id]}
               delta={delta(totals[m.id], prevTotals[m.id])}
               spark={buckets.map((b) => b.rows.reduce((s, r) => s + (r[m.field] as number), 0))}
-              icon={<Icon name={m.icon} size={13} />}
               active={metric === m.id}
               onClick={() => setMetric(m.id)}
             />
@@ -394,35 +373,108 @@ function Overview({
             suffix="%"
             delta={null}
             spark={buckets.map((b) => engagementRate(b.rows))}
-            icon={<Icon name="zap" size={13} />}
           />
         </div>
-        {previousCount === 0 && (
-          <p className="border-t border-line px-4 py-2 text-[11px] text-muted">
-            No posts in the previous period yet — deltas appear once there's a window to compare against.
-          </p>
-        )}
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <section className="card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-bold">
-              {METRICS.find((m) => m.id === metric)!.label} over time
-            </h2>
-            <Legend items={series.map((s) => ({ id: s.id, label: s.label, color: s.color }))} />
-          </div>
-          {series.length === 0 ? (
-            <ChartEmpty message="Nothing posted in this window." />
-          ) : (
-            <div className="mt-3">
-              <LineChart series={series} labels={labels} valueLabel={metric} />
-            </div>
+        <div className="p-5">
+          <h2 className="sr-only">{METRICS.find((m) => m.id === metric)!.label} over time</h2>
+          <LineChart series={series} labels={labels} valueLabel={metric} height={260} />
+          {previousCount === 0 && (
+            <p className="mt-2 text-xs text-muted">Change from last period shows once you have posts in it.</p>
           )}
           <TableView
             caption={`${metric} over time`}
             columns={["Date", ...series.map((s) => s.label)]}
             rows={buckets.map((b, i) => [b.label, ...series.map((s) => full(s.points[i]))])}
+          />
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-bold">Best posts by {metric}</h2>
+        {topPosts.length === 0 ? (
+          <p className="mt-3 rounded-2xl bg-page p-8 text-sm text-muted">No posts in this window.</p>
+        ) : (
+          <ol className="-mx-4 mt-4 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-5 md:px-0">
+            {topPosts.map((r, i) => {
+              const body = (
+                <>
+                  <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl">
+                    {r.cover_image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={r.cover_image_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <PostArt thumb={null} caption={r.video_description ?? ""} tone={i} />
+                    )}
+                    <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#141414]">
+                      <PlatformIcon id={r.platform} size={13} /> {compact(r[field] as number)}
+                    </span>
+                  </span>
+                  <span className="mt-2 line-clamp-2 text-sm text-muted">{r.video_description || "Untitled post"}</span>
+                </>
+              );
+              return (
+                <li key={r.id} className="w-40 shrink-0 md:w-auto">
+                  {r.share_url ? (
+                    <a href={r.share_url} target="_blank" rel="noreferrer" className="block hover:opacity-90">{body}</a>
+                  ) : (
+                    body
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+
+      <div className="mt-10 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <section className="card p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-bold">{METRICS.find((m) => m.id === metric)!.label} by platform</h2>
+            <p className="text-xs text-muted">{platformRanked.length} of {ANALYTICS_PLATFORMS.length} platforms active</p>
+          </div>
+          <div className="mt-4">
+            {platformRanked.length === 0 ? (
+              <ChartEmpty message="No platform data in this window." />
+            ) : (
+              <div className="flex flex-col gap-2.5">
+                {platformRanked.map((p) => {
+                  const pct = platformTotal > 0 ? (p.value / platformTotal) * 100 : 0;
+                  const widest = platformRanked[0].value || 1;
+                  return (
+                    <div key={p.id} className="grid grid-cols-[minmax(0,8rem)_1fr] items-center gap-3">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <PlatformIcon id={p.id} size={15} />
+                        <span className="truncate text-xs font-semibold text-ink">{p.label}</span>
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <div className="h-4 min-w-0 flex-1">
+                          <div
+                            className="chart-grow h-4 rounded-r-[4px] transition-[width] duration-500 ease-out"
+                            style={{ width: `${Math.max((p.value / widest) * 100, 1.5)}%`, background: ACCENT }}
+                          />
+                        </div>
+                        <span className="w-14 shrink-0 text-right text-xs font-bold tabular-nums text-ink">
+                          {compact(p.value)}
+                        </span>
+                        <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-muted">
+                          {pct.toFixed(0)}%
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          <TableView
+            caption={`${metric} by platform`}
+            columns={["Platform", "Posts", METRICS.find((m) => m.id === metric)!.label, "Share"]}
+            rows={platformRanked.map((p) => [
+              p.label,
+              String(p.posts),
+              full(p.value),
+              `${platformTotal > 0 ? Math.round((p.value / platformTotal) * 100) : 0}%`,
+            ])}
           />
         </section>
 
@@ -442,71 +494,6 @@ function Overview({
           </div>
         </section>
       </div>
-
-      <section className="card mt-4 p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-bold">{METRICS.find((m) => m.id === metric)!.label} by platform</h2>
-          <p className="text-xs text-muted">{platformRanked.length} of {ANALYTICS_PLATFORMS.length} platforms active</p>
-        </div>
-        <div className="mt-4">
-          {platformRanked.length === 0 ? (
-            <ChartEmpty message="No platform data in this window." />
-          ) : (
-            <div className="flex flex-col gap-2.5">
-              {platformRanked.map((p) => {
-                const pct = platformTotal > 0 ? (p.value / platformTotal) * 100 : 0;
-                const widest = platformRanked[0].value || 1;
-                return (
-                  <div key={p.id} className="grid grid-cols-[minmax(0,8rem)_1fr] items-center gap-3">
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      <PlatformIcon id={p.id} size={15} />
-                      <span className="truncate text-xs font-semibold text-ink">{p.label}</span>
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <div className="h-4 min-w-0 flex-1">
-                        <div
-                          className="chart-grow h-4 rounded-r-[4px] transition-[width] duration-500 ease-out"
-                          style={{ width: `${Math.max((p.value / widest) * 100, 1.5)}%`, background: ACCENT }}
-                        />
-                      </div>
-                      <span className="w-14 shrink-0 text-right text-xs font-bold tabular-nums text-ink">
-                        {compact(p.value)}
-                      </span>
-                      <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-muted">
-                        {pct.toFixed(0)}%
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-        <TableView
-          caption={`${metric} by platform`}
-          columns={["Platform", "Posts", METRICS.find((m) => m.id === metric)!.label, "Share"]}
-          rows={platformRanked.map((p) => [
-            p.label,
-            String(p.posts),
-            full(p.value),
-            `${platformTotal > 0 ? Math.round((p.value / platformTotal) * 100) : 0}%`,
-          ])}
-        />
-      </section>
-
-      <section className="card mt-4 p-5">
-        <h2 className="font-bold">Top posts</h2>
-        <p className="mt-0.5 text-xs text-muted">
-          Your best {metric} in this window — the shape worth making more of.
-        </p>
-        <div className="mt-4">
-          {topPosts.length === 0 ? (
-            <ChartEmpty message="No posts in this window." />
-          ) : (
-            <BarChart bars={topPosts} />
-          )}
-        </div>
-      </section>
     </>
   );
 }
@@ -586,10 +573,8 @@ function Content({
             type="button"
             aria-pressed={metric === m.id}
             onClick={() => setMetric(m.id)}
-            className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors ${
-              metric === m.id
-                ? "border-primary bg-primary-soft text-primary-deep"
-                : "border-line bg-surface text-muted hover:text-ink"
+            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+              metric === m.id ? "bg-ink text-page" : "bg-page text-muted hover:text-ink"
             }`}
           >
             {m.label}

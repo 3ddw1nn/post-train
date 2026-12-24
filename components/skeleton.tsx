@@ -40,33 +40,15 @@ export function StatGridSkeleton({ count = 4 }: { count?: number }) {
   );
 }
 
-export function CardListSkeleton({
-  rows = 5,
-  thumb = true,
-}: {
-  rows?: number;
-  thumb?: boolean;
-}) {
+/** Picture cards, the shape posts and library files take. */
+export function GallerySkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="flex flex-col gap-3">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="card p-4">
-          <div className="flex items-center gap-4">
-            {thumb && <SkeletonBlock className="h-14 w-14 shrink-0" />}
-            <div className="min-w-0 flex-1">
-              <SkeletonBlock className="h-4 w-3/4 max-w-full" />
-              <div className="mt-3 flex gap-2">
-                <SkeletonBlock className="h-6 w-6 rounded-full" />
-                <SkeletonBlock className="h-6 w-6 rounded-full" />
-                <SkeletonBlock className="h-6 w-6 rounded-full" />
-              </div>
-            </div>
-            <div className="hidden shrink-0 flex-col items-end gap-2 sm:flex">
-              <SkeletonBlock className="h-6 w-20 rounded-full" />
-              <SkeletonBlock className="h-3 w-24" />
-            </div>
-            <SkeletonBlock className="h-9 w-9 shrink-0" />
-          </div>
+    <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 xl:grid-cols-4">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i}>
+          <SkeletonBlock className="aspect-[4/5] !rounded-2xl" />
+          <SkeletonBlock className="mt-3 h-4 w-2/3" />
+          <SkeletonBlock className="mt-2 h-3 w-full" />
         </div>
       ))}
     </div>
@@ -113,7 +95,7 @@ export function DashboardPageSkeleton() {
         <StatGridSkeleton />
       </div>
       <div className="mt-4">
-        <CardListSkeleton rows={4} />
+        <GallerySkeleton count={4} />
       </div>
     </div>
   );
@@ -124,17 +106,13 @@ export function HomeSkeleton() {
     <div className="fade-up flex flex-col gap-10">
       <div>
         <SkeletonBlock className="h-10 w-72 max-w-full" />
-        <SkeletonBlock className="mt-3 h-5 w-64 max-w-full" />
-        <div className="mt-6 flex gap-4 overflow-hidden">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonBlock key={i} className="h-[60px] w-[60px] shrink-0 !rounded-full" />
-          ))}
-        </div>
+        <SkeletonBlock className="mt-3 h-5 w-40" />
       </div>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <SkeletonBlock className="h-64 !rounded-[var(--radius-card)]" />
-        <SkeletonBlock className="h-40 !rounded-[var(--radius-card)]" />
+      <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
+        <SkeletonBlock className="h-96 !rounded-3xl" />
+        <SkeletonBlock className="h-96 !rounded-3xl" />
       </div>
+      <SkeletonBlock className="h-64 !rounded-2xl" />
     </div>
   );
 }
@@ -156,40 +134,18 @@ export function CreateHubSkeleton() {
 export function ConnectionsSkeleton() {
   return (
     <div className="fade-up">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">Connections</h1>
-          <p className="mt-1 text-sm text-muted">Every account your posts can depart to.</p>
-        </div>
-        <div>
-          <SkeletonBlock className="h-5 w-28" />
-          <SkeletonBlock className="mt-1.5 h-1 w-36 rounded-full" />
-        </div>
+      <h1 className="text-3xl font-bold">Channels</h1>
+      <p className="mt-1 text-sm text-muted">The accounts your posts go out to.</p>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <SkeletonBlock key={i} className="h-24 !rounded-2xl" />
+        ))}
       </div>
-      <div className="card mt-5 overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-page/50 px-4 py-2.5">
-          <SkeletonBlock className="h-6 w-32" />
-          <SkeletonBlock className="h-6 w-24" />
-        </div>
-        <div className="flex flex-col divide-y divide-line">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <div className="flex w-32 shrink-0 items-center gap-2.5">
-                <SkeletonBlock className="h-5 w-5 rounded-full" />
-                <SkeletonBlock className="h-4 w-20" />
-              </div>
-              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                {Array.from({ length: i % 3 === 0 ? 2 : 1 }).map((__, j) => (
-                  <SkeletonBlock key={j} className="h-8 w-28 rounded-full" />
-                ))}
-              </div>
-              <SkeletonBlock className="ml-auto h-8 w-24 shrink-0" />
-            </div>
-          ))}
-        </div>
-        <div className="border-t border-line px-4 py-3">
-          <SkeletonBlock className="h-4 w-72 max-w-full" />
-        </div>
+      <SkeletonBlock className="mt-10 h-6 w-40" />
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {Array.from({ length: 11 }).map((_, i) => (
+          <SkeletonBlock key={i} className="h-16 !rounded-2xl" />
+        ))}
       </div>
     </div>
   );
@@ -198,68 +154,15 @@ export function ConnectionsSkeleton() {
 export function AnalyticsSkeleton() {
   return (
     <div className="fade-up">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-3xl font-bold">
-            Analytics <SkeletonBlock className="h-6 w-12 rounded-full" />
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Views, likes, comments and shares — synced on demand.
-          </p>
-        </div>
-        <SkeletonBlock className="h-9 w-20" />
-      </div>
-
-      <div className="mt-4 flex items-end justify-between gap-3 border-b border-line">
-        <div className="flex gap-1">
-          {["Overview", "Posts"].map((label, i) => (
-            <span
-              key={label}
-              className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold ${
-                i === 0 ? "border-primary text-ink" : "border-transparent text-muted"
-              }`}
-            >
-              {label}
-            </span>
-          ))}
-        </div>
-        <div className="mb-1.5 inline-flex shrink-0 rounded-[10px] border border-line bg-surface p-0.5">
-          {["7d", "30d", "90d", "all"].map((label, i) => (
-            <span
-              key={label}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                i === 1 ? "bg-primary text-primary-contrast" : "text-muted"
-              }`}
-            >
-              {label}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="card mt-6 overflow-hidden">
-        <div className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="px-5 py-4">
-              <SkeletonBlock className="h-4 w-20" />
-              <SkeletonBlock className="mt-2 h-7 w-16" />
-            </div>
-          ))}
-        </div>
-        <div className="border-t border-line px-5 py-4">
-          <h2 className="font-bold">By platform</h2>
-          <div className="mt-2 flex flex-col divide-y divide-line">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-3 py-3">
-                <SkeletonBlock className="h-5 w-5 rounded-full" />
-                <SkeletonBlock className="h-5 w-24" />
-                <SkeletonBlock className="h-4 w-28" />
-                <SkeletonBlock className="ml-auto h-5 w-20" />
-                <SkeletonBlock className="h-8 w-16" />
-              </div>
-            ))}
-          </div>
-        </div>
+      <h1 className="text-3xl font-bold">Analytics</h1>
+      <p className="mt-1 text-sm text-muted">How your posts are doing, everywhere you post.</p>
+      <SkeletonBlock className="mt-6 h-10 w-full !rounded-full" />
+      <SkeletonBlock className="mt-6 h-[420px] !rounded-2xl" />
+      <SkeletonBlock className="mt-10 h-6 w-40" />
+      <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <SkeletonBlock key={i} className="aspect-[4/5] !rounded-2xl" />
+        ))}
       </div>
     </div>
   );
@@ -268,40 +171,11 @@ export function AnalyticsSkeleton() {
 export function BatchSchedulerSkeleton() {
   return (
     <div className="fade-up pb-10">
-      <h1 className="flex items-center gap-2 text-3xl font-bold text-ink">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary" />
-        Batch Scheduler
-      </h1>
+      <h1 className="text-3xl font-bold">Batch Scheduler</h1>
       <SkeletonBlock className="mt-2 h-4 w-full max-w-xl" />
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="card min-w-0 p-6 sm:p-7">
-          <SkeletonBlock className="h-3.5 w-20" />
-          <div className="mt-4 flex gap-2">
-            <SkeletonBlock className="h-9 w-36" />
-            <SkeletonBlock className="h-9 w-32" />
-          </div>
-          <div className="mt-5 flex flex-col gap-3">
-            {Array.from({ length: 2 }).map((_, i) => (
-              <div key={i} className="flex gap-3 rounded-xl border border-line p-3">
-                <SkeletonBlock className="h-16 w-16 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <SkeletonBlock className="h-5 w-52 max-w-full" />
-                  <SkeletonBlock className="mt-2 h-16 w-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="card p-5">
-              <SkeletonBlock className="h-3.5 w-24" />
-              <SkeletonBlock className="mt-3 h-16 w-full" />
-            </div>
-          ))}
-        </div>
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <SkeletonBlock className="h-72 !rounded-2xl" />
+        <SkeletonBlock className="h-72 !rounded-2xl" />
       </div>
     </div>
   );
@@ -309,52 +183,13 @@ export function BatchSchedulerSkeleton() {
 
 export function ApiKeysSkeleton() {
   return (
-    <div className="fade-up mx-auto max-w-3xl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">API Keys</h1>
-          <p className="mt-1 text-sm text-muted">
-            Post programmatically — same engine, no dashboard required.
-          </p>
-        </div>
-        <SkeletonBlock className="h-10 w-36" />
+    <div className="fade-up">
+      <h1 className="text-3xl font-bold">API Keys</h1>
+      <p className="mt-1 text-sm text-muted">Post from your own code, or from Claude.</p>
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <SkeletonBlock className="h-64 !rounded-2xl" />
+        <SkeletonBlock className="h-64 !rounded-2xl" />
       </div>
-
-      <section className="card mt-4 overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line bg-page/50 px-4 py-2.5">
-          <h2 className="text-sm font-bold">Active keys</h2>
-          <SkeletonBlock className="h-4 w-12" />
-        </div>
-        <div className="flex flex-col divide-y divide-line">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <SkeletonBlock className="h-5 w-40" />
-                <SkeletonBlock className="mt-1 h-4 w-48" />
-              </div>
-              <SkeletonBlock className="h-7 w-28" />
-              <SkeletonBlock className="h-8 w-20" />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="card mt-4 divide-y divide-line">
-        <div className="p-5">
-          <h2 className="text-sm font-bold">Webhook</h2>
-          <SkeletonBlock className="mt-2 h-4 w-full" />
-          <div className="mt-3 flex items-center gap-2">
-            <SkeletonBlock className="h-10 flex-1" />
-            <SkeletonBlock className="h-10 w-16 shrink-0" />
-          </div>
-          <SkeletonBlock className="mt-3 h-4 w-72 max-w-full" />
-        </div>
-        <div className="p-5">
-          <SkeletonBlock className="h-5 w-44" />
-          <SkeletonBlock className="mt-2 h-4 w-full" />
-          <SkeletonBlock className="mt-2 h-4 w-80 max-w-full" />
-        </div>
-      </section>
     </div>
   );
 }
@@ -395,57 +230,6 @@ export function TeamsSkeleton() {
             </div>
           </div>
         ))}
-      </div>
-    </div>
-  );
-}
-
-export function BillingSkeleton() {
-  return (
-    <div className="flex flex-col gap-4">
-      <section className="card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line bg-page/50 px-5 py-3">
-          <h2 className="text-sm font-bold">Current plan</h2>
-          <SkeletonBlock className="h-6 w-16 rounded-full" />
-        </div>
-        <div className="p-5">
-          <div className="flex items-baseline justify-between">
-            <SkeletonBlock className="h-7 w-40" />
-            <SkeletonBlock className="h-5 w-24" />
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            <div>
-              <SkeletonBlock className="h-4 w-20" />
-              <SkeletonBlock className="mt-2 h-5 w-32" />
-            </div>
-            <div>
-              <SkeletonBlock className="h-4 w-28" />
-              <SkeletonBlock className="mt-2 h-5 w-20" />
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
-            <SkeletonBlock className="h-10 w-28" />
-            <SkeletonBlock className="h-10 w-36" />
-            <SkeletonBlock className="h-10 w-40" />
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-5">
-          <div>
-            <h3 className="font-bold">API Addon</h3>
-            <SkeletonBlock className="mt-2 h-4 w-96 max-w-full" />
-            <SkeletonBlock className="mt-2 h-4 w-72 max-w-full" />
-          </div>
-          <div className="flex items-center gap-2">
-            <SkeletonBlock className="h-6 w-20 rounded-full" />
-            <SkeletonBlock className="h-10 w-32" />
-          </div>
-        </div>
-      </section>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <SkeletonBlock className="h-10 w-44" />
-        <SkeletonBlock className="h-10 w-32" />
-        <SkeletonBlock className="h-4 w-full max-w-md" />
       </div>
     </div>
   );
@@ -696,78 +480,14 @@ export function BulkCreationSkeleton() {
   );
 }
 
-export function QueueSkeleton() {
-  return (
-    <section className="card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-page/50 px-5 py-3">
-        <div>
-          <h2 className="text-sm font-bold">Queue Schedule</h2>
-          <SkeletonBlock className="mt-1 h-3 w-64" />
-        </div>
-        <SkeletonBlock className="h-6 w-32" />
-      </div>
-
-      <div className="p-5 pt-4">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[480px] text-sm">
-            <thead>
-              <tr className="text-left text-xs font-bold text-muted">
-                {["Time", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-                  <th key={d} className="pb-2 pr-2 text-center first:text-left">
-                    {d}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {Array.from({ length: 4 }).map((_, i) => (
-                <tr key={i} className="border-t border-line">
-                  <td className="py-2.5 pr-2">
-                    <SkeletonBlock className="h-5 w-20" />
-                  </td>
-                  {Array.from({ length: 7 }).map((__, j) => (
-                    <td key={j} className="py-2.5 text-center">
-                      <SkeletonBlock className="mx-auto h-6 w-6 rounded-full" />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="mt-4 flex items-center gap-2 border-t border-line pt-4">
-          <SkeletonBlock className="h-5 w-5" />
-          <SkeletonBlock className="h-10 w-36" />
-          <SkeletonBlock className="h-10 w-28" />
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-4 border-t border-line p-5">
-        <div>
-          <h2 className="text-sm font-bold">Randomize posting time</h2>
-          <SkeletonBlock className="mt-2 h-4 w-96 max-w-full" />
-        </div>
-        <SkeletonBlock className="h-6 w-11 rounded-full" />
-      </div>
-    </section>
-  );
-}
-
 export function SettingsPanelSkeleton() {
   // Renders inside the settings layout, which already shows the h1 + tabs.
   return (
-    <div className="card divide-y divide-line">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="grid gap-3 p-5 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-6">
-          <div>
-            <SkeletonBlock className="h-4 w-32" />
-            <SkeletonBlock className="mt-2 h-3 w-36" />
-          </div>
-          <div>
-            <SkeletonBlock className="h-4 w-4/5" />
-            <SkeletonBlock className="mt-3 h-4 w-2/3" />
-          </div>
+    <div className="flex max-w-3xl flex-col gap-10">
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i}>
+          <SkeletonBlock className="h-6 w-36" />
+          <SkeletonBlock className="mt-3 h-40 !rounded-2xl" />
         </div>
       ))}
     </div>

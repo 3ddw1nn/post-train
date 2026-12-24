@@ -4,7 +4,6 @@ import { getSubscription } from "@/lib/billing";
 import { ownedWorkspaceCap } from "@/lib/entitlements";
 import { memberRole, canManageWorkspace, type WorkspaceRole } from "@/lib/permissions";
 import { listRecords, findRecord, insertRecord, uid, now, recordById } from "@/lib/db";
-import { Icon } from "@/components/icons";
 import {
   RefreshButton,
   InviteForm,
@@ -83,10 +82,10 @@ export default async function WorkspaceSettingsPage({
   const owned = await listRecords("workspaces", { owner_id: user.id });
 
   return (
-    <div className="fade-up mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       {params.joined && (
         <p className="mb-3 rounded-xl bg-primary-soft px-4 py-2.5 text-sm font-semibold text-primary-dark">
-          You&apos;ve joined the workspace. 🎉
+          You&apos;ve joined the workspace.
         </p>
       )}
       {params.error && (
@@ -99,24 +98,25 @@ export default async function WorkspaceSettingsPage({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-bold text-muted">
-            You own {owned.length} of {cap} workspace{cap === 1 ? "" : "s"}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="truncate text-2xl font-bold">{ws.name}</h2>
+          <p className="mt-0.5 text-sm text-muted">
+            {activeMembers.length} member{activeMembers.length === 1 ? "" : "s"}. You own {owned.length} of {cap}{" "}
+            workspace{cap === 1 ? "" : "s"}.
           </p>
         </div>
         <RefreshButton />
       </div>
 
-      <div className="card mt-3 overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-page/50 px-5 py-3">
-          <Icon name="users" size={16} className="text-muted" />
-          <p className="text-sm font-bold">{ws.name}</p>
-          {role && <span className="pill bg-raised capitalize text-muted">{role}</span>}
-          <span className="ml-auto text-xs font-semibold text-muted">
-            {activeMembers.length} member{activeMembers.length === 1 ? "" : "s"}
-          </span>
+      {canManage && (
+        <div className="mt-6">
+          <h3 className="mb-2 font-semibold">Invite someone</h3>
+          <InviteForm teamId={team.id} />
         </div>
+      )}
+
+      <div className="card mt-6">
         <div className="flex flex-col divide-y divide-line">
           {activeMembers.length === 0 && (
             <p className="px-5 py-4 text-sm text-muted">No members yet — invite someone below.</p>
@@ -136,11 +136,6 @@ export default async function WorkspaceSettingsPage({
             />
           ))}
         </div>
-        {canManage && (
-          <div className="border-t border-line px-5 py-3">
-            <InviteForm teamId={team.id} />
-          </div>
-        )}
         {!isOwner && role && (
           <div className="border-t border-line px-5 py-3">
             <LeaveButton />

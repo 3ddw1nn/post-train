@@ -4,16 +4,32 @@ import { Logo } from "@/components/logo";
 import { Icon } from "@/components/icons";
 import { StaffNav } from "@/components/interactive";
 
-export const metadata = { title: "Staff" };
+export const metadata = { title: "Admin" };
 
 const NAV = [
-  { label: "Users", href: "/staff", icon: "users" },
-  { label: "Analytics", href: "/staff/analytics", icon: "chart" },
-  { label: "Libraries", href: "/staff/libraries", icon: "folder" },
-  { label: "Storage", href: "/staff/storage", icon: "cube" },
-  { label: "Billing", href: "/staff/billing", icon: "card" },
-  { label: "Feedback", href: "/staff/feedback", icon: "comment" },
-  { label: "Leads", href: "/staff/leads", icon: "megaphone" },
+  {
+    title: "People",
+    items: [
+      { label: "Users", href: "/staff", icon: "users" },
+      { label: "Invites", href: "/staff/invites", icon: "mail" },
+      { label: "Leads", href: "/staff/leads", icon: "megaphone" },
+      { label: "Feedback", href: "/staff/feedback", icon: "comment" },
+    ],
+  },
+  {
+    title: "Numbers",
+    items: [
+      { label: "Analytics", href: "/staff/analytics", icon: "chart" },
+      { label: "Billing", href: "/staff/billing", icon: "card" },
+    ],
+  },
+  {
+    title: "Files",
+    items: [
+      { label: "Libraries", href: "/staff/libraries", icon: "folder" },
+      { label: "Storage", href: "/staff/storage", icon: "cube" },
+    ],
+  },
 ];
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
@@ -21,34 +37,37 @@ export default async function StaffLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-page">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[210px] border-r border-line bg-surface lg:block">
-        <nav className="flex h-full flex-col gap-4 p-4">
-          <Link href="/staff">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] lg:block">
+        <nav aria-label="Admin" className="flex h-full flex-col overflow-y-auto p-3">
+          <Link href="/staff" className="flex items-center gap-2 px-2 py-2">
             <Logo size={24} />
           </Link>
-          <div>
-            <p className="mb-1 flex items-center gap-1.5 px-1 text-[11px] font-bold text-muted">
-              <Icon name="shield" size={12} /> Staff
-            </p>
-            <StaffNav items={NAV} />
-          </div>
+          <Link href="/dashboard" className="btn-subtle mt-3">
+            <Icon name="chevronLeft" size={15} /> Back to app
+          </Link>
+          {NAV.map((g) => (
+            <div key={g.title} className="mt-6">
+              <p className="mb-1 px-2.5 text-sm text-muted">{g.title}</p>
+              <StaffNav items={g.items} />
+            </div>
+          ))}
         </nav>
       </aside>
 
-      <header className="fixed left-0 right-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 lg:left-[210px]">
-        <Link href="/staff" className="flex items-center gap-2 font-bold lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-line bg-page lg:hidden">
+        <div className="flex h-14 items-center justify-between px-4">
           <Logo size={20} />
-        </Link>
-        <Link
-          href="/dashboard"
-          className="btn-subtle ml-auto"
-        >
-          Exit Staff Mode
-        </Link>
+          <Link href="/dashboard" className="btn-subtle !py-1.5">Back to app</Link>
+        </div>
+        <nav aria-label="Admin" className="overflow-x-auto px-3 pb-2">
+          <StaffNav items={NAV.flatMap((g) => g.items)} className="w-max flex-row" />
+        </nav>
       </header>
 
-      <div className="pt-14 lg:pl-[210px]">
-        <main className="mx-auto max-w-5xl p-4 md:p-6">{children}</main>
+      <div className="lg:py-2 lg:pl-[232px] lg:pr-2">
+        <main className="min-h-[calc(100dvh-6rem)] bg-surface lg:min-h-[calc(100dvh-1rem)] lg:rounded-2xl lg:border lg:border-line">
+          <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10">{children}</div>
+        </main>
       </div>
     </div>
   );

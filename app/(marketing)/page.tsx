@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { PLATFORMS } from "@/lib/platforms";
 import { PlatformIcon } from "@/components/platform-icon";
-import { PlanPicker } from "@/components/plan-picker";
 import { Icon } from "@/components/icons";
-import { PLANS, PLAN_ICON, CREDIT_PACKS, CREDIT_MIN_DOLLARS } from "@/lib/billing-data";
-import { studioAiMonthlyCredits, describeCredits } from "@/lib/entitlements";
 
 export const metadata = {
   title: "Post Train — post once, show up everywhere",
@@ -12,16 +9,16 @@ export const metadata = {
 
 const FAQ: [string, string][] = [
   [
+    "How do I get in?",
+    "Post Train is in closed beta, so new accounts need an invite from us. If you have one, open the link in it to create your account.",
+  ],
+  [
     "How is Post Train different from the big enterprise schedulers?",
-    "We do one job extremely well: get your content onto every platform fast. No per-channel pricing, no bloated inbox suites, no 40-page onboarding. Upload once, pick accounts, post — that's the whole product.",
+    "We do one job extremely well: get your content onto every platform fast. No bloated inbox suites, no 40-page onboarding. Upload once, pick accounts, post — that's the whole product.",
   ],
   [
     "Which platforms are supported?",
     "Twitter/X, Instagram, LinkedIn, Facebook, TikTok, YouTube, Bluesky, Threads, Pinterest, Tumblr, and Mastodon — with more on the way.",
-  ],
-  [
-    "How many accounts can I connect?",
-    "Creator includes 15 connected accounts, Growth 50, and Pro is unlimited. You can spread them across platforms however you like.",
   ],
   [
     "What counts as a social account?",
@@ -29,19 +26,11 @@ const FAQ: [string, string][] = [
   ],
   [
     "Can I connect multiple accounts on the same platform?",
-    "Yes — every plan supports multiple accounts per platform, up to your plan's total.",
-  ],
-  [
-    "Is there a limit on posts?",
-    "Paid plans are unlimited. The free tier includes 5 posts, and each destination account counts as one — posting once to 4 platforms uses 4.",
+    "Yes — connect several accounts on each platform and post to all of them at once.",
   ],
   [
     "How do AI video credits work?",
-    "The AI UGC Video Studio turns a script and an AI creator into a talking-head video, and those runs use credits. 1 credit renders 5 seconds, so a 15-second video costs 3. Every paid plan includes a monthly allowance — 60 credits on Creator, 100 on Growth, 200 on Pro — which resets each month. Need more? Top-ups start at $2, never expire, and are only spent once your monthly allowance runs out. Everything else on Post Train (posting, scheduling, analytics) is unlimited and uses no credits.",
-  ],
-  [
-    "Can I get a refund on AI credit top-ups?",
-    "Yes, with two conditions: only the single most recent top-up is refundable, and only within 48 hours of buying it. It also has to be unused — once any of those credits have been spent on a render, that purchase can no longer be refunded. A refund removes the corresponding credits from your balance. This is separate from subscription refunds, which are honored within 7 days of any charge, no questions asked.",
+    "The AI UGC Video Studio turns a script and an AI creator into a talking-head video, and those runs use credits. 1 credit renders 5 seconds, so a 15-second video costs 3. Posting, scheduling and analytics use no credits.",
   ],
   [
     "What content types can I post?",
@@ -50,14 +39,6 @@ const FAQ: [string, string][] = [
   [
     "Will scheduled posts reach fewer people than posting manually?",
     "No. Posts go out through each platform's official API — the same door the native apps use. Platforms don't penalize API posts.",
-  ],
-  [
-    "Can I cancel anytime?",
-    "Yes, in two clicks from Billing. If you cancel a paid period you keep access until it ends.",
-  ],
-  [
-    "What's the refund policy?",
-    "If you're unhappy within 7 days of any charge, we refund it — no interview required.",
   ],
   [
     "Do you store my social media passwords?",
@@ -69,14 +50,6 @@ const FAQ: [string, string][] = [
   ],
 ];
 
-// One clip, reframed for each feed. Same height, each platform's own ratio.
-const REFRAMES: { id: string; ratio: string; label: string }[] = [
-  { id: "tiktok", ratio: "9 / 16", label: "9:16" },
-  { id: "instagram", ratio: "4 / 5", label: "4:5" },
-  { id: "linkedin", ratio: "1 / 1", label: "1:1" },
-  { id: "youtube", ratio: "16 / 9", label: "16:9" },
-];
-
 const CAPTIONS: [string, string][] = [
   ["tiktok", "wait for the last one 😭 #grwm #morningroutine"],
   ["instagram", "Slow mornings, finally. Full routine saved in my highlights."],
@@ -85,7 +58,7 @@ const CAPTIONS: [string, string][] = [
 
 const ALSO: { title: string; copy: string }[] = [
   { title: "Batch scheduler", copy: "Turn a folder of clips into a week of scheduled posts in one pass." },
-  { title: "Several accounts per platform", copy: "Main, second account, brand page. Every plan supports them, and Pro removes the cap." },
+  { title: "Several accounts per platform", copy: "Main, second account, brand page. Post to all of them in one go." },
   { title: "Team workspaces", copy: "Bring in your editor or manager by email. No shared logins." },
   { title: "Official sign-in only", copy: "Every connection uses the platform's own sign-in. We never see a password." },
 ];
@@ -93,164 +66,89 @@ const ALSO: { title: string; copy: string }[] = [
 export default function LandingPage() {
   return (
     <>
-      {/* ── Hero: one clip, every shape ──────────────────── */}
-      <section className="overflow-hidden pb-20 pt-14 lg:pt-20">
-        <div className="mx-auto grid max-w-6xl items-end gap-8 px-6 lg:grid-cols-[1.4fr_1fr]">
-          <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
-            Film it once.
-            <br />
-            Post it everywhere.
+      <section className="overflow-hidden pt-16 text-center sm:pt-24">
+        <div className="px-6">
+          <h1 className="mx-auto max-w-4xl text-5xl font-bold leading-[1.02] !tracking-[-0.045em] sm:text-7xl">
+            Film it once. Post it everywhere.
           </h1>
-          <div>
-            <p className="max-w-md text-lg text-muted">
-              Post Train sends your content to {PLATFORMS.length} social platforms from one place,
-              with the right crop, caption and time for each.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link href="/create-account" className="btn-primary !px-6 !py-3 text-base">
-                Try it for free
-              </Link>
-              <Link href="/#pricing" className="btn-subtle !px-6 !py-3 text-base">
-                See pricing
-              </Link>
-            </div>
-            <p className="mt-4 text-sm text-muted">
-              7-day free trial. $0.00 due today, cancel anytime.
-            </p>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-muted sm:text-xl">
+            Plan, tailor and schedule your content for {PLATFORMS.length} social platforms from one calm place.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/#features" className="btn-primary !px-7 !py-3.5 text-base">See how it works</Link>
+            <Link href="/signin" className="btn-subtle !px-7 !py-3.5 text-base">Log in</Link>
+          </div>
+          <p className="mt-4 text-sm text-muted">In closed beta, invite only.</p>
+        </div>
+        <div className="mx-auto mt-14 max-w-7xl px-3 sm:px-6">
+          <div className="relative rounded-3xl bg-block-pink px-4 pt-8 sm:px-12 sm:pt-14">
+            <ProductMock />
           </div>
         </div>
-
-        <ul
-          className="mt-14 flex gap-3 overflow-x-auto pb-2 pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] pr-6 [scrollbar-width:none] sm:gap-4"
-          aria-label="The same clip, cropped for four platforms"
-        >
-          {REFRAMES.map((f) => (
-            <li key={f.id} className="shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/ai-personas/maya.webp"
-                alt=""
-                className="reframe h-72 rounded-3xl object-cover object-[50%_22%] sm:h-[304px]"
-                style={{ aspectRatio: f.ratio }}
-              />
-              <p className="mt-3 flex items-center gap-2 text-sm font-semibold">
-                <PlatformIcon id={f.id} size={16} />
-                {PLATFORMS.find((p) => p.id === f.id)?.name}
-                <span className="font-normal tabular-nums text-muted">{f.label}</span>
-              </p>
-            </li>
-          ))}
-        </ul>
       </section>
 
-      {/* ── What it does ─────────────────────────────────── */}
-      <section id="features" className="mx-auto max-w-6xl px-6 pb-24">
-        <h2 className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
-          Less uploading. More making.
-        </h2>
-        <div className="mt-10 grid gap-4 lg:grid-cols-12">
-          <article className="card flex flex-col gap-8 p-6 sm:p-8 lg:col-span-7">
-            <div>
-              <h3 className="text-2xl font-bold">Sound right on every feed</h3>
-              <p className="mt-2 max-w-md text-muted">
-                Pick every account you own and post to all of them at once. Change the caption
-                per platform, or per account, when you need to.
-              </p>
-            </div>
-            <ul className="mt-auto flex flex-col gap-2">
-              {CAPTIONS.map(([id, caption]) => (
-                <li key={id} className="flex items-start gap-3 rounded-2xl bg-page px-4 py-3 text-sm">
-                  <PlatformIcon id={id} size={18} className="mt-0.5 shrink-0" />
-                  {caption}
-                </li>
-              ))}
-            </ul>
-          </article>
-
-          <article className="flex flex-col gap-8 rounded-[var(--radius-card)] bg-primary p-6 text-primary-contrast sm:p-8 lg:col-span-5">
-            <div>
-              <h3 className="text-2xl font-bold">Stay consistent on autopilot</h3>
-              <p className="mt-2">
-                Set your weekly posting slots once. Every new post grabs the next free one.
-              </p>
-            </div>
+      <section id="features" className="mx-auto max-w-7xl px-3 py-24 sm:px-6">
+        <h2 className="mx-auto max-w-2xl px-3 text-center text-4xl font-bold sm:text-5xl">Less uploading. More making.</h2>
+        <div className="mt-14 grid gap-4 lg:grid-cols-6 lg:gap-5">
+          <Feature
+            className="bg-block-butter lg:col-span-3"
+            title="Sound right on every feed"
+            copy="Pick every account you own and post to all of them at once. Change the caption for each platform when you need to."
+          >
+            <CaptionsMock />
+          </Feature>
+          <Feature
+            className="bg-block-sky lg:col-span-3"
+            title="Stay consistent on autopilot"
+            copy="Set your weekly posting slots once. Every new post grabs the next free one."
+          >
             <QueueMock />
-          </article>
-
-          <article className="card flex flex-col gap-8 p-6 sm:p-8 lg:col-span-5">
-            <div>
-              <h3 className="text-2xl font-bold">See the whole month</h3>
-              <p className="mt-2 text-muted">
-                Scheduled, drafts and published in one calendar, with results and share links
-                for every post.
-              </p>
-            </div>
-            <CalendarMock />
-          </article>
-
-          <article className="grid overflow-hidden rounded-[var(--radius-card)] bg-stage sm:grid-cols-2 lg:col-span-7">
-            <div className="p-6 sm:p-8">
-              <h3 className="text-2xl font-bold">No time to film? Use a studio creator</h3>
-              <p className="mt-2 text-primary-dark">
-                Write a script, pick an AI creator, and get a talking video. Or cut your own clips
-                in the timeline editor, grid and slideshow templates.
-              </p>
-            </div>
-            <div className="grid h-64 grid-cols-3 gap-1 sm:h-full">
-              {["priya", "jordan", "leo"].map((name) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={name}
-                  src={`/ai-personas/${name}.webp`}
-                  alt=""
-                  className="h-full min-h-0 w-full object-cover object-[50%_25%]"
-                />
-              ))}
-            </div>
-          </article>
-
-          <article className="card grid items-center gap-8 p-6 sm:grid-cols-2 sm:p-8 lg:col-span-12">
-            <div>
-              <h3 className="text-2xl font-bold">Know what landed</h3>
-              <p className="mt-2 max-w-md text-muted">
-                Views, likes, comments and shares, synced from each platform into one view.
-              </p>
-            </div>
+          </Feature>
+          <Feature
+            className="bg-block-lilac lg:col-span-4"
+            title="No time to film? Use a studio creator"
+            copy="Write a script, pick an AI creator, and get a talking video. Or cut your own clips with the timeline, grid and slideshow templates."
+          >
+            <CreatorsMock />
+          </Feature>
+          <Feature
+            className="bg-page lg:col-span-2"
+            title="Know what landed"
+            copy="Views, likes, comments and shares, synced from each platform into one view."
+          >
             <AnalyticsMock />
-          </article>
+          </Feature>
         </div>
 
-        <dl className="mt-16 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+        <dl className="mt-20 grid gap-x-10 gap-y-10 px-3 sm:grid-cols-2 lg:grid-cols-4">
           {ALSO.map((item) => (
-            <div key={item.title} className="border-t border-line pt-5">
-              <dt className="font-display text-lg font-bold">{item.title}</dt>
-              <dd className="mt-1 text-muted">{item.copy}</dd>
+            <div key={item.title}>
+              <dt className="text-lg font-bold">{item.title}</dt>
+              <dd className="mt-1.5 text-muted">{item.copy}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      {/* ── Founder note ─────────────────────────────────── */}
-      <section className="bg-stage py-20">
-        <figure className="mx-auto max-w-4xl px-6">
-          <blockquote className="font-display text-2xl font-semibold leading-snug sm:text-3xl">
+      <section className="mx-auto max-w-4xl px-6 pb-24 text-center">
+        <figure>
+          <blockquote className="text-2xl font-semibold leading-snug tracking-tight sm:text-4xl sm:leading-tight">
             We were spending an hour a day re-uploading the same clips app by app, resizing here,
-            retyping captions there. So we built the tool we wanted: load your content once, and it
-            gets where it&apos;s going.
+            retyping captions there. So we built the tool we wanted.
           </blockquote>
-          <figcaption className="mt-6 text-primary-dark">The Post Train team</figcaption>
+          <figcaption className="mt-6 text-muted">The Post Train team</figcaption>
         </figure>
       </section>
 
       {/* ── Platforms ────────────────────────────────────── */}
-      <section id="platforms" className="mx-auto max-w-6xl px-6 py-24">
-        <h2 className="text-3xl font-extrabold sm:text-4xl">Every feed you post to</h2>
-        <div className="mt-8 flex flex-wrap gap-3">
+      <section id="platforms" className="mx-auto max-w-5xl px-6 pb-24 text-center">
+        <h2 className="text-4xl font-bold sm:text-5xl">Every feed you post to</h2>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
           {PLATFORMS.map((p) => (
             <Link
               key={p.id}
               href={`/${p.slug}`}
-              className="flex items-center gap-3 rounded-full border border-line bg-surface px-5 py-3 font-semibold transition-colors hover:border-primary hover:bg-raised"
+              className="flex items-center gap-3 rounded-full border border-line bg-surface px-5 py-3 font-semibold transition-colors hover:border-ink/40"
             >
               <PlatformIcon id={p.id} size={20} /> {p.name}
             </Link>
@@ -258,24 +156,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Pricing ──────────────────────────────────────── */}
-      <section id="pricing" className="border-t border-line py-24">
-        <div className="mx-auto max-w-6xl px-6">
-          <h2 className="text-3xl font-extrabold sm:text-4xl">Fair, flat pricing</h2>
-          <p className="mt-2 text-muted">
-            No per-channel fees. No contact-sales button. Unlimited posts on every paid plan.
-          </p>
-          <div className="mt-10">
-            <PlanPicker mode="marketing" />
-          </div>
-
-          <AiCreditsPanel />
-        </div>
-      </section>
-
       {/* ── FAQ ──────────────────────────────────────────── */}
-      <section id="faq" className="mx-auto grid max-w-6xl gap-10 px-6 pb-24 lg:grid-cols-[1fr_2fr]">
-        <h2 className="text-3xl font-extrabold sm:text-4xl">Questions, answered</h2>
+      <section id="faq" className="mx-auto grid max-w-6xl gap-10 px-6 py-24 lg:grid-cols-[1fr_2fr]">
+        <h2 className="text-4xl font-bold sm:text-5xl">Questions, answered</h2>
         <div className="divide-y divide-line border-y border-line">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group py-5">
@@ -298,7 +181,7 @@ export default function LandingPage() {
             <h2 className="text-2xl font-extrabold">Or let your AI agent post for you</h2>
             <p className="mt-3 text-muted">
               Connect Claude with one URL, no key to copy. There is a REST API with signed webhooks
-              too. Included with every paid plan.
+              too.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/mcp" className="btn-dark">Connect Claude</Link>
@@ -319,178 +202,176 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Final CTA ────────────────────────────────────── */}
-      <section className="bg-primary py-20 text-primary-contrast">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 md:flex-row md:items-end">
-          <h2 className="max-w-2xl text-4xl font-extrabold sm:text-5xl">
-            Your next post could be on {PLATFORMS.length} platforms today.
+      <section className="px-3 pb-6 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center rounded-3xl bg-block-pink px-6 py-20 text-center text-[#141414] sm:py-28">
+          <h2 className="max-w-3xl text-4xl font-bold sm:text-6xl">
+            Got an invite? Open the link and start posting.
           </h2>
-          <Link href="/create-account" className="btn shrink-0 bg-primary-contrast !px-8 !py-3.5 text-base text-primary-dark hover:bg-page">
-            Try it for free
-          </Link>
+          <Link href="/signin" className="btn-primary mt-9 !px-7 !py-3.5 text-base">Log in</Link>
         </div>
       </section>
     </>
   );
 }
 
-const AI_CREDIT_TIERS = (Object.keys(PLANS) as (keyof typeof PLANS)[]).map((key) => ({
-  key,
-  name: PLANS[key].name,
-  // Real allowance, not a mirrored constant — studioAiMonthlyCredits is the
-  // one function that decides this, so the marketing page can't drift from
-  // what a subscriber actually gets.
-  credits: studioAiMonthlyCredits({ plan: key, status: "active", cancel_at_period_end: 0 }),
-}));
-const MAX_TIER_CREDITS = Math.max(...AI_CREDIT_TIERS.map((t) => t.credits));
-const BEST_VALUE_PACK = CREDIT_PACKS.reduce((best, pack) =>
-  pack.credits / pack.price > best.credits / best.price ? pack : best
-);
-
-function AiCreditsPanel() {
+function Feature({ title, copy, className, children }: { title: string; copy: string; className: string; children: React.ReactNode }) {
   return (
-    <div className="card mt-16 p-8 sm:p-10">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)]">
-        <div>
-          <p className="flex items-center gap-2 text-sm font-semibold text-muted">
-            <Icon name="sparkles" size={15} strokeWidth={1.8} className="text-primary-deep" />
-            AI UGC Video Studio
-          </p>
-          <h3 className="mt-2 text-2xl font-extrabold">Metered in credits, not surprises</h3>
-          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted">
-            Turn a script and an AI creator into a talking video. Every paid plan includes a
-            monthly credit allowance — 1 credit renders 5 seconds, so a short hook costs less
-            than a full pitch.
-          </p>
+    <article className={`flex flex-col overflow-hidden rounded-3xl text-[#141414] ${className}`}>
+      <div className="p-7 sm:p-9">
+        <h3 className="text-2xl font-bold sm:text-3xl">{title}</h3>
+        <p className="mt-2.5 max-w-lg">{copy}</p>
+      </div>
+      <div className="mt-auto px-5 pb-5 sm:px-9 sm:pb-9">{children}</div>
+    </article>
+  );
+}
 
-          <div className="mt-7 flex flex-col gap-3">
-            {AI_CREDIT_TIERS.map((tier) => (
-              <div key={tier.key} className="flex items-center gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-page text-primary-deep">
-                  <Icon name={PLAN_ICON[tier.key]} size={15} strokeWidth={1.8} />
-                </span>
-                <span className="w-16 shrink-0 text-sm font-bold">{tier.name}</span>
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-page">
-                  <span
-                    className="block h-full rounded-full bg-primary"
-                    style={{ width: `${(tier.credits / MAX_TIER_CREDITS) * 100}%` }}
-                  />
-                </span>
-                <span className="w-24 shrink-0 text-right text-sm font-bold tabular-nums text-ink">
-                  {tier.credits}<span className="font-semibold text-muted">/mo</span>
-                </span>
-              </div>
-            ))}
-          </div>
+const face = (name: string) => `/ai-personas/${name}.webp`;
+const DOG = "/stock-photo.webp";
+
+// The mocks below are drawn from the real screens. Names and posts are made up.
+type MockPost = { time: string; caption: string; ids: string[]; img?: string; tone?: string };
+const MOCK_WEEK: { day: string; date: number; posts: MockPost[] }[] = [
+  { day: "Mon", date: 9, posts: [{ time: "11:00 AM", caption: "Get ready with me, no talking", ids: ["tiktok", "instagram"], img: face("maya") }] },
+  { day: "Tue", date: 10, posts: [{ time: "4:00 PM", caption: "", ids: ["threads", "twitter"], tone: "bg-block-lilac" }, { time: "6:30 PM", caption: "Beach day with Biscuit", ids: ["instagram", "youtube"], img: DOG }] },
+  { day: "Wed", date: 11, posts: [{ time: "11:00 AM", caption: "Studio tour, finally", ids: ["youtube", "tiktok"], img: face("leo") }] },
+  { day: "Thu", date: 12, posts: [{ time: "9:00 AM", caption: "The blue sweater, five ways", ids: ["instagram", "pinterest"], img: face("priya") }] },
+  { day: "Fri", date: 13, posts: [{ time: "4:00 PM", caption: "How I got my first brand deal", ids: ["tiktok", "linkedin"], img: face("jordan") }] },
+];
+const MOCK_CHANNELS: [string, string, string][] = [["tiktok", "maya.films", "maya"], ["instagram", "mayafilms", "maya"], ["youtube", "MayaFilms", "maya"], ["threads", "mayafilms", "maya"]];
+
+function ProductMock() {
+  return (
+    <div role="img" aria-label="Post Train calendar showing a week of scheduled posts" className="mx-auto flex h-[430px] max-w-6xl overflow-hidden rounded-t-2xl bg-page text-left text-[#141414] shadow-[0_-8px_60px_rgba(120,20,60,0.22)] sm:h-[560px]">
+      <div className="hidden w-52 shrink-0 flex-col p-4 text-sm md:flex">
+        <span className="btn-primary !py-2">Create post</span>
+        <span className="mt-4 flex flex-col gap-0.5 font-medium text-muted">
+          {(["home:Home", "calendar:Calendar", "list:Posts", "sparkles:Studio", "chart:Analytics"]).map((x) => {
+            const [icon, label] = x.split(":");
+            return (
+              <span key={label} className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 ${label === "Calendar" ? "bg-surface font-semibold text-ink shadow-sm" : ""}`}>
+                <Icon name={icon} size={16} /> {label}
+              </span>
+            );
+          })}
+        </span>
+        <span className="mt-6 px-2.5 text-xs font-medium text-muted">Channels</span>
+        {MOCK_CHANNELS.map(([id, name, img]) => (
+          <span key={id} className="mt-2.5 flex items-center gap-2.5 px-2.5 text-muted">
+            <span className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={face(img)} alt="" className="h-6 w-6 rounded-full object-cover object-top" />
+              <span className="absolute -bottom-1 -right-1 rounded-full bg-surface p-0.5"><PlatformIcon id={id} size={9} /></span>
+            </span>
+            {name}
+          </span>
+        ))}
+      </div>
+      <div className="mt-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-tl-2xl border-l border-t border-line bg-surface">
+        <div className="flex items-center justify-between px-5 py-4">
+          <span className="text-xl font-bold tracking-tight">This week</span>
+          <span className="flex rounded-full bg-page p-1 text-xs font-bold">
+            <span className="px-3 py-1 text-muted">Month</span>
+            <span className="rounded-full bg-ink px-3 py-1 text-page">Week</span>
+          </span>
         </div>
-
-        <div className="hidden bg-line lg:block" aria-hidden />
-
-        <div>
-          <p className="text-sm font-bold">Need more this month? Top up any time.</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Top-ups never expire and are only spent once your monthly allowance runs out —
-            bigger amounts cost less per credit.
-          </p>
-
-          <div className="mt-6 grid grid-cols-3 gap-2.5">
-            {CREDIT_PACKS.map((pack) => {
-              const isBestValue = pack.id === BEST_VALUE_PACK.id;
-              return (
-                <div
-                  key={pack.id}
-                  className={`relative rounded-lg border p-3 pt-4 text-center ${
-                    isBestValue ? "border-ink/15 bg-page" : "border-line bg-page/60"
-                  }`}
-                >
-                  {isBestValue && (
-                    <span className="pill absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ink text-page shadow-sm">
-                      Best value
-                    </span>
+        <div className="grid flex-1 grid-cols-[repeat(5,150px)] border-t border-line lg:grid-cols-5">
+          {MOCK_WEEK.map((d) => (
+            <div key={d.day} className={`min-w-0 border-r border-line p-2 ${d.day === "Wed" ? "bg-primary-soft/50" : ""}`}>
+              <p className="px-1 pb-2 text-xs text-muted">{d.day} <span className="font-bold text-ink">{d.date}</span></p>
+              {d.posts.map((p) => (
+                <div key={p.time} className="mb-2 overflow-hidden rounded-xl border border-line bg-surface">
+                  <p className="px-2.5 py-1.5 text-[11px] font-bold tabular-nums">{p.time}</p>
+                  {p.img ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.img} alt="" className="aspect-[4/5] w-full object-cover object-[50%_20%]" />
+                  ) : (
+                    <p className={`px-3 py-5 text-sm font-bold leading-tight ${p.tone}`}>Posting daily is not a strategy.</p>
                   )}
-                  <p className="text-lg font-black tabular-nums">{pack.credits}</p>
-                  <p className="text-[11px] font-bold text-muted">credits</p>
-                  <p className="mt-1.5 text-sm font-bold text-primary-deep">${pack.price}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">{describeCredits(pack.credits)}</p>
+                  <div className="p-2.5">
+                    {p.caption && <p className="mb-2 truncate text-xs">{p.caption}</p>}
+                    <span className="flex gap-1.5">{p.ids.map((id) => <PlatformIcon key={id} id={id} size={13} />)}</span>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-          <p className="mt-3 text-center text-xs text-muted">
-            Or pay for exactly what you need — any custom amount from ${CREDIT_MIN_DOLLARS}.
-          </p>
-          <p className="mt-1.5 text-center text-[11px] text-muted">
-            Top-ups are refundable within 48 hours of purchase, as long as those credits are
-            still unused.
-          </p>
-
-          <Link href="/create-account" className="btn-primary mt-6 w-full justify-center">
-            Start your free trial <Icon name="chevronRight" size={15} />
-          </Link>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </div>
   );
 }
 
-const BARS = [4, 6, 5, 8, 6, 10, 7, 9, 8, 12, 10, 14];
-
-/** Illustrative, not customer data. */
-function AnalyticsMock() {
+function CaptionsMock() {
   return (
-    <div className="flex h-36 items-end gap-1.5" role="img" aria-label="Example chart of views rising over twelve weeks">
-      {BARS.map((h, i) => (
-        <span
-          key={i}
-          className={`flex-1 rounded-t ${i === BARS.length - 1 ? "bg-primary" : "bg-primary/30"}`}
-          style={{ height: `${(h / 14) * 100}%` }}
+    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_12px_32px_rgba(0,0,0,0.1)]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={face("maya")} alt="" className="aspect-[4/5] w-full rounded-xl object-cover" />
+      <ul className="flex flex-col gap-3 pr-1 text-xs sm:text-sm">
+        {CAPTIONS.map(([id, caption]) => (
+          <li key={id} className="border-b border-line pb-3 last:border-0 last:pb-0">
+            <span className="mb-1 flex items-center gap-1.5 text-xs font-bold"><PlatformIcon id={id} size={13} /> {PLATFORMS.find((p) => p.id === id)?.name}</span>
+            {caption}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function QueueMock() {
+  const row = (time: string, img: string | null, label: string) => (
+    <li key={time + label} className={`flex items-center gap-3 rounded-xl p-2.5 ${img ? "bg-white shadow-[0_6px_18px_rgba(0,0,0,0.08)]" : "border-2 border-dashed border-[#141414]/25"}`}>
+      {img ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={img} alt="" className="h-14 w-11 rounded-lg object-cover object-top" />
+      ) : (
+        <span className="flex h-14 w-11 items-center justify-center"><Icon name="plus" size={18} /></span>
+      )}
+      <span className="min-w-0">
+        <span className="block text-sm font-bold tabular-nums">{time}</span>
+        <span className="block truncate text-sm">{label}</span>
+      </span>
+    </li>
+  );
+  return (
+    <ul className="flex flex-col gap-2.5">
+      {row("Mon, 11:00 AM", face("jordan"), "How I got my first brand deal")}
+      {row("Mon, 4:00 PM", DOG, "Beach day with Biscuit")}
+      {row("Tue, 11:00 AM", face("priya"), "The blue sweater, five ways")}
+      {row("Tue, 4:00 PM", null, "Next free slot")}
+    </ul>
+  );
+}
+
+function CreatorsMock() {
+  return (
+    <div className="-mb-14 flex justify-center gap-3 sm:-mb-20 sm:gap-4">
+      {["leo", "maya", "jordan", "priya"].map((name, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={name}
+          src={face(name)}
+          alt=""
+          className={`aspect-[9/16] w-1/4 max-w-40 rounded-2xl object-cover shadow-[0_12px_32px_rgba(0,0,0,0.18)] ${["-rotate-6 translate-y-5", "-rotate-2", "rotate-2", "rotate-6 translate-y-5"][i]}`}
         />
       ))}
     </div>
   );
 }
 
-function QueueMock() {
-  return (
-    <div className="mt-auto">
-      {["11:00 AM", "4:00 PM"].map((t) => (
-        <div key={t} className="flex flex-wrap items-center justify-between gap-2 border-t border-primary-contrast/20 py-3">
-          <span className="font-display text-lg font-bold tabular-nums">{t}</span>
-          <span className="flex gap-1">
-            {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-              <span
-                key={i}
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
-                  i < 5 ? "bg-primary-contrast text-primary" : "border border-primary-contrast/40"
-                }`}
-              >
-                {d}
-              </span>
-            ))}
-          </span>
-        </div>
-      ))}
-      <p className="border-t border-primary-contrast/20 pt-3 text-sm font-semibold">Next free slot: tomorrow 11:00 AM</p>
-    </div>
-  );
-}
+const BARS = [4, 6, 5, 8, 6, 10, 9, 14];
 
-function CalendarMock() {
+/** Illustrative, not customer data. */
+function AnalyticsMock() {
   return (
-    <div className="mt-auto grid grid-cols-7 gap-1.5" aria-hidden>
-      {Array.from({ length: 21 }, (_, i) => (
+    <div className="flex h-52 items-end gap-2" role="img" aria-label="Example chart of views rising over eight weeks">
+      {BARS.map((h, i) => (
         <span
           key={i}
-          className={`flex aspect-square items-center justify-center rounded-lg text-xs font-bold tabular-nums ${
-            i === 9
-              ? "bg-primary text-primary-contrast"
-              : [3, 8, 10, 15, 17].includes(i)
-                ? "bg-primary-soft text-primary-dark"
-                : "bg-page text-muted"
-          }`}
-        >
-          {i + 1}
-        </span>
+          className={`flex-1 rounded-t-lg ${i === BARS.length - 1 ? "bg-(--border-color-primary)" : "bg-block-pink"}`}
+          style={{ height: `${(h / 14) * 100}%` }}
+        />
       ))}
     </div>
   );

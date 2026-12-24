@@ -9,7 +9,7 @@ export function CalendarPendingOverlay({ view }: { view: "month" | "week" }) {
   // matters when the click that triggers this is itself the month/week toggle.
   const [pendingView, setPendingView] = useState<"month" | "week">(view);
   const onNavigate = useCallback((url: URL) => {
-    setPendingView(url.searchParams.get("view") === "week" ? "week" : "month");
+    setPendingView(url.searchParams.get("view") === "month" ? "month" : "week");
   }, []);
   const pending = usePendingNav("/dashboard/posts/calendar", onNavigate);
 

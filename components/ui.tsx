@@ -60,7 +60,7 @@ export function StatusPill({ status }: { status: string }) {
     draft: { tone: "bg-raised text-muted", label: "Draft" },
     scheduled: { tone: "bg-blue-400/10 text-blue-300", label: "Scheduled" },
     processing: { tone: "bg-amber-400/10 text-amber-300", label: "Processing" },
-    posted: { tone: "bg-primary-soft text-primary-deep", label: "Posted" },
+    posted: { tone: "bg-emerald-400/10 text-emerald-300", label: "Posted" },
     failed: { tone: "bg-red-400/10 text-red-300", label: "Failed" },
   };
   const s = map[status] ?? map.draft;

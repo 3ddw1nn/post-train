@@ -6,7 +6,7 @@ import { getSessionUser } from "@/lib/auth";
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
   return (
-    <div className="bg-page text-ink">
+    <div className="bg-surface text-ink">
       <MarketingNav
         user={user ? { name: user.display_name || user.email, isStaff: !!user.is_staff } : null}
       />

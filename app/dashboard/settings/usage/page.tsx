@@ -6,6 +6,7 @@ import { countAccounts } from "@/lib/accounts";
 import { getWorkspaceStorageStatus } from "@/lib/media";
 import {
   entitled,
+  isBetaTester,
   apiAccess,
   apiRateLimit,
   maxAccounts,
@@ -13,19 +14,46 @@ import {
   monthStartIso,
 } from "@/lib/entitlements";
 import { formatBytes } from "@/lib/format";
-import { Icon } from "@/components/icons";
-import { CreditAllowanceMeter } from "@/components/buy-credits";
 import { convexQuery } from "@/lib/db";
 import { api } from "@/convex/_generated/api";
 
 export const metadata = { title: "Usage" };
 
-function SectionHeader({ icon, title }: { icon: string; title: string }) {
+function Gauge({
+  title,
+  value,
+  of,
+  pct,
+  full = false,
+  children,
+}: {
+  title: string;
+  value: string;
+  of: string;
+  /** Leave out when there's no limit to measure against. */
+  pct?: number;
+  full?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex items-center gap-2 border-b border-line bg-page/50 px-5 py-3">
-      <Icon name={icon} size={14} className="text-muted" />
-      <h2 className="text-sm font-bold">{title}</h2>
-    </div>
+    <section className="card flex flex-col p-6">
+      <h2 className="font-semibold text-muted">{title}</h2>
+      <p className="mt-3 text-4xl font-bold tracking-tight">{value}</p>
+      <p className={`mt-1 text-sm ${full ? "font-semibold text-danger" : "text-muted"}`}>{of}</p>
+      {pct !== undefined && (
+        <div
+          className="mt-5 h-2.5 overflow-hidden rounded-full bg-raised"
+          role="progressbar"
+          aria-label={`${title} used`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(Math.min(100, pct))}
+        >
+          <div className={`h-full rounded-full ${full ? "bg-danger" : "bg-ink"}`} style={{ width: `${Math.min(100, pct)}%` }} />
+        </div>
+      )}
+      <div className="mt-auto flex flex-wrap items-center gap-3 pt-5 text-sm text-muted">{children}</div>
+    </section>
   );
 }
 
@@ -52,87 +80,56 @@ export default async function UsagePage() {
       })
     : { allowance_used: 0, purchased: 0 };
 
+  const creditsLeft = Math.max(0, aiAllowance - credits.allowance_used) + credits.purchased;
+  const capped = Number.isFinite(accountCap);
+
   return (
-    <div className="flex flex-col gap-4">
-      <section className="card overflow-hidden">
-        <SectionHeader icon="sparkles" title="AI video credits" />
-        <div className="p-5">
-          <p className="text-sm text-muted">
-            Used by the AI UGC Video Studio. 1 credit renders 5 seconds of video.
-          </p>
-          {live ? (
-            <>
-              <div className="mt-4 max-w-sm">
-                <CreditAllowanceMeter used={credits.allowance_used} cap={aiAllowance} purchased={credits.purchased} />
-              </div>
-              <Link href="/dashboard/settings/billing" className="btn-subtle mt-4">
-                Manage &amp; buy more <Icon name="chevronRight" size={13} />
-              </Link>
-            </>
-          ) : (
-            <p className="mt-2 text-sm text-muted">
-              Requires a paid plan.{" "}
-              <Link href="/dashboard/settings/plans" className="font-semibold text-primary-deep hover:underline">
-                View plans
-              </Link>
-            </p>
-          )}
-        </div>
-      </section>
+    <div className="grid gap-4 md:grid-cols-2">
+      <Gauge
+        title="AI video credits"
+        value={live ? creditsLeft.toLocaleString() : "0"}
+        of={
+          live
+            ? `left. ${credits.allowance_used} of ${aiAllowance} used this month${credits.purchased ? `, plus ${credits.purchased} bought` : ""}`
+            : "Needs a paid plan"
+        }
+        pct={live && aiAllowance > 0 ? (credits.allowance_used / aiAllowance) * 100 : undefined}
+        full={live && creditsLeft === 0}
+      >
+        <span className="w-full">One credit makes 5 seconds of AI video.</span>
+        {!live ? (
+          <Link href="/dashboard/settings/plans" className="btn-subtle">See plans</Link>
+        ) : (
+          !isBetaTester(sub) && <Link href="/dashboard/settings/billing" className="btn-subtle">Buy more</Link>
+        )}
+      </Gauge>
 
-      <section className="card overflow-hidden">
-        <SectionHeader icon="key" title="API & MCP" />
-        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <p className="text-sm text-muted">
-            {apiAccess(sub)
-              ? `${apiRateLimit(sub).toLocaleString()} requests/min · included with your plan`
-              : "Included with every paid plan"}
-          </p>
-          <Link href="/dashboard/api-keys" className="btn-subtle">
-            Manage keys
-          </Link>
-        </div>
-      </section>
+      <Gauge
+        title="Storage"
+        value={formatBytes(storage.usedBytes)}
+        of={storage.isFull ? `Full. The limit is ${formatBytes(storage.limitBytes)}` : `of ${formatBytes(storage.limitBytes)} used`}
+        pct={(storage.usedBytes / storage.limitBytes) * 100}
+        full={storage.isFull}
+      >
+        <Link href="/dashboard/library" className="btn-subtle">Manage files</Link>
+      </Gauge>
 
-      <section className="card overflow-hidden">
-        <SectionHeader icon="stack" title="Workspace storage" />
-        <div className="p-5">
-          <p className="text-sm font-semibold">
-            {formatBytes(storage.usedBytes)} <span className="font-medium text-muted">of {formatBytes(storage.limitBytes)} used</span>
-          </p>
-          <div
-            className="mt-2 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-page"
-            role="progressbar"
-            aria-label="Workspace storage used"
-            aria-valuemin={0}
-            aria-valuemax={storage.limitBytes}
-            aria-valuenow={Math.min(storage.usedBytes, storage.limitBytes)}
-          >
-            <div
-              className={`h-full rounded-full ${storage.isFull ? "bg-danger" : "bg-primary"}`}
-              style={{ width: `${Math.min(100, (storage.usedBytes / storage.limitBytes) * 100)}%` }}
-            />
-          </div>
-          <Link href="/dashboard/library" className="btn-subtle mt-4">
-            Manage files <Icon name="chevronRight" size={13} />
-          </Link>
-        </div>
-      </section>
+      <Gauge
+        title="Channels"
+        value={String(accountsUsed)}
+        of={capped ? `of ${accountCap} connected` : "connected, no limit"}
+        pct={capped ? (accountsUsed / accountCap) * 100 : undefined}
+      >
+        <Link href="/dashboard/connections" className="btn-subtle">Manage channels</Link>
+      </Gauge>
 
-      <section className="card overflow-hidden">
-        <SectionHeader icon="users" title="Connected accounts" />
-        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <p className="text-sm font-semibold">
-            {accountsUsed}{" "}
-            <span className="font-medium text-muted">
-              {Number.isFinite(accountCap) ? `of ${accountCap} accounts` : "accounts · unlimited on Pro"}
-            </span>
-          </p>
-          <Link href="/dashboard/connections" className="btn-subtle">
-            Manage accounts
-          </Link>
-        </div>
-      </section>
+      <Gauge
+        title="API"
+        value={apiAccess(sub) ? apiRateLimit(sub).toLocaleString() : "Off"}
+        of={apiAccess(sub) ? "requests a minute" : "Included with every paid plan"}
+      >
+        <Link href="/dashboard/api-keys" className="btn-subtle">Manage keys</Link>
+      </Gauge>
     </div>
   );
 }

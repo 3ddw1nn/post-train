@@ -32,7 +32,7 @@ export default async function OnboardingConnect({
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-4 text-sm font-semibold text-muted">
         <span className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-primary" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
           Green means connected
         </span>
         <span className="flex items-center gap-2">

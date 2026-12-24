@@ -23,7 +23,7 @@ export function PostsListShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-8">
       {optimistic && (
         <div className="card p-4 opacity-90">
           <div className="flex items-center gap-4">

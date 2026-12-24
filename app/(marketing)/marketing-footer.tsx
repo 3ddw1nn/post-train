@@ -5,7 +5,7 @@ import { PUBLIC_TOOL_LIST } from "@/lib/tools-registry";
 
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-line bg-page">
+    <footer className="on-dark border-t border-line bg-page">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo size={24} />
@@ -17,7 +17,6 @@ export function MarketingFooter() {
           <p className="font-display font-bold">Links</p>
           <ul className="mt-3 flex flex-col gap-2 text-sm text-muted">
             <li><Link href="/contact" className="hover:text-ink">Contact us</Link></li>
-            <li><Link href="/#pricing" className="hover:text-ink">Pricing</Link></li>
             <li><Link href="/blog" className="hover:text-ink">Blog</Link></li>
             <li><Link href="/affiliates" className="hover:text-ink">Affiliates</Link></li>
             <li><Link href="/dashboard/settings/billing" className="hover:text-ink">Billing</Link></li>

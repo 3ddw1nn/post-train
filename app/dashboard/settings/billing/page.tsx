@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/auth";
 import { getSubscription } from "@/lib/billing";
 import { PLANS, type PaidPlan } from "@/lib/billing-data";
-import { entitled, apiAccess, apiRateLimit, studioAiMonthlyCredits, monthStartIso } from "@/lib/entitlements";
+import { entitled, isBetaTester, apiAccess, apiRateLimit, studioAiMonthlyCredits, monthStartIso } from "@/lib/entitlements";
 import { Pill } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { ActionButton } from "@/components/interactive";
@@ -12,13 +12,10 @@ import { api } from "@/convex/_generated/api";
 
 export const metadata = { title: "Billing" };
 
-function SectionHeader({ icon, title, right }: { icon: string; title: string; right?: React.ReactNode }) {
+function SectionHeader({ title, right }: { title: string; right?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-page/50 px-5 py-3">
-      <div className="flex items-center gap-2">
-        <Icon name={icon} size={14} className="text-muted" />
-        <h2 className="text-sm font-bold">{title}</h2>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-2 px-6 pt-6">
+      <h2 className="font-semibold text-muted">{title}</h2>
       {right}
     </div>
   );
@@ -46,24 +43,40 @@ export default async function BillingPage() {
 
   if (user.is_staff) {
     return (
-      <section className="card overflow-hidden">
-        <SectionHeader icon="card" title="Current plan" />
-        <div className="p-5">
-          <h3 className="text-xl font-bold">Staff Account</h3>
+      <section className="card max-w-3xl">
+        <SectionHeader title="Your plan" />
+        <div className="px-6 pb-6 pt-2">
+          <h3 className="text-3xl font-bold">Admin</h3>
           <p className="mt-1 text-sm text-muted">
-            Full access to every feature — no billing or subscription needed.
+            Full access to everything. Nothing to pay.
           </p>
         </div>
       </section>
     );
   }
 
+  if (isBetaTester(sub)) {
+    return (
+      <section className="card max-w-3xl">
+        <SectionHeader title="Your plan" />
+        <div className="px-6 pb-6 pt-2">
+          <h3 className="text-3xl font-bold">Beta tester</h3>
+          <p className="mt-1 text-sm text-muted">
+            Everything in Post Train is free for you. No card, no trial, nothing to pay.
+          </p>
+          <div className="mt-5 max-w-sm">
+            <CreditAllowanceMeter used={credits.allowance_used} cap={aiAllowance} purchased={credits.purchased} />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex max-w-3xl flex-col gap-4">
       {/* Plan — subscription lifecycle and the only place its own portal/refund live. */}
       <section className="card overflow-hidden">
         <SectionHeader
-          icon="card"
           title="Current plan"
           right={
             sub && sub.status !== "canceled" ? (
@@ -79,9 +92,9 @@ export default async function BillingPage() {
         />
 
         {!sub || sub.status === "canceled" ? (
-          <div className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-6 pb-6 pt-2">
             <div>
-              <h3 className="text-xl font-bold">No active subscription</h3>
+              <h3 className="text-3xl font-bold">No active subscription</h3>
               <p className="mt-1 text-sm text-muted">
                 Subscribe to create, schedule, publish, and unlock premium dashboard features.
               </p>
@@ -91,9 +104,9 @@ export default async function BillingPage() {
             </Link>
           </div>
         ) : (
-          <div className="p-5">
+          <div className="px-6 pb-6 pt-2">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h3 className="text-xl font-bold">{plan?.name} Plan</h3>
+              <h3 className="text-3xl font-bold">{plan?.name} Plan</h3>
               <p className="text-sm font-semibold tabular-nums">
                 ${price}
                 <span className="font-medium text-muted">
@@ -217,8 +230,8 @@ export default async function BillingPage() {
           not a purchase. Key management lives at /dashboard/api-keys; usage
           alongside every other quota lives on the Usage page. */}
       <section className="card overflow-hidden">
-        <SectionHeader icon="key" title="API & MCP" />
-        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+        <SectionHeader title="API & MCP" />
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 pb-6 pt-2">
           <div>
             <p className="text-sm text-muted">
               Programmatic posting via the REST API, signed webhooks, and the MCP server for
@@ -245,8 +258,8 @@ export default async function BillingPage() {
           to the last top-up rather than the subscription. */}
       {live && (
         <section className="card overflow-hidden">
-          <SectionHeader icon="sparkles" title="AI video credits" />
-          <div className="p-5">
+          <SectionHeader title="AI video credits" />
+          <div className="px-6 pb-6 pt-2">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <p className="max-w-md text-sm text-muted">
                 Used by the AI UGC Video Studio. 1 credit renders 5 seconds of video, so a

@@ -12,10 +12,10 @@ import { PostsPendingOverlay } from "./posts-pending-overlay";
 export const metadata = { title: "Posts" };
 
 const TABS = [
-  { key: "all", label: "All", subtitle: "Everything in this workspace, newest first." },
-  { key: "scheduled", label: "Scheduled", subtitle: "Queued and waiting for their departure time." },
-  { key: "posted", label: "Posted", subtitle: "Published posts, with per-platform results." },
-  { key: "draft", label: "Drafts", subtitle: "Saved without a publish time — nothing ships yet." },
+  { key: "all", label: "All", subtitle: "Everything you've made, newest first." },
+  { key: "scheduled", label: "Scheduled", subtitle: "Waiting for their time to go out." },
+  { key: "posted", label: "Posted", subtitle: "What's live, and where." },
+  { key: "draft", label: "Drafts", subtitle: "Saved without a time. Nothing goes out until you set one." },
 ] as const;
 
 export default async function PostsPage({
@@ -50,31 +50,30 @@ export default async function PostsPage({
 
   return (
     <div className="fade-up">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="text-3xl font-bold">Posts</h1>
-        <p className="text-sm text-muted">{active.subtitle}</p>
-      </div>
+      <h1 className="text-3xl font-bold">Posts</h1>
+      <p className="mt-1 text-sm text-muted">{active.subtitle}</p>
 
       {!hasAccess && <PreviewBanner feature="posts" />}
 
-      <PostsFilters
-        typeOptions={[
-          { value: "all", label: "All types" },
-          { value: "text", label: "Text" },
-          { value: "image", label: "Image" },
-          { value: "video", label: "Video" },
-          { value: "story", label: "Story" },
-        ]}
-        platformOptions={[
-          { value: "all", label: "All platforms" },
-          ...PLATFORMS.map((platform) => ({ value: platform.id, label: platform.name, platformId: platform.id })),
-        ]}
-      />
-
-      <PostsTabs
-        tabs={TABS.map((t) => ({ key: t.key, label: t.label, href: tabHref(t.key) }))}
-        activeKey={active.key}
-      />
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <PostsTabs
+          tabs={TABS.map((t) => ({ key: t.key, label: t.label, href: tabHref(t.key) }))}
+          activeKey={active.key}
+        />
+        <PostsFilters
+          typeOptions={[
+            { value: "all", label: "All types" },
+            { value: "text", label: "Text" },
+            { value: "image", label: "Image" },
+            { value: "video", label: "Video" },
+            { value: "story", label: "Story" },
+          ]}
+          platformOptions={[
+            { value: "all", label: "All platforms" },
+            ...PLATFORMS.map((platform) => ({ value: platform.id, label: platform.name, platformId: platform.id })),
+          ]}
+        />
+      </div>
 
       <div className="relative mt-5">
         <PostsPendingOverlay />

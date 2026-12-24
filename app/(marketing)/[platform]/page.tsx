@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PLATFORMS, platformBySlug } from "@/lib/platforms";
 import { PlatformIcon } from "@/components/platform-icon";
-import { PlanPicker } from "@/components/plan-picker";
 import { Icon } from "@/components/icons";
 
 export function generateStaticParams() {
@@ -46,11 +45,11 @@ export default async function PlatformPage({
           while you&apos;re at it.
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link href="/create-account" className="btn-primary !px-6 !py-3">
-            Try it for free
+          <Link href="/signin" className="btn-primary !px-6 !py-3">
+            Log in
           </Link>
-          <Link href="/#pricing" className="btn-subtle !px-6 !py-3">
-            See pricing
+          <Link href="/#features" className="btn-subtle !px-6 !py-3">
+            See how it works
           </Link>
         </div>
       </section>
@@ -59,7 +58,7 @@ export default async function PlatformPage({
         <div className="mx-auto grid max-w-5xl gap-6 px-6 md:grid-cols-3">
           {[
             ["send", "Post everywhere", `One upload goes to ${p.name} and every other account you connect.`],
-            ["card", "Fair pricing", "Flat plans with unlimited posts — never billed per channel."],
+            ["clock", "Set it once", "Weekly posting slots that fill themselves as you add posts."],
             ["zap", "Just works", "Official APIs, human support, no 40-step setup."],
           ].map(([icon, title, copy]) => (
             <div key={title as string} className="card p-6 text-center">
@@ -117,16 +116,13 @@ export default async function PlatformPage({
               </Link>
             ))}
           </div>
-          <div className="mt-14">
-            <PlanPicker mode="marketing" />
-          </div>
         </div>
       </section>
 
       <section className="py-16 text-center">
-        <h2 className="text-2xl font-extrabold">Ready when you are</h2>
-        <Link href="/create-account" className="btn-primary mt-5 !px-8 !py-3">
-          Start scheduling {p.name} posts
+        <h2 className="text-2xl font-extrabold">In closed beta, invite only</h2>
+        <Link href="/signin" className="btn-primary mt-5 !px-8 !py-3">
+          Log in
         </Link>
       </section>
     </>
