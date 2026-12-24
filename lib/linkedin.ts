@@ -29,29 +29,29 @@ export function isLinkedInError(e: unknown): e is LinkedInError {
   return e instanceof LinkedInError;
 }
 
-export function linkedinRedirectUri(): string {
-  return requireEnv("LINKEDIN_REDIRECT_URI");
+export function linkedinRedirectUri(origin: string): string {
+  return `${origin}/api/oauth/linkedin/callback`;
 }
 
-export function authorizeUrl(state: string): string {
+export function authorizeUrl(origin: string, state: string): string {
   const params = new URLSearchParams({
     response_type: "code",
     client_id: requireEnv("LINKEDIN_CLIENT_ID"),
-    redirect_uri: linkedinRedirectUri(),
+    redirect_uri: linkedinRedirectUri(origin),
     scope: SCOPES,
     state,
   });
   return `${AUTHORIZE_URL}?${params}`;
 }
 
-export async function exchangeCodeForToken(code: string): Promise<LinkedInCredentials> {
+export async function exchangeCodeForToken(code: string, origin: string): Promise<LinkedInCredentials> {
   const res = await fetch(TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "authorization_code",
       code,
-      redirect_uri: linkedinRedirectUri(),
+      redirect_uri: linkedinRedirectUri(origin),
       client_id: requireEnv("LINKEDIN_CLIENT_ID"),
       client_secret: requireEnv("LINKEDIN_CLIENT_SECRET"),
     }),

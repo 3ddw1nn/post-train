@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    const tokens = await exchangeCodeForToken(code);
+    const tokens = await exchangeCodeForToken(code, url.origin);
     const profile = await fetchLinkedInProfile(tokens.access_token);
 
     const ws = await currentWorkspace(user);

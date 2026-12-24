@@ -29,7 +29,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    const tokens = await exchangeCodeForToken(code, flow.verifier);
+    const tokens = await exchangeCodeForToken(code, flow.verifier, url.origin);
     const profile = await fetchTwitterProfile(tokens.access_token);
 
     const ws = await currentWorkspace(user);

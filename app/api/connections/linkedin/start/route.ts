@@ -21,5 +21,5 @@ export async function GET(req: Request) {
   const jar = await cookies();
   jar.set(STATE_COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 600 });
 
-  return Response.redirect(authorizeUrl(csrfState));
+  return Response.redirect(authorizeUrl(url.origin, csrfState));
 }

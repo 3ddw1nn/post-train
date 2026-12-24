@@ -43,15 +43,15 @@ export function generatePkce(): { verifier: string; challenge: string } {
   return { verifier, challenge };
 }
 
-export function twitterRedirectUri(): string {
-  return requireEnv("TWITTER_REDIRECT_URI");
+export function twitterRedirectUri(origin: string): string {
+  return `${origin}/api/oauth/twitter/callback`;
 }
 
-export function authorizeUrl(opts: { state: string; codeChallenge: string }): string {
+export function authorizeUrl(opts: { origin: string; state: string; codeChallenge: string }): string {
   const params = new URLSearchParams({
     response_type: "code",
     client_id: requireEnv("TWITTER_CLIENT_ID"),
-    redirect_uri: twitterRedirectUri(),
+    redirect_uri: twitterRedirectUri(opts.origin),
     scope: SCOPES,
     state: opts.state,
     code_challenge: opts.codeChallenge,
@@ -66,7 +66,7 @@ function basicAuthHeader(): string {
   return `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`;
 }
 
-export async function exchangeCodeForToken(code: string, codeVerifier: string): Promise<TwitterCredentials> {
+export async function exchangeCodeForToken(code: string, codeVerifier: string, origin: string): Promise<TwitterCredentials> {
   const res = await fetch(TOKEN_URL, {
     method: "POST",
     headers: {
@@ -76,7 +76,7 @@ export async function exchangeCodeForToken(code: string, codeVerifier: string): 
     body: new URLSearchParams({
       grant_type: "authorization_code",
       code,
-      redirect_uri: twitterRedirectUri(),
+      redirect_uri: twitterRedirectUri(origin),
       code_verifier: codeVerifier,
       client_id: requireEnv("TWITTER_CLIENT_ID"),
     }),
