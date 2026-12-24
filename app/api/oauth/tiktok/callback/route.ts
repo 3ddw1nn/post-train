@@ -12,6 +12,7 @@ import {
   isTikTokError,
 } from "@/lib/tiktok";
 import { encryptJson } from "@/lib/secretbox";
+import { keepAvatar } from "@/lib/avatars";
 import { api } from "@/convex/_generated/api";
 
 const STATE_COOKIE = "pt_tiktok_oauth";
@@ -56,7 +57,7 @@ export async function GET(req: Request) {
       platform: "tiktok",
       username: profile.username,
       display_name: profile.username,
-      avatar_url: profile.avatar,
+      avatar_url: await keepAvatar("tiktok", profile.id, profile.avatar),
       platform_account_id: profile.id,
       credentials: encryptJson(creds),
     });

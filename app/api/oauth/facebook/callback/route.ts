@@ -6,6 +6,7 @@ import { maxAccounts } from "@/lib/entitlements";
 import { accountsForWorkspace } from "@/lib/accounts";
 import { convexMutation } from "@/lib/db";
 import { encryptJson } from "@/lib/secretbox";
+import { keepAvatar } from "@/lib/avatars";
 import { exchangeCodeForToken, fetchFacebookProfile, isFacebookError, unpackOAuthState } from "@/lib/facebook";
 import { api } from "@/convex/_generated/api";
 
@@ -28,7 +29,7 @@ export async function GET(req: Request) {
       const accounts = await accountsForWorkspace(ws.id);
       if (!accounts.some((account) => account.platform === "facebook" && account.platform_account_id === profile.id) && accounts.length >= maxAccounts(await getSubscription(user.id))) return Response.redirect(`${url.origin}${returnTo}?error=plan_limit`);
     }
-    await convexMutation(api.accounts.upsertMockAccount, { workspace_id: ws.id, platform: "facebook", username: profile.username, display_name: profile.displayName, avatar_url: profile.avatarUrl, platform_account_id: profile.id, credentials: encryptJson(creds) });
+    await convexMutation(api.accounts.upsertMockAccount, { workspace_id: ws.id, platform: "facebook", username: profile.username, display_name: profile.displayName, avatar_url: await keepAvatar("facebook", profile.id, profile.avatarUrl), platform_account_id: profile.id, credentials: encryptJson(creds) });
     return Response.redirect(`${url.origin}${returnTo}`);
   } catch (error) {
     console.error("[facebook oauth callback]", error);

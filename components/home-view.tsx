@@ -5,7 +5,7 @@ import { FormatTiles } from "./format-tiles";
 import { Icon } from "./icons";
 import { PostArt } from "./post-art";
 
-type Account = { id: number; username: string; platform: string; avatar_url: string | null; status?: string };
+type Account = { id: number; username: string; platform: string; avatar_url: string | null; status?: string; login_ends?: string | null };
 
 export type UpcomingPost = {
   id: string;
@@ -35,6 +35,7 @@ export function HomeView({ greeting, name, accounts, upcoming, drafts, week, pos
   const next = upcoming[0];
   const left = weeklyGoal - postedThisWeek;
   const stale = accounts.filter((a) => a.status === "needs_reauth");
+  const ending = accounts.filter((a) => a.login_ends);
 
   return (
     <div className="fade-up flex flex-col gap-10">
@@ -52,6 +53,15 @@ export function HomeView({ greeting, name, accounts, upcoming, drafts, week, pos
           <Icon name="warningTriangle" size={16} />
           {stale.map((a) => `@${a.username} on ${platformOf(a.platform)?.name}`).join(", ")}{" "}
           {stale.length === 1 ? "needs" : "need"} reconnecting before it can post.
+          <Link href="/dashboard/connections" className="font-bold underline underline-offset-2">Reconnect</Link>
+        </p>
+      )}
+
+      {ending.length > 0 && (
+        <p className="-mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-warning-bg px-4 py-3 text-sm text-warning-ink">
+          <Icon name="clock" size={16} />
+          {ending.map((a) => `Your ${platformOf(a.platform)?.name} login ends ${a.login_ends}.`).join(" ")} Reconnect before then so
+          your posts keep going out.
           <Link href="/dashboard/connections" className="font-bold underline underline-offset-2">Reconnect</Link>
         </p>
       )}

@@ -17,6 +17,7 @@ import type * as credits from "../credits.js";
 import type * as crons from "../crons.js";
 import type * as explore from "../explore.js";
 import type * as imageGenKeys from "../imageGenKeys.js";
+import type * as loginExpiry from "../loginExpiry.js";
 import type * as media from "../media.js";
 import type * as model from "../model.js";
 import type * as notificationRules from "../notificationRules.js";
@@ -52,6 +53,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   explore: typeof explore;
   imageGenKeys: typeof imageGenKeys;
+  loginExpiry: typeof loginExpiry;
   media: typeof media;
   model: typeof model;
   notificationRules: typeof notificationRules;

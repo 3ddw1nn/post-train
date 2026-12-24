@@ -5,7 +5,7 @@ import { Dropdown } from "@/components/interactive";
 import { PlatformIcon } from "@/components/platform-icon";
 import type { SocialAccountRow } from "@/lib/posts";
 
-type Account = Pick<SocialAccountRow, "id" | "platform" | "username" | "status" | "avatar_url">;
+type Account = Pick<SocialAccountRow, "id" | "platform" | "username" | "status" | "avatar_url" | "login_ends">;
 
 const RETURN_TO = "/dashboard/connections";
 const tile =
@@ -35,8 +35,8 @@ export function ConnectionsPanel({
   cap: number | null;
   error: string | null;
 }) {
-  const stale = accounts.filter((a) => a.status === "needs_reauth");
-  const sorted = [...stale, ...accounts.filter((a) => a.status !== "needs_reauth")];
+  const urgency = (a: Account) => (a.status === "needs_reauth" ? 0 : a.login_ends ? 1 : 2);
+  const sorted = [...accounts].sort((a, b) => urgency(a) - urgency(b));
   const notes = PLATFORMS.filter((p) => p.note && !accounts.some((a) => a.platform === p.id));
 
   return (

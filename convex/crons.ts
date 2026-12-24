@@ -49,4 +49,6 @@ const crons = cronJobs();
 // still leave the service awake.
 crons.interval("keep worker awake", { minutes: 5 }, internal.crons.pingWorker, {});
 
+crons.interval("check channel logins", { hours: 6 }, internal.accounts.checkLogins, {});
+
 export default crons;

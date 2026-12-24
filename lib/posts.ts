@@ -44,6 +44,9 @@ export type SocialAccountRow = {
   platform_account_id?: string | null;
   status: "active" | "needs_reauth" | "disconnected";
   connected_at: string;
+  login_expires_at?: number;
+  /** The day the login runs out, e.g. "Jan 3", only when that's within a week. */
+  login_ends?: string | null;
 };
 
 export type AccountConfig = { account_id: number; caption?: string };

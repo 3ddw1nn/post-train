@@ -6,6 +6,7 @@ import { maxAccounts } from "@/lib/entitlements";
 import { accountsForWorkspace } from "@/lib/accounts";
 import { convexMutation } from "@/lib/db";
 import { encryptJson } from "@/lib/secretbox";
+import { keepAvatar } from "@/lib/avatars";
 import { exchangeCodeForToken, fetchInstagramProfile, unpackOAuthState } from "@/lib/instagram-direct";
 import { isInstagramError } from "@/lib/instagram";
 import { api } from "@/convex/_generated/api";
@@ -29,7 +30,7 @@ export async function GET(req: Request) {
       const accounts = await accountsForWorkspace(ws.id);
       if (!accounts.some((account) => account.platform === "instagram" && account.platform_account_id === profile.id) && accounts.length >= maxAccounts(await getSubscription(user.id))) return Response.redirect(`${url.origin}${returnTo}?error=plan_limit`);
     }
-    await convexMutation(api.accounts.upsertMockAccount, { workspace_id: ws.id, platform: "instagram", username: profile.username, display_name: profile.displayName, avatar_url: profile.avatarUrl, platform_account_id: profile.id, credentials: encryptJson(creds) });
+    await convexMutation(api.accounts.upsertMockAccount, { workspace_id: ws.id, platform: "instagram", username: profile.username, display_name: profile.displayName, avatar_url: await keepAvatar("instagram", profile.id, profile.avatarUrl), platform_account_id: profile.id, credentials: encryptJson(creds), login_expires_at: creds.expires_at });
     return Response.redirect(`${url.origin}${returnTo}`);
   } catch (error) {
     console.error("[instagram direct oauth callback]", error);

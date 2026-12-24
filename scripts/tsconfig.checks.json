@@ -22,6 +22,7 @@
     "../lib/analytics-shape.ts",
     "../lib/platform-aspect.ts",
     "../convex/notificationRules.ts",
+    "../convex/loginExpiry.ts",
     "../convex/schema.ts",
     "../convex/pickIndex.ts"
   ]

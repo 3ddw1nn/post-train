@@ -2,6 +2,8 @@
 import { mutation, query } from "./secured";
 import { v } from "convex/values";
 import { byLegacyId, nextNumericId, now } from "./model";
+import { internalMutation } from "./_generated/server";
+import { loginEndDate, loginExpiry } from "./loginExpiry";
 import { writeNotification } from "./notifications";
 
 // Display names only, for notification copy. Kept local rather than imported
@@ -20,6 +22,22 @@ const PLATFORM_NAMES: Record<string, string> = {
   pinterest: "Pinterest",
   tumblr: "Tumblr",
 };
+
+const platformName = (account) => PLATFORM_NAMES[account.platform] ?? account.platform;
+
+// One inbox row per account, so "ends soon" turns into "needs reconnecting".
+async function notifyLogin(ctx, account, content) {
+  const workspace = await byLegacyId(ctx, "workspaces", account.workspace_id);
+  if (!workspace) return;
+  await writeNotification(ctx, {
+    user_id: workspace.owner_id,
+    workspace_id: account.workspace_id,
+    dedupe_key: `account-reauth:${account.id}`,
+    type: "account",
+    href: "/dashboard/connections",
+    ...content,
+  });
+}
 
 // Encrypted platform credentials must never reach list/get consumers (they get
 // serialized into RSC payloads and API responses). Publishing reads them via
@@ -57,18 +75,30 @@ export const upsertMockAccount = mutation({
     avatar_url: v.union(v.string(), v.null()),
     platform_account_id: v.optional(v.union(v.string(), v.null())),
     credentials: v.optional(v.union(v.string(), v.null())),
+    login_expires_at: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const existing = (await ctx.db
+    const rows = await ctx.db
       .query("social_accounts")
       .withIndex("by_workspace_platform", (q) =>
         q.eq("workspace_id", args.workspace_id).eq("platform", args.platform)
       )
-      .collect()).find((a) => a.username === args.username);
+      .collect();
+    // Match on the platform's own id first: names change, and matching on the name
+    // alone would leave the renamed account behind as a second copy.
+    const sameId = args.platform_account_id
+      ? rows.filter((a) => a.platform_account_id === args.platform_account_id)
+      : [];
+    const existing =
+      sameId.find((a) => a.status !== "disconnected") ??
+      sameId[0] ??
+      rows.find((a) => a.username === args.username);
     if (existing) {
       await ctx.db.patch(existing._id, {
         status: "active",
+        username: args.username,
         connected_at: now(),
+        login_expires_at: args.login_expires_at,
         display_name: args.display_name ?? existing.display_name,
         avatar_url: args.avatar_url ?? existing.avatar_url,
         ...(args.platform_account_id !== undefined ? { platform_account_id: args.platform_account_id } : {}),
@@ -87,6 +117,7 @@ export const upsertMockAccount = mutation({
       platform_account_id: args.platform_account_id ?? null,
       status: "active",
       connected_at: now(),
+      login_expires_at: args.login_expires_at,
       ...(args.credentials !== undefined ? { credentials: args.credentials } : {}),
     });
     return stripCredentials(await byLegacyId(ctx, "social_accounts", id));
@@ -100,26 +131,45 @@ export const patchAccount = mutation({
     if (!account) return null;
     await ctx.db.patch(account._id, args.patch);
 
-    // A dead token is the quietest way to lose a week of scheduled posts:
-    // every publish to this account fails until someone reconnects it. The
-    // notice lives here rather than at the ~8 call sites that flip the flag,
+    // The notice lives here rather than at the ~8 call sites that flip the flag,
     // so a future one can't forget it. Only on the transition, so a repeated
     // failure doesn't renotify.
     if (args.patch?.status === "needs_reauth" && account.status !== "needs_reauth") {
-      const workspace = await byLegacyId(ctx, "workspaces", account.workspace_id);
-      if (workspace) {
-        await writeNotification(ctx, {
-          user_id: workspace.owner_id,
-          workspace_id: account.workspace_id,
-          dedupe_key: `account-reauth:${account.id}`,
-          type: "account",
+      await notifyLogin(ctx, account, {
+        status: "error",
+        title: `${platformName(account)} needs reconnecting`,
+        message: `@${account.username} lost access, so posts to it will fail until you reconnect.`,
+      });
+    }
+    return stripCredentials(await ctx.db.get(account._id));
+  },
+});
+
+/**
+ * A dead login is the quietest way to lose a week of scheduled posts, so say so
+ * a week ahead instead of when a post fails. Runs from crons.ts.
+ */
+// ponytail: reads every account each run. Add an index on login_expires_at past a few thousand.
+export const checkLogins = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    for await (const account of ctx.db.query("social_accounts")) {
+      if (account.status !== "active") continue;
+      const { state, endsAt } = loginExpiry(account, Date.now());
+      if (state === "expired") {
+        await ctx.db.patch(account._id, { status: "needs_reauth" });
+        await notifyLogin(ctx, account, {
           status: "error",
-          title: `${PLATFORM_NAMES[account.platform] ?? account.platform} needs reconnecting`,
-          message: `@${account.username} lost access, so posts to it will fail until you reconnect.`,
-          href: "/dashboard/connections",
+          title: `${platformName(account)} needs reconnecting`,
+          message: `The login for @${account.username} ran out, so posts to it will fail until you reconnect.`,
+        });
+      } else if (state === "soon") {
+        await notifyLogin(ctx, account, {
+          status: "warning",
+          title: `Reconnect ${platformName(account)} soon`,
+          message: `The login for @${account.username} runs out on ${loginEndDate(endsAt)}. Reconnect before then so your posts keep going out.`,
         });
       }
     }
-    return stripCredentials(await ctx.db.get(account._id));
   },
 });

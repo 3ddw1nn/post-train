@@ -34,6 +34,7 @@ export default async function ConnectionsPage({
         username: a.username,
         status: a.status,
         avatar_url: a.avatar_url,
+        login_ends: a.login_ends,
       }))}
       used={await countAccounts(ws.id)}
       cap={Number.isFinite(cap) ? cap : null}

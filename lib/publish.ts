@@ -2,9 +2,7 @@
 // success/failure, post ends `posted` if ≥1 destination succeeded else `failed`,
 // then failure-alert/summary emails and a signed webhook.
 //
-// Bluesky publishes for real (lib/bluesky.ts). Other platforms are still
-// simulated pending their OAuth apps — see TODO.md §1; each gets a real
-// adapter behind the same PublishOutcome signature.
+// Every platform has a real adapter behind the same PublishOutcome signature.
 import { createHmac, randomBytes } from "node:crypto";
 import { convexMutation, convexQuery, listRecords, now, uid } from "./db";
 import { platform as platformOf } from "./platforms";
@@ -19,8 +17,11 @@ import { isYouTubeError, publishToYouTube, type YouTubeCredentials } from "./you
 import { isPinterestError, publishToPinterest } from "./pinterest-publish";
 import { refreshPinterestToken, type PinterestCredentials as PinterestOAuthCredentials } from "./pinterest";
 import { isTikTokError, publishToTikTok, type TikTokCredentials } from "./tiktok-publish";
+import { isTikTokError as isTikTokLoginError, refreshTikTokToken } from "./tiktok";
 import { isTumblrError, type TumblrCredentials } from "./tumblr";
 import { publishToTumblr } from "./tumblr-publish";
+import { isFacebookError, type FacebookCredentials } from "./facebook";
+import { publishToFacebook } from "./facebook-publish";
 import { isInstagramError, type InstagramCredentials } from "./instagram";
 import { publishToInstagram } from "./instagram-publish";
 import { isThreadsError, type ThreadsCredentials } from "./threads";
@@ -354,7 +355,7 @@ async function publishToPlatform(
     }
 
     try {
-      const creds = decryptJson<TikTokCredentials>(account.credentials);
+      let creds = decryptJson<TikTokCredentials>(account.credentials);
       // Use the first video in the media array
       const videoMedia = media.find((m) => m.kind === "video");
       if (!videoMedia) {
@@ -364,10 +365,14 @@ async function publishToPlatform(
           error_message: "No video found in post media.",
         };
       }
+      if (creds.expires_at <= Date.now() + 60_000) {
+        creds = await refreshTikTokToken(creds);
+        await convexMutation(api.accounts.patchAccount, { id: account.id, patch: { credentials: encryptJson(creds) } });
+      }
       const result = await publishToTikTok(creds, videoMedia.bytes);
       return { success: true, ...result };
     } catch (e) {
-      const code = isTikTokError(e) ? e.code : "platform_error";
+      const code = isTikTokError(e) || isTikTokLoginError(e) ? e.code : "platform_error";
       if (code === "auth_expired") {
         await convexMutation(api.accounts.patchAccount, {
           id: account.id,
@@ -450,7 +455,31 @@ async function publishToPlatform(
     }
   }
 
-  // Simulated for platforms without a real adapter yet.
+  if (account.platform === "facebook") {
+    if (!account.credentials) {
+      await convexMutation(api.accounts.patchAccount, { id: account.id, patch: { status: "needs_reauth" } });
+      return { success: false, error_code: "auth_expired", error_message: "Facebook credentials missing — reconnect this account." };
+    }
+
+    try {
+      const appUrl = requireEnv("NEXT_PUBLIC_APP_URL");
+      const result = await publishToFacebook(
+        decryptJson<FacebookCredentials>(account.credentials),
+        post.caption,
+        media.map((m) => ({ url: `${appUrl}/api/media-file/${m.id}`, kind: m.kind === "video" ? "video" : "image" }))
+      );
+      return { success: true, ...result };
+    } catch (e) {
+      const code = isFacebookError(e) ? e.code : "platform_error";
+      if (code === "auth_expired") await convexMutation(api.accounts.patchAccount, { id: account.id, patch: { status: "needs_reauth" } });
+      return { success: false, error_code: code, error_message: e instanceof Error ? e.message : "Facebook publish failed." };
+    }
+  }
+
+  // Never claim a live post that didn't happen; only pretend in development.
+  if (process.env.NODE_ENV === "production") {
+    return { success: false, error_code: "platform_error", error_message: `Posting to ${account.platform} isn't supported yet.` };
+  }
   const platformPostId = randomBytes(9).toString("hex");
   const p = platformOf(account.platform);
   return {
@@ -471,7 +500,7 @@ export async function publishPost(post: PostRow): Promise<void> {
     { post_id: post.id }
   );
   const needsMedia = destinations.some(
-    (d) => d.platform === "bluesky" || d.platform === "youtube" || d.platform === "pinterest" || d.platform === "tiktok" || d.platform === "instagram" || d.platform === "threads"
+    (d) => d.platform === "bluesky" || d.platform === "facebook" || d.platform === "youtube" || d.platform === "pinterest" || d.platform === "tiktok" || d.platform === "instagram" || d.platform === "threads"
   );
   const media = needsMedia ? await loadPostMedia(post.id) : [];
 

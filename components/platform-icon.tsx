@@ -1,4 +1,5 @@
 import { platform } from "@/lib/platforms";
+import { AvatarImage } from "./avatar-image";
 
 /** Black marks follow the text colour; the rest are lifted on dark areas, which
  *  set --brand-lift (globals.css). */
@@ -71,6 +72,14 @@ export function AccountAvatar({
   const initial = (username || "?").replace(/^@/, "").charAt(0).toUpperCase();
   const hue =
     [...username].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+  const initialBadge = (
+    <span
+      className="flex h-full w-full items-center justify-center rounded-full text-white font-bold"
+      style={{ background: `hsl(${hue} 35% 42%)`, fontSize: size * 0.42 }}
+    >
+      {initial}
+    </span>
+  );
   return (
     <span
       className={`relative inline-flex shrink-0 rounded-full ${
@@ -82,25 +91,7 @@ export function AccountAvatar({
       }`}
       style={{ width: size, height: size }}
     >
-      {avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- external, per-user URLs from 4+ platforms; not worth Next/Image's domain allowlist churn
-        <img
-          src={avatarUrl}
-          alt={username}
-          className="h-full w-full rounded-full object-cover"
-          referrerPolicy="no-referrer"
-        />
-      ) : (
-        <span
-          className="flex h-full w-full items-center justify-center rounded-full text-white font-bold"
-          style={{
-            background: `hsl(${hue} 35% 42%)`,
-            fontSize: size * 0.42,
-          }}
-        >
-          {initial}
-        </span>
-      )}
+      {avatarUrl ? <AvatarImage src={avatarUrl} alt={username} fallback={initialBadge} /> : initialBadge}
       <span
         className="absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full bg-surface shadow ring-1 ring-line"
         style={{ width: size * 0.48, height: size * 0.48 }}

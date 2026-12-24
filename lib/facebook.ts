@@ -50,6 +50,8 @@ export async function fetchFacebookProfile(creds: FacebookCredentials): Promise<
   if (!res.ok) throw new FacebookError(`Could not fetch Facebook Page profile: ${await res.text()}`, "platform_error");
   const json = await res.json() as { id?: string; name?: string; username?: string; picture?: { data?: { url?: string } } };
   if (!json.id || !json.name) throw new FacebookError("Facebook did not return Page details.", "platform_error");
-  // Pages only have a @handle once a vanity URL is set; fall back to the name.
-  return { id: json.id, username: json.username ?? json.name, displayName: json.name, avatarUrl: json.picture?.data?.url ?? null };
+  // Pages only have a @handle once a vanity URL is set; until then Facebook sends
+  // nothing, or the Page's numeric id. Use the name instead.
+  const handle = json.username && !/^\d+$/.test(json.username) ? json.username : json.name;
+  return { id: json.id, username: handle, displayName: json.name, avatarUrl: json.picture?.data?.url ?? null };
 }

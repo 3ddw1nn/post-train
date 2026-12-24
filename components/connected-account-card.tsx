@@ -8,7 +8,7 @@ export function ConnectedAccountCard({
   account,
   returnTo,
 }: {
-  account: Pick<SocialAccountRow, "id" | "platform" | "username" | "status" | "avatar_url">;
+  account: Pick<SocialAccountRow, "id" | "platform" | "username" | "status" | "avatar_url" | "login_ends">;
   returnTo: string;
 }) {
   const p = platform(account.platform);
@@ -25,12 +25,16 @@ export function ConnectedAccountCard({
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold">{account.username}</p>
         <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-muted">
-          {!stale && <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />}
+          {!stale && (
+            <span className={`h-2 w-2 shrink-0 rounded-full ${account.login_ends ? "bg-amber-500" : "bg-emerald-500"}`} aria-hidden />
+          )}
           {p?.name}
           <span className="sr-only">{stale ? "needs reconnecting" : "connected"}</span>
         </p>
+        {stale && <p className="text-xs font-semibold text-warning-ink">Login ran out. Posts will fail.</p>}
+        {account.login_ends && <p className="text-xs font-semibold text-warning-ink">Ends {account.login_ends}</p>}
       </div>
-      {stale && (
+      {(stale || account.login_ends) && (
         <a href={reconnectHref} className="btn-warning !px-3 !py-1.5 text-xs">
           Reconnect
         </a>

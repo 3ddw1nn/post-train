@@ -7,6 +7,7 @@ import { convexMutation } from "@/lib/db";
 import { accountsForWorkspace } from "@/lib/accounts";
 import { exchangeCodeForToken, fetchLinkedInProfile, unpackOAuthState, isLinkedInError } from "@/lib/linkedin";
 import { encryptJson } from "@/lib/secretbox";
+import { keepAvatar } from "@/lib/avatars";
 import { api } from "@/convex/_generated/api";
 
 const STATE_COOKIE = "pt_li_oauth";
@@ -49,9 +50,10 @@ export async function GET(req: Request) {
       platform: "linkedin",
       username: profile.name,
       display_name: profile.name,
-      avatar_url: profile.picture,
+      avatar_url: await keepAvatar("linkedin", profile.sub, profile.picture),
       platform_account_id: profile.sub,
       credentials: encryptJson(tokens),
+      login_expires_at: tokens.expires_at,
     });
     return Response.redirect(`${url.origin}${returnTo}`);
   } catch (e) {

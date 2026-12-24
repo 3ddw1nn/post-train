@@ -66,5 +66,18 @@ const failedAfter = decideNotification(row(ready), { status: "error", title: "Re
 ok("success -> failure patches", failedAfter.action === "patch");
 ok("failure resurfaces (read cleared)", failedAfter.patch.read_at === null);
 
+/* ── Login end dates: warn a week ahead, never nag the ones we renew ─────── */
+
+const { loginExpiry } = require("../node_modules/.cache/checks/convex/loginExpiry.js");
+const t = Date.parse("2026-12-24T00:00:00Z"), day = 86_400_000;
+const ago = (days) => new Date(t - days * day).toISOString();
+const state = (platform, days, login_expires_at) => loginExpiry({ platform, connected_at: ago(days), login_expires_at }, t).state;
+ok("linkedin connected 158 days ago is expired", state("linkedin", 158) === "expired");
+ok("linkedin at 55 days ends soon", state("linkedin", 55) === "soon");
+ok("linkedin at 10 days is fine", state("linkedin", 10) === "ok");
+ok("the saved end date beats the estimate", state("linkedin", 158, t + 30 * day) === "ok");
+ok("instagram only when an end date was saved", state("instagram", 400) === "ok" && state("instagram", 1, t - 1) === "expired");
+ok("logins we renew or that don't expire never warn", ["tiktok", "twitter", "youtube", "facebook", "bluesky"].every((p) => state(p, 400) === "ok"));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -114,6 +114,8 @@ export default defineSchema({
     // AES-256-GCM-encrypted JSON of platform auth (e.g. Bluesky app password).
     // Never returned by list/get queries — only publish.destinationsForPost.
     credentials: v.optional(nullableString),
+    // When the person has to sign in again (epoch ms); see loginExpiry.ts.
+    login_expires_at: v.optional(v.number()),
   })
     .index("by_legacy_id", ["id"])
     .index("by_workspace", ["workspace_id"])

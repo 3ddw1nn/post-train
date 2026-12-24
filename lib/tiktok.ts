@@ -93,6 +93,40 @@ export async function exchangeCodeForToken(
   };
 }
 
+/** TikTok access tokens last a day; the refresh token behind them lasts a year. */
+export async function refreshTikTokToken(creds: TikTokCredentials): Promise<TikTokCredentials> {
+  if (!creds.refresh_token) throw new TikTokError("TikTok access expired — reconnect this account.", "auth_expired");
+  const res = await fetch(TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_key: requireEnv("TIKTOK_CLIENT_ID"),
+      client_secret: requireEnv("TIKTOK_CLIENT_SECRET"),
+      grant_type: "refresh_token",
+      refresh_token: creds.refresh_token,
+    }),
+  });
+  // As above, failures can come back as HTTP 200 with the error in the body.
+  const json = (await res.json().catch(() => ({}))) as {
+    access_token?: string;
+    refresh_token?: string;
+    expires_in?: number;
+    error?: string;
+    error_description?: string;
+  };
+  if (!json.access_token) {
+    throw new TikTokError(
+      `TikTok login could not be renewed: ${json.error_description ?? json.error ?? res.status}`,
+      json.error === "invalid_grant" ? "auth_expired" : "platform_error"
+    );
+  }
+  return {
+    access_token: json.access_token,
+    refresh_token: json.refresh_token ?? creds.refresh_token,
+    expires_at: Date.now() + (json.expires_in ?? 0) * 1000,
+  };
+}
+
 export async function fetchTikTokProfile(
   accessToken: string
 ): Promise<{
