@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
@@ -80,7 +81,8 @@ export async function clearSessionCookie() {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
-export async function getSessionUser(): Promise<User | null> {
+/** Cached per page render, so a layout and its page share one read. */
+export const getSessionUser = cache(async (): Promise<User | null> => {
   const jar = await cookies();
   const parsed = parseSessionToken(jar.get(SESSION_COOKIE)?.value);
   if (!parsed) return null;
@@ -88,7 +90,7 @@ export async function getSessionUser(): Promise<User | null> {
   if (!user) return null;
   if (user.session_epoch !== parsed.epoch) return null; // "Sign out all devices" bumps the epoch
   return user;
-}
+});
 
 /** Route guard: must be signed in. */
 export async function requireUser(): Promise<User> {

@@ -3,7 +3,7 @@ const LOGO_MARK_ASPECT = 1084 / 588;
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
     <img
-      src="/logo-main.svg"
+      src="/logo-main.webp"
       width={size * LOGO_MARK_ASPECT}
       height={size}
       alt=""

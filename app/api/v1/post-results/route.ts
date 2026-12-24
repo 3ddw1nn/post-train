@@ -1,6 +1,6 @@
 import { authenticateApiKey, jsonError } from "@/lib/api-auth";
 import { listRecords } from "@/lib/db";
-import { DomainError, getPostRow } from "@/lib/posts";
+import { DomainError, getPostRow, relatedToPosts } from "@/lib/posts";
 
 export async function GET(req: Request) {
   try {
@@ -10,21 +10,16 @@ export async function GET(req: Request) {
     const limit = Math.min(Number(url.searchParams.get("limit") ?? 50) || 50, 100);
     const offset = Number(url.searchParams.get("offset") ?? 0) || 0;
 
-    const where: string[] = ["p.workspace_id = ?"];
-    const params: (string | number)[] = [ctx.workspace.id];
     if (postId) {
       const post = await getPostRow(postId);
       if (!post || post.workspace_id !== ctx.workspace.id) {
         throw new DomainError(404, "Post not found.");
       }
     }
-    const posts = await listRecords<{ id: string; workspace_id: string }>("posts", {
-      workspace_id: ctx.workspace.id,
-    });
-    const postIds = new Set(posts.map((p) => p.id));
-    let rows = (await listRecords<Record<string, unknown>>("post_results"))
-      .filter((r) => postIds.has(String(r.post_id)));
-    if (postId) rows = rows.filter((r) => r.post_id === postId);
+    const postIds = postId
+      ? [postId]
+      : (await listRecords<{ id: string }>("posts", { workspace_id: ctx.workspace.id })).map((p) => p.id);
+    let rows = (await relatedToPosts(postIds)).results;
     rows.sort((a, b) => String(b.completed_at).localeCompare(String(a.completed_at)));
     const count = rows.length;
     rows = rows.slice(offset, offset + limit);

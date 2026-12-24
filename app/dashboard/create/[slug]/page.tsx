@@ -4,11 +4,22 @@ import { getSubscription } from "@/lib/billing";
 import { canCreatePosts, entitled } from "@/lib/entitlements";
 import { currentWorkspace, workspacesForUser } from "@/lib/workspaces";
 import { accountsForWorkspace } from "@/lib/accounts";
-import { listRecords } from "@/lib/db";
+import { recordById } from "@/lib/db";
 import { getPostRow, postAccountIds, postMediaIds } from "@/lib/posts";
 import type { PostType } from "@/lib/platforms";
 import { PaywallCard } from "@/components/paywall-card";
 import { Composer, type ComposerMedia, type ComposerStudioRender } from "@/components/composer";
+
+type StudioMedia = ComposerMedia & {
+  workspace_id: string;
+  upload_status: string;
+  studio_platform_ids?: string[];
+  studio_platform_captions?: string | null;
+  studio_caption_brief?: string | null;
+  studio_caption_length?: string | null;
+  studio_platform_id?: string | null;
+  studio_aspect_ratio?: string | null;
+};
 
 const TYPES: PostType[] = ["text", "image", "video", "story"];
 
@@ -58,19 +69,8 @@ export default async function ComposerPage({
     // (?media=<id1>,<id2>,...) for multi-image templates like slideshow.
     const ids = mediaParam.split(",").filter(Boolean);
     const rows = (
-      await listRecords<
-        ComposerMedia & {
-          workspace_id: string;
-          upload_status: string;
-          studio_platform_ids?: string[];
-          studio_platform_captions?: string | null;
-          studio_caption_brief?: string | null;
-          studio_caption_length?: string | null;
-          studio_platform_id?: string | null;
-          studio_aspect_ratio?: string | null;
-        }
-      >("media")
-    ).filter((m) => ids.includes(m.id) && m.workspace_id === ws.id && m.upload_status === "uploaded");
+      await Promise.all(ids.map((id) => recordById<StudioMedia>("media", id)))
+    ).filter((m) => m !== null && m.workspace_id === ws.id && m.upload_status === "uploaded") as StudioMedia[];
     initialMedia = ids.map((id) => rows.find((r) => r.id === id)).filter(Boolean) as ComposerMedia[];
     initialStudioRenders = initialMedia.flatMap((media) => {
       const row = rows.find((item) => item.id === media.id);
@@ -100,12 +100,9 @@ export default async function ComposerPage({
   }
   if (post) {
     const ids = await postMediaIds(post.id);
-    if (ids.length) {
-      const rows = (await listRecords<ComposerMedia>("media")).filter((m) => ids.includes(m.id));
-      initialMedia = ids
-        .map((id) => rows.find((r) => r.id === id))
-        .filter(Boolean) as ComposerMedia[];
-    }
+    initialMedia = (await Promise.all(ids.map((id) => recordById<ComposerMedia>("media", id)))).filter(
+      (m) => m !== null
+    );
   }
 
   return (

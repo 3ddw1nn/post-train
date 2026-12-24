@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { convexMutation, convexQuery, uid } from "./db";
 import type { User } from "./auth";
@@ -17,9 +18,9 @@ export type Workspace = {
 
 const WS_COOKIE = "pt_ws";
 
-export async function workspacesForUser(userId: string): Promise<Workspace[]> {
+export const workspacesForUser = cache(async (userId: string): Promise<Workspace[]> => {
   return await convexQuery<Workspace[]>(api.workspaces.listForUser, { user_id: userId });
-}
+});
 
 export async function currentWorkspace(user: User): Promise<Workspace> {
   const all = await workspacesForUser(user.id);

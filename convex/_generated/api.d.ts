@@ -22,6 +22,7 @@ import type * as model from "../model.js";
 import type * as notificationRules from "../notificationRules.js";
 import type * as notifications from "../notifications.js";
 import type * as oauth from "../oauth.js";
+import type * as pickIndex from "../pickIndex.js";
 import type * as posts from "../posts.js";
 import type * as publish from "../publish.js";
 import type * as queue from "../queue.js";
@@ -55,6 +56,7 @@ declare const fullApi: ApiFromModules<{
   notificationRules: typeof notificationRules;
   notifications: typeof notifications;
   oauth: typeof oauth;
+  pickIndex: typeof pickIndex;
   posts: typeof posts;
   publish: typeof publish;
   queue: typeof queue;

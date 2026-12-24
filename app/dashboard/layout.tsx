@@ -15,8 +15,7 @@ export default async function DashboardLayout({
 }) {
   // Hard gate: every /dashboard/* route redirects un-onboarded users to the wizard
   const user = await requireOnboardedUser();
-  const sub = await getSubscription(user.id);
-  const workspaces = await workspacesForUser(user.id);
+  const [sub, workspaces] = await Promise.all([getSubscription(user.id), workspacesForUser(user.id)]);
   if (workspaces.length === 0) {
     redirect("/workspaces/new");
   }

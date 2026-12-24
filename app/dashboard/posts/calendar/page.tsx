@@ -3,8 +3,7 @@ import { requireOnboardedUser } from "@/lib/auth";
 import { getSubscription } from "@/lib/billing";
 import { entitled } from "@/lib/entitlements";
 import { currentWorkspace } from "@/lib/workspaces";
-import { listRecords } from "@/lib/db";
-import { postsInRange, type PostRow } from "@/lib/posts";
+import { postsInRange, type PostRow, relatedToPosts } from "@/lib/posts";
 import { formatInTz, wallTimeToUtc } from "@/lib/tz";
 import { Icon } from "@/components/icons";
 import { AccountAvatar } from "@/components/platform-icon";
@@ -77,14 +76,9 @@ export default async function CalendarPage({
   ).toISOString();
   const ws = hasAccess ? await currentWorkspace(user) : null;
   const posts = ws ? await postsInRange(ws.id, rangeStart, rangeEnd, params.platform || undefined) : [];
-  const [mediaLinks, mediaRows, destRows, accounts] = hasAccess
-    ? await Promise.all([
-        listRecords<{ post_id: string; media_id: string; sort_order: number }>("post_media"),
-        listRecords<{ id: string; kind: string }>("media"),
-        listRecords<{ post_id: string; social_account_id: number }>("post_destinations"),
-        listRecords<{ id: number; username: string; platform: string; avatar_url: string | null }>("social_accounts"),
-      ])
-    : [[], [], [], []];
+  const { links: mediaLinks, media: mediaRows, destinations: destRows, accounts } = await relatedToPosts(
+    posts.map((p) => p.id)
+  );
 
   const byDay = new Map<string, PostRow[]>();
   for (const p of posts) {
