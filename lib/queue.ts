@@ -37,9 +37,12 @@ export async function nextQueueSlot(workspaceId: string, tz: string, after = new
   if (slots.length === 0) {
     throw new QueueError("no_schedule", "No queue schedule configured for this workspace.");
   }
+  const today = datePartsInTz(tz, after);
   for (let offset = 0; offset <= 90; offset++) {
-    const dayInstant = new Date(after.getTime() + offset * 86400_000);
-    const { y, m, d, dowMon0 } = datePartsInTz(tz, dayInstant);
+    // Step calendar dates, not 24h: a 23h DST day would otherwise be skipped.
+    const day = new Date(Date.UTC(today.y, today.m - 1, today.d + offset));
+    const [y, m, d] = [day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate()];
+    const dowMon0 = (day.getUTCDay() + 6) % 7;
     for (const slot of slots) {
       if (slot.days[dowMon0] !== "1") continue;
       const [hh, mm] = slot.time_local.split(":").map(Number);
