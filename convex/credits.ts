@@ -10,7 +10,7 @@
 // Allowance is spent first. Only the overflow touches purchased credits, and
 // only that overflow writes a ledger "spend" row — which is why the two
 // buckets can coexist without double-counting.
-import { mutationGeneric as mutation, queryGeneric as query } from "convex/server";
+import { mutation, query } from "./secured";
 import { v } from "convex/values";
 import { byLegacyId, now } from "./model";
 

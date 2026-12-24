@@ -1,5 +1,6 @@
 import { v } from "convex/values";
-import { mutation, query, internalMutation, internalAction } from "./_generated/server";
+import { internalMutation, internalAction } from "./_generated/server";
+import { mutation, query } from "./secured";
 import { internal } from "./_generated/api";
 
 // Reuses the same free-model fallback chain as the support chat: try each until

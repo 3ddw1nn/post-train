@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { mutationGeneric as mutation } from "convex/server";
+import { mutation } from "./secured";
 import { v } from "convex/values";
 import { byLegacyId, now } from "./model";
 

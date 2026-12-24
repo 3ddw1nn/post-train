@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Explore ("viral content library") queries. Global/shared tables — see
 // convex/schema.ts's explore_items comment for why there's no workspace_id.
-import { mutationGeneric as mutation, queryGeneric as query } from "convex/server";
+import { mutation, query } from "./secured";
 import { v } from "convex/values";
 import { byLegacyId, now } from "./model";
 

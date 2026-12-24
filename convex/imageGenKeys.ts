@@ -4,7 +4,7 @@
 // convex/accounts.ts. Everything else (insert/patch/delete/find-one-by-
 // provider) goes through the generic helpers in convex/records.ts via
 // lib/image-gen-keys.ts, since none of those need the stripping.
-import { queryGeneric as query } from "convex/server";
+import { query } from "./secured";
 import { v } from "convex/values";
 
 const stripCredentials = ({ credentials: _credentials, ...rest }) => rest;

@@ -80,6 +80,7 @@ Open [http://localhost:3000](http://localhost:3000). The app uses **mock OAuth**
 
 **Env vars** (`.env.local`):
 - `CONVEX_DEPLOYMENT_NAME` — your Convex project (auto-set by `convex dev`)
+- `PT_CONVEX_SECRET` — required; must match the value set in Convex (`npx convex env set PT_CONVEX_SECRET …`). Convex refuses calls without it (`convex/secured.ts`)
 - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — optional (uses mock login if absent)
 - `R2_*` — optional (uses local `/tmp` disk fallback if absent)
 

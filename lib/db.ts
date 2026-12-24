@@ -8,7 +8,7 @@ export const MEDIA_DIR = path.join(DATA_DIR, "media");
 
 const convexGlobal = globalThis as unknown as { __ptConvex?: ConvexHttpClient };
 
-export function getConvexClient(): ConvexHttpClient {
+function getConvexClient(): ConvexHttpClient {
   const url = process.env.NEXT_PUBLIC_CONVEX_URL;
   if (!url) {
     throw new Error("NEXT_PUBLIC_CONVEX_URL is not set. Run `npx convex dev` or configure your Convex deployment.");
@@ -40,12 +40,29 @@ async function retryTransient<T>(fn: () => Promise<T>, attempts = 3): Promise<T>
   throw lastError;
 }
 
+/** Convex refuses any call without this secret — see convex/secured.ts. */
+async function signed<T>(args: Record<string, unknown>, call: (args: never) => Promise<unknown>): Promise<T> {
+  const secret = process.env.PT_CONVEX_SECRET;
+  if (!secret) throw new Error("PT_CONVEX_SECRET is not set. It must match the value set in Convex.");
+  try {
+    return (await call({ ...args, server_secret: secret } as never)) as T;
+  } catch (e) {
+    // Convex prints the arguments in validation errors, and some routes show
+    // error messages to users.
+    if (e instanceof Error) {
+      e.message = e.message.replaceAll(secret, "[secret]");
+      e.stack = e.stack?.replaceAll(secret, "[secret]");
+    }
+    throw e;
+  }
+}
+
 export async function convexQuery<T>(fn: unknown, args: Record<string, unknown> = {}) {
-  return await retryTransient(() => getConvexClient().query(fn as never, args as never) as Promise<T>);
+  return await retryTransient(() => signed<T>(args, (a) => getConvexClient().query(fn as never, a)));
 }
 
 export async function convexMutation<T>(fn: unknown, args: Record<string, unknown> = {}) {
-  return (await getConvexClient().mutation(fn as never, args as never)) as T;
+  return await signed<T>(args, (a) => getConvexClient().mutation(fn as never, a));
 }
 
 export async function recordById<T>(table: string, id: string | number): Promise<T | null> {

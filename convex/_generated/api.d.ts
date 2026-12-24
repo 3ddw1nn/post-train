@@ -27,6 +27,7 @@ import type * as posts from "../posts.js";
 import type * as publish from "../publish.js";
 import type * as queue from "../queue.js";
 import type * as records from "../records.js";
+import type * as secured from "../secured.js";
 import type * as studioDrafts from "../studioDrafts.js";
 import type * as studioJobs from "../studioJobs.js";
 import type * as supportChat from "../supportChat.js";
@@ -61,6 +62,7 @@ declare const fullApi: ApiFromModules<{
   publish: typeof publish;
   queue: typeof queue;
   records: typeof records;
+  secured: typeof secured;
   studioDrafts: typeof studioDrafts;
   studioJobs: typeof studioJobs;
   supportChat: typeof supportChat;

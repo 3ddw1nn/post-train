@@ -33,6 +33,20 @@ Use this document for launch readiness. `TODO.md` holds product and platform wor
 - [ ] Confirm the deployed commit is the intended release candidate
 - [ ] Run the smoke-test checklist below against `posttrain.app`
 
+### 1b. Lock Convex to our own servers
+
+Every public Convex function needs `PT_CONVEX_SECRET` (`convex/secured.ts`). Do these in order; the site stays up throughout. Point every `convex` command at the deployment the live site uses.
+
+- [ ] Generate the value once: `openssl rand -hex 32`
+- [ ] Add it as `PT_CONVEX_SECRET` in Vercel (production), Render and `.env.local`. Don't deploy yet
+- [ ] In Convex: `npx convex env set PT_CONVEX_SECRET <value>`, then `npx convex env set PT_CONVEX_ALLOW_UNSIGNED 1`
+- [ ] Deploy the Convex functions. The current site keeps working because unsigned calls are still allowed
+- [ ] Deploy the site to Vercel and Render, then sign in and open Posts
+- [ ] Lock it: `npx convex env remove PT_CONVEX_ALLOW_UNSIGNED`
+- [ ] Sign in again, and confirm a scheduled post still publishes (that proves Render has the secret)
+
+If something breaks after the last step, set `PT_CONVEX_ALLOW_UNSIGNED` back to `1`: it takes effect without a deploy.
+
 ### 2. Update third-party OAuth and webhook configuration
 
 - [ ] Google OAuth callback: `https://posttrain.app/api/auth/google/callback`
